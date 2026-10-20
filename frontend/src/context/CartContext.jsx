@@ -34,7 +34,7 @@ export function CartProvider({ children }) {
           product: product._id,
           name: product.name,
           price: pricing(product).current,
-          image: product.image,
+          image: product.image || (product.images && product.images[0]) || '',
           size,
           quantity,
           shoeSize: shoeSize || '',

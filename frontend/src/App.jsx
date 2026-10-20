@@ -41,6 +41,7 @@ const CourierHub = lazy(() => import('./pages/admin/CourierHub'));
 const Logistics = lazy(() => import('./pages/admin/Logistics'));
 const Analytics = lazy(() => import('./pages/admin/Analytics'));
 const Requests = lazy(() => import('./pages/admin/Requests'));
+const HomeImages = lazy(() => import('./pages/admin/HomeImages'));
 const SellerLogin = lazy(() => import('./pages/seller/SellerLogin'));
 const SellerSignup = lazy(() => import('./pages/seller/SellerSignup'));
 const ShopkeeperLayout = lazy(() => import('./pages/seller/ShopkeeperLayout'));
@@ -67,7 +68,7 @@ export default function App() {
             <CartProvider>
               <Routes>
                 <Route element={<Layout />}>
-                  <Route path="/" element={<Suspended><HeroPage /></Suspended>} />
+                  <Route path="/" element={<Home />} />
                   <Route path="/home" element={<Home />} />
                   <Route path="/home-page" element={<Suspended><HeroPage /></Suspended>} />
                   <Route path="/hero" element={<Suspended><HeroPage /></Suspended>} />
@@ -106,6 +107,7 @@ export default function App() {
                   <Route element={<Suspended><AdminLayout /></Suspended>}>
                     <Route index element={<Dashboard />} />
                     <Route path="products" element={<Products />} />
+                    <Route path="home-images" element={<Suspense fallback={<AdminFallback />}><HomeImages /></Suspense>} />
                     <Route path="orders" element={<Orders />} />
                     <Route path="coupons" element={<Coupons />} />
                     <Route path="blog" element={<BlogManager />} />

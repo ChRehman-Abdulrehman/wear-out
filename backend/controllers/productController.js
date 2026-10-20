@@ -2,6 +2,12 @@ const Product = require('../models/Product');
 const { uploadToCloudinary } = require('../middleware/upload');
 const { getOrSet, invalidate } = require('../services/cache.service');
 
+// Product photos: keep full portrait aspect, resize + compress at upload
+const PRODUCT_UPLOAD = {
+  folder: 'wearout/products',
+  transformation: [{ width: 1400, height: 1866, crop: 'limit', quality: 'auto:good' }],
+};
+
 exports.getProducts = async (req, res) => {
   try {
     const { category, featured, search, gender, page = 1, limit = 50 } = req.query;
@@ -65,11 +71,11 @@ exports.createProduct = async (req, res) => {
     let imageUrl = '';
     let images = [];
     if (req.files && req.files.length > 0) {
-      const uploads = await Promise.all(req.files.map((f) => uploadToCloudinary(f)));
+      const uploads = await Promise.all(req.files.map((f) => uploadToCloudinary(f, PRODUCT_UPLOAD)));
       images = uploads.map((r) => r.secure_url);
       imageUrl = images[0] || '';
     } else if (req.file) {
-      const result = await uploadToCloudinary(req.file);
+      const result = await uploadToCloudinary(req.file, PRODUCT_UPLOAD);
       imageUrl = result.secure_url;
       images = [imageUrl];
     }
@@ -137,12 +143,12 @@ exports.updateProduct = async (req, res) => {
     if (inStock !== undefined) product.inStock = inStock === 'false' || inStock === false ? false : true;
     if (featured !== undefined) product.featured = featured === 'true' || featured === true;
     if (req.files && req.files.length > 0) {
-      const uploads = await Promise.all(req.files.map((f) => uploadToCloudinary(f)));
+      const uploads = await Promise.all(req.files.map((f) => uploadToCloudinary(f, PRODUCT_UPLOAD)));
       const newImages = uploads.map((r) => r.secure_url);
       product.images = [...(product.images || []), ...newImages];
       if (!product.image && product.images.length) product.image = product.images[0];
     } else if (req.file) {
-      const result = await uploadToCloudinary(req.file);
+      const result = await uploadToCloudinary(req.file, PRODUCT_UPLOAD);
       product.image = result.secure_url;
       if (!product.images || product.images.length === 0) product.images = [result.secure_url];
     }

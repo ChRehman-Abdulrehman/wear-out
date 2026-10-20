@@ -15,11 +15,11 @@ const SECTIONS = [
   { label: 'Un Stitch', href: '/unstitch' },
 ];
 
-const LEGAL = [
-  { label: 'All rights reserved' },
-  { label: 'Terms of use', href: '#' },
-  { label: 'Privacy Policy', href: '#' },
-];
+  const LEGAL = [
+    { label: `© ${new Date().getFullYear()} Wearout.shop — All rights reserved` },
+    { label: 'Terms of use', href: '#' },
+    { label: 'Privacy Policy', href: '#' },
+  ];
 
 export default function TicketFooter() {
   const config = useConfig();
@@ -41,21 +41,23 @@ export default function TicketFooter() {
   };
 
   const connect = [];
-  if (c.whatsapp) connect.push({ label: 'WhatsApp', href: `https://wa.me/${c.whatsapp}` });
-  if (c.email) connect.push({ label: 'Email Us', href: `mailto:${c.email}` });
+    if (c.whatsapp) connect.push({ label: 'WhatsApp', href: `https://wa.me/${c.whatsapp}` });
+    if (c.phone) connect.push({ label: 'Call Now', href: `tel:${c.phone}` });
+    if (c.email) connect.push({ label: 'Email Us', href: `mailto:${c.email}` });
+    else connect.push({ label: 'Email Us', href: 'mailto:support@wearout.shop' });
   if (c.facebook) connect.push({ label: 'Facebook', href: c.facebook });
   if (c.instagram) connect.push({ label: 'Instagram', href: c.instagram });
   if (c.whatsappCommunity) connect.push({ label: 'WhatsApp Community', href: c.whatsappCommunity });
   if (connect.length === 0) connect.push({ label: 'Contact', href: '/contact' });
 
   return (
-    <div className="border-t border-gold/30">
-      <div className="bg-mist border-b border-gold/20">
+    <div className="border-t border-[#FF1F1F]/25">
+      <div className="bg-[#2B2B2B] border-b border-white/10">
         <div className="mx-auto max-w-7xl px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-sm font-semibold uppercase tracking-widest text-ink">Get drop alerts + exclusive deals</p>
-          {sub ? (
-            <p className="text-sm text-green-700">✓ Subscribed — watch your inbox.</p>
-          ) : (
+          <p className="text-sm font-semibold uppercase tracking-widest text-[#E8E8E8]">Get drop alerts + exclusive deals</p>
+        {sub ? (
+              <p className="text-sm text-green-400">Subscribed - watch your inbox.</p>
+            ) : (
             <form onSubmit={subscribe} className="flex gap-2 w-full sm:w-auto">
               <input
                 type="email"
@@ -63,7 +65,7 @@ export default function TicketFooter() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="your@email.com"
-                className="input-field flex-1 sm:w-64 !py-2 text-sm"
+                className="flex-1 sm:w-64 rounded-md border border-white/20 bg-white/5 text-[#E8E8E8] placeholder:text-[#E8E8E8]/40 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#FF1F1F]/60 focus:border-[#FF1F1F]"
               />
               <button type="submit" className="btn-gold !py-2 px-4 text-sm">Subscribe</button>
             </form>
@@ -78,7 +80,7 @@ export default function TicketFooter() {
         defaultSection={0}
         eyebrow={['New streetwear drops weekly', 'Cash on delivery · Pan-Pakistan', 'Bulk orders for shopkeepers & resellers']}
         headline={['Bold fits.', 'Clean lines.']}
-        description="Premium streetwear built to make a statement — COD available across Pakistan, fast dispatch and an easy 7-day exchange."
+        description="Premium streetwear built to make a statement — COD available across Pakistan, fast dispatch and easy exchange & return."
         cta={{ label: 'Shop the Collection', href: '/shirts' }}
         linkGroups={[
           {
@@ -104,13 +106,14 @@ export default function TicketFooter() {
         rate={0.4}
         blurb="Shop premium shirts, trousers, caps, watches, accessories and shoes. Cash on delivery everywhere in Pakistan, with bulk & reseller pricing for shopkeepers."
         legal={LEGAL}
-        background="#f7f5f0"
-        ink="#26211a"
-        muted="#6f6758"
-        accent="#c9a24b"
-        accentDeep="#a97f2c"
-        accentInk="#26211a"
+        background="#2B2B2B"
+        ink="#E8E8E8"
+        muted="#9a9a9a"
+        accent="#FF1F1F"
+        accentDeep="#CC0000"
+        accentInk="#ffffff"
       />
     </div>
   );
 }
+

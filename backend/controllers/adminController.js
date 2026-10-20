@@ -36,12 +36,15 @@ exports.me = async (req, res) => {
 exports.getPublicConfig = async (req, res) => {
   let deliveryCharge = Number(process.env.DELIVERY_CHARGE || 0);
   let freeShippingThreshold = 0;
+  let homeImages = {};
   try {
     const Settings = require('../models/Settings');
     const d = await Settings.get('deliveryCharge', null);
     const t = await Settings.get('freeShippingThreshold', null);
+    const hi = await Settings.get('homeImages', null);
     if (d !== null && d !== undefined && Number.isFinite(Number(d))) deliveryCharge = Number(d);
     if (t !== null && t !== undefined && Number.isFinite(Number(t))) freeShippingThreshold = Number(t);
+    if (hi && typeof hi === 'object' && !Array.isArray(hi)) homeImages = hi;
   } catch (e) { /* settings optional */ }
   res.json({
     brand: 'Wear Out',
@@ -55,6 +58,7 @@ exports.getPublicConfig = async (req, res) => {
     },
     deliveryCharge,
     freeShippingThreshold,
+    homeImages,
     categories: [
       { name: 'Shirts', comingSoon: false },
       { name: 'Trousers', comingSoon: false },

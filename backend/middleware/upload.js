@@ -23,10 +23,14 @@ const upload = multer({
   limits: { fileSize: 8 * 1024 * 1024 },
 });
 
-function uploadToCloudinary(file) {
+function uploadToCloudinary(file, options = {}) {
+  const opts = {
+    folder: options.folder || 'wearout/blogs',
+    transformation: options.transformation || [{ width: 1200, height: 630, crop: 'limit' }],
+  };
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder: 'wearout/blogs', transformation: [{ width: 1200, height: 630, crop: 'limit' }] },
+      opts,
       (error, result) => {
         if (error) return reject(error);
         resolve(result);

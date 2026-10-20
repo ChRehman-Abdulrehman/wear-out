@@ -80,6 +80,13 @@ export const api = {
   getSettings: () => client.get('/settings').then((r) => r.data),
   adminGetSettings: () => client.get('/settings/admin').then((r) => r.data),
   adminSaveSettings: (data) => client.put('/settings/admin', data).then((r) => r.data),
+  adminUploadSiteImage: (file) => {
+    const fd = new FormData();
+    fd.append('image', file);
+    return client.post('/settings/admin/upload', fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }).then((r) => r.data);
+  },
 
   // reviews
   submitReview: (payload) => client.post('/reviews', payload).then((r) => r.data),

@@ -23,7 +23,7 @@ export default function RelatedStrip({ currentId, category }) {
             >
               <div className="relative aspect-[3/4] bg-white overflow-hidden">
                 {p.image ? (
-                  <img src={imgUrl(p.image)} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
+                  <img src={imgUrl(p.image)} alt={`Wearout ${p.name} streetwear pakistan`} className="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-slate-300">No Image</div>
                 )}
@@ -42,3 +42,4 @@ export default function RelatedStrip({ currentId, category }) {
     </section>
   );
 }
+

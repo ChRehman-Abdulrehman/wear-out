@@ -29,7 +29,7 @@ export default function ShopkeeperLayout() {
 
   const linkClass = ({ isActive }) =>
     `block px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-      isActive ? 'bg-black text-white' : 'text-slate-600 hover:bg-slate-100'
+      isActive ? 'bg-[#FF1F1F] text-white' : 'text-slate-600 hover:bg-slate-100'
     }`;
 
   const mobileLinkClass = (path) => {

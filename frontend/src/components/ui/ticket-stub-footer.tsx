@@ -1253,7 +1253,7 @@ export default function TicketStubFooter({
 
         <footer className="tsf-foot">
           <span className="tsf-copy">
-            &copy; {company ?? brand + " AI"}, {year}
+            &copy; {company ?? "Wearout.shop"}, {year}
           </span>
           <span className="tsf-foot-l" aria-hidden="true">
             <span className="tsf-dots" />

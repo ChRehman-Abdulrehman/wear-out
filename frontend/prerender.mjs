@@ -28,6 +28,42 @@ async function api(path) {
   return null;
 }
 
+// API caps limit at 100 — page through to collect every product
+async function fetchAllProducts() {
+  const all = [];
+  for (let page = 1; page <= 10; page++) {
+    const res = await api(`/products?limit=100&page=${page}`);
+    const list = res?.products || res || [];
+    if (!Array.isArray(list) || list.length === 0) break;
+    all.push(...list);
+    if (list.length < 100) break;
+  }
+  return all;
+}
+
+function buildSitemap(pages) {
+  const skip = new Set(['/home', '/wishlist', '/search', '/cart', '/checkout']);
+  const today = new Date().toISOString().slice(0, 10);
+  const categoryPaths = new Set(['/shirts', '/trousers', '/caps', '/shoes', '/watches', '/accessories', '/unstitch']);
+  const urls = pages
+    .filter((p) => !skip.has(p.path))
+    .map((p) => {
+      const loc = SITE + (p.path === '/' ? '/' : p.path);
+      const priority = p.path === '/'
+        ? '1.0'
+        : categoryPaths.has(p.path)
+          ? '0.9'
+          : p.type === 'product'
+            ? '0.8'
+            : p.type === 'article'
+              ? '0.7'
+              : '0.6';
+      const changefreq = p.type === 'article' ? 'monthly' : 'weekly';
+      return `  <url><loc>${esc(loc)}</loc><lastmod>${today}</lastmod><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`;
+    });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+}
+
 function buildPages(blogs, products, categories) {
   const pages = [
     {
@@ -115,9 +151,8 @@ async function run() {
 
   const blogRes = await api('/blog?limit=50');
   const blogs = (blogRes?.blogs || blogRes || []).filter((b) => b.published !== false);
-  const prodRes = await api('/products?limit=24&featured=true');
-  const products = prodRes?.products || prodRes || [];
-  const categories = ['Shirts', 'Trousers', 'Caps', 'Shoes', 'Unstitch'];
+  const products = await fetchAllProducts();
+  const categories = ['Shirts', 'Trousers', 'Unstitch', 'Shoes', 'Caps', 'Watches', 'Accessories'];
 
   const pages = buildPages(blogs, products, categories);
   let count = 0;
@@ -127,7 +162,12 @@ async function run() {
     writeFileSync(join(dir, 'index.html'), inject(baseHtml, page));
     count++;
   }
+
+  const sitemap = buildSitemap(pages);
+  writeFileSync(join(DIST, 'sitemap.xml'), sitemap);
+
   console.log(`[prerender] generated ${count} SEO pages (${blogs.length} blogs, ${products.length} products)`);
+  console.log(`[prerender] sitemap.xml written (${(sitemap.match(/<url>/g) || []).length} entries)`);
 }
 
 run().catch((e) => {

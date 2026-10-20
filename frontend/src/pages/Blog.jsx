@@ -27,9 +27,9 @@ export default function Blog() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
       <SEO
-        title="Blog — Streetwear Pakistan"
-        description="Read the latest streetwear tips, style guides, and updates from Wear Out. Pakistan's boldest streetwear brand."
-        keywords="streetwear blog Pakistan, fashion blog Pakistan, Wear Out blog, style guide Pakistan, clothing tips Pakistan"
+        title="Blog - Wearout | Premium Streetwear Pakistan"
+        description="Style guides, streetwear trends & latest drops from Wearout - Pakistan's premium streetwear brand. Oversized t-shirts, hoodies, baggy jeans."
+        keywords="streetwear blog pakistan, fashion blog pakistan, oversized t-shirts, hoodies, baggy jeans, Wearout blog"
         url="/blog"
       />
 
@@ -41,7 +41,7 @@ export default function Blog() {
           <button
             onClick={() => setCategory('')}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-              !category ? 'bg-black text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              !category ? 'bg-[#FF1F1F] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
             All
@@ -51,7 +51,7 @@ export default function Blog() {
               key={cat}
               onClick={() => setCategory(cat)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                category === cat ? 'bg-black text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                category === cat ? 'bg-[#FF1F1F] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
               {cat}

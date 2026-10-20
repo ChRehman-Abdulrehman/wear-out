@@ -11,11 +11,11 @@ export default function Contact() {
       href: `https://wa.me/${c.whatsapp}`,
       icon: '💬',
     },
-    c.email && {
+    (c.email || true) && {
       label: 'Email',
       desc: 'Send us a message',
-      href: `mailto:${c.email}`,
-      icon: '✉️',
+      href: c.email ? `mailto:${c.email}` : 'mailto:support@wearout.shop',
+      icon: '??',
     },
     c.facebook && {
       label: 'Facebook',
@@ -40,9 +40,9 @@ export default function Contact() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-16">
       <SEO
-        title="Contact Us — Get in Touch"
-        description="Contact Wear Out — Pakistan's boldest streetwear brand. WhatsApp, email, Facebook & community. Fast response, cash on delivery support."
-        keywords="contact Wear Out, Wear Out WhatsApp, streetwear Pakistan contact, Wear Out customer support, order help Pakistan"
+        title="Contact Us - Wearout | Premium Streetwear Pakistan"
+        description="Contact Wearout - Pakistan's premium streetwear brand. Get support via WhatsApp, email, phone. Cash on delivery across Pakistan."
+        keywords="contact Wearout, streetwear pakistan, support, oversized t-shirts, customer support pakistan"
         url="/contact"
       />
       <h1 className="font-display text-4xl sm:text-6xl text-metallic tracking-widest">CONTACT</h1>
@@ -69,3 +69,4 @@ export default function Contact() {
     </div>
   );
 }
+

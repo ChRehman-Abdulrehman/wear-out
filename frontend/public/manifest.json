@@ -1,11 +1,11 @@
 {
-  "name": "Wear Out — Premium Streetwear Pakistan",
-  "short_name": "Wear Out",
-  "description": "Pakistan's boldest streetwear brand. COD across Pakistan.",
+  "name": "Wearout - Premium Streetwear Pakistan",
+  "short_name": "Wearout",
+  "description": "Pakistan's premium streetwear store. Shirts, trousers, unstitched fabric, shoes, caps, watches & accessories. COD across Pakistan.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f7f5f0",
-  "theme_color": "#c9a24b",
+  "background_color": "#E8E8E8",
+  "theme_color": "#2B2B2B",
   "icons": [
     { "src": "/wo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]

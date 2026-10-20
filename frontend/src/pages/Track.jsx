@@ -86,11 +86,11 @@ export default function Track() {
       <form onSubmit={submit} className="bg-white border border-gold/20 rounded-xl p-6 mt-8 shadow-sm">
         <div className="flex gap-2 mb-4">
           <button type="button" onClick={() => setMode('reference')}
-            className={`px-4 py-2 rounded-md text-sm font-medium ${mode === 'reference' ? 'bg-black text-white' : 'bg-slate-100 text-slate-600'}`}>
+            className={`px-4 py-2 rounded-md text-sm font-medium ${mode === 'reference' ? 'bg-[#FF1F1F] text-white' : 'bg-slate-100 text-slate-600'}`}>
             Order Reference
           </button>
           <button type="button" onClick={() => setMode('phone')}
-            className={`px-4 py-2 rounded-md text-sm font-medium ${mode === 'phone' ? 'bg-black text-white' : 'bg-slate-100 text-slate-600'}`}>
+            className={`px-4 py-2 rounded-md text-sm font-medium ${mode === 'phone' ? 'bg-[#FF1F1F] text-white' : 'bg-slate-100 text-slate-600'}`}>
             Phone Number
           </button>
         </div>

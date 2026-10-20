@@ -6,6 +6,12 @@ const Order = require('../models/Order');
 const upload = require('../middleware/upload');
 const { uploadToCloudinary } = require('../middleware/upload');
 
+// Product photos: keep full portrait aspect, resize + compress at upload
+const PRODUCT_UPLOAD = {
+  folder: 'wearout/products',
+  transformation: [{ width: 1400, height: 1866, crop: 'limit', quality: 'auto:good' }],
+};
+
 // All routes require shopkeeper auth
 router.use(shopkeeperProtect);
 
@@ -33,11 +39,11 @@ router.post('/products', upload.array('images', 10), async (req, res) => {
     let imageUrl = '';
     let images = [];
     if (req.files && req.files.length > 0) {
-      const uploads = await Promise.all(req.files.map((f) => uploadToCloudinary(f)));
+      const uploads = await Promise.all(req.files.map((f) => uploadToCloudinary(f, PRODUCT_UPLOAD)));
       images = uploads.map((r) => r.secure_url);
       imageUrl = images[0] || '';
     } else if (req.file) {
-      const result = await uploadToCloudinary(req.file);
+      const result = await uploadToCloudinary(req.file, PRODUCT_UPLOAD);
       imageUrl = result.secure_url;
       images = [imageUrl];
     }
@@ -86,12 +92,12 @@ router.put('/products/:id', upload.array('images', 10), async (req, res) => {
     }
     if (inStock !== undefined) product.inStock = inStock === 'false' || inStock === false ? false : true;
     if (req.files && req.files.length > 0) {
-      const uploads = await Promise.all(req.files.map((f) => uploadToCloudinary(f)));
+      const uploads = await Promise.all(req.files.map((f) => uploadToCloudinary(f, PRODUCT_UPLOAD)));
       const newImages = uploads.map((r) => r.secure_url);
       product.images = [...(product.images || []), ...newImages];
       if (!product.image && product.images.length) product.image = product.images[0];
     } else if (req.file) {
-      const result = await uploadToCloudinary(req.file);
+      const result = await uploadToCloudinary(req.file, PRODUCT_UPLOAD);
       product.image = result.secure_url;
       if (!product.images || product.images.length === 0) product.images = [result.secure_url];
     }

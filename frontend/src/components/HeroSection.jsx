@@ -51,13 +51,13 @@ export default function HeroSection({ products = [], loading = false }) {
         <motion.div style={{ y: titleY, opacity: titleOpacity }} className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/shirts"
-            className="inline-flex items-center justify-center rounded-md bg-black px-6 py-3 text-sm sm:text-base font-semibold uppercase tracking-widest text-gold hover:bg-neutral-800 transition-colors min-h-[46px]"
+            className="inline-flex items-center justify-center rounded-md bg-[#FF1F1F] px-6 py-3 text-sm sm:text-base font-semibold uppercase tracking-widest text-gold hover:bg-neutral-800 transition-colors min-h-[46px]"
           >
             Shop the Collection →
           </Link>
           <Link
             to="/bulk-orders"
-            className="inline-flex items-center justify-center rounded-md bg-gold px-6 py-3 text-sm sm:text-base font-semibold uppercase tracking-widest text-black hover:bg-gold-light transition-colors min-h-[46px]"
+            className="inline-flex items-center justify-center rounded-md bg-gold px-6 py-3 text-sm sm:text-base font-semibold uppercase tracking-widest text-[#2B2B2B] hover:bg-gold-light transition-colors min-h-[46px]"
           >
             Bulk & Wholesale
           </Link>

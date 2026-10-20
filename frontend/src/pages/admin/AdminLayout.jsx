@@ -5,6 +5,7 @@ import WoLogo from '../../components/WoLogo';
 const links = [
   { to: '/admin', label: 'Dashboard', end: true },
   { to: '/admin/products', label: 'Products' },
+  { to: '/admin/home-images', label: 'Home Images' },
   { to: '/admin/orders', label: 'Orders' },
   { to: '/admin/coupons', label: 'Coupons' },
   { to: '/admin/blog', label: 'Blog' },

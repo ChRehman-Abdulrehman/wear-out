@@ -5,6 +5,7 @@ import { useCart } from '../context/CartContext';
 import api from '../api';
 import { imgUrl } from '../lib/img';
 import { pricing } from '../lib/pricing';
+import SEO from '../components/SEO';
 
 export default function Checkout() {
   const navigate = useNavigate();
@@ -151,7 +152,7 @@ export default function Checkout() {
       setDone(true);
       if (!isBuyNow) clear();
     } catch (err) {
-      toast.error('Order failed: ' + (err?.response?.data?.message || 'Please try again.'));
+        toast.error(err?.response?.data?.message || 'Invalid email or order failed');
     } finally {
       setSubmitting(false);
     }
@@ -167,9 +168,9 @@ export default function Checkout() {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center">
         <div className="text-6xl mb-4">✅</div>
-        <h1 className="font-display text-5xl text-metallic">ORDER CONFIRMED</h1>
+        <h1 className="font-display text-5xl text-metallic">ORDER PLACED - SUCCESS</h1>
         <p className="text-slate-600 mt-4">
-          Thanks, {form.fullName}! Your order <span className="text-gold">{orderRef}</span> is placed.
+          Order placed! Thanks, {form.fullName}! Your order has been placed. Reference: <span className="text-gold">{orderRef}</span>
         </p>
         <p className="text-slate-500 mt-2 text-sm">
           Pay the delivery charge in advance; the product is paid on delivery.
@@ -193,6 +194,12 @@ export default function Checkout() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-12">
+      <SEO
+        title="Checkout — Wear Out Pakistan"
+        description="Complete your Wear Out order with cash on delivery across Pakistan."
+        url="/checkout"
+        robots="noindex, nofollow"
+      />
       <h1 className="font-display text-5xl text-metallic mb-8">CHECKOUT</h1>
       <div className="grid md:grid-cols-3 gap-8">
         {/* form */}
@@ -355,3 +362,7 @@ export default function Checkout() {
     </div>
   );
 }
+
+
+
+

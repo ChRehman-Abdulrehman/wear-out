@@ -3,6 +3,7 @@ import { useCart } from '../context/CartContext';
 import api from '../api';
 import { useState, useEffect } from 'react';
 import { imgUrl } from '../lib/img';
+import SEO from '../components/SEO';
 
 export default function Cart() {
   const { items, updateQty, removeItem, total, clear } = useCart();
@@ -16,6 +17,7 @@ export default function Cart() {
   if (items.length === 0) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-20 text-center">
+        <SEO title="Shopping Cart — Wear Out Pakistan" description="Your Wear Out shopping cart." url="/cart" robots="noindex, nofollow" />
         <h1 className="font-display text-5xl text-metallic">YOUR CART</h1>
         <p className="text-slate-500 mt-4">Nothing here yet.</p>
         <Link to="/shirts" className="btn-gold inline-block mt-6">
@@ -27,6 +29,7 @@ export default function Cart() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-12">
+      <SEO title="Shopping Cart — Wear Out Pakistan" description="Your Wear Out shopping cart." url="/cart" robots="noindex, nofollow" />
       <h1 className="font-display text-5xl text-metallic mb-8">YOUR CART</h1>
       <div className="space-y-4">
         {items.map((it) => (

@@ -36,6 +36,7 @@ export default function Search() {
         title={q ? `Search "${q}"` : 'Search'}
         description={q ? `Search results for "${q}" on Wear Out. Shop premium streetwear in Pakistan.` : 'Search Wear Out — premium streetwear in Pakistan.'}
         url={`/search?q=${encodeURIComponent(q)}`}
+        robots="noindex, follow"
       />
       <form
         onSubmit={(e) => e.preventDefault()}

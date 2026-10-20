@@ -64,7 +64,7 @@ export default function FeaturedCarousel({ products = [] }) {
 
                 {/* Hover overlay with order button */}
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-300 flex items-end justify-center pb-4">
-                  <span className="opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 bg-gold text-black font-semibold text-sm px-5 py-2 rounded-full uppercase tracking-wide">
+                  <span className="opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 bg-gold text-[#2B2B2B] font-semibold text-sm px-5 py-2 rounded-full uppercase tracking-wide">
                     View & Order →
                   </span>
                 </div>

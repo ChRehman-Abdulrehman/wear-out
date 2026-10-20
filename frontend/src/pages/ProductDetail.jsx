@@ -61,16 +61,16 @@ export default function ProductDetail() {
   const SHOE_SIZES = ['8', '9', '10', '11', '12'];
 
   const handleAdd = () => {
-    if (!size) return setError('Please select a size.');
-    if (isShoes && !shoeSize) return setError('Please select your foot size (8-12).');
+    if (!size) { setError('Please select size'); toast.error('Please select size'); return; }
+    if (isShoes && !shoeSize) { setError('Please select your foot size (8-12).'); toast.error('Please select size'); return; }
     addItem(product, size, qty, isShoes ? shoeSize : undefined);
     setError('');
     toast.success('Added to cart!');
   };
 
   const handleBuyNow = () => {
-    if (!size) return setError('Please select a size.');
-    if (isShoes && !shoeSize) return setError('Please select your foot size (8-12).');
+    if (!size) { setError('Please select size'); toast.error('Please select size'); return; }
+    if (isShoes && !shoeSize) { setError('Please select your foot size (8-12).'); toast.error('Please select size'); return; }
     navigate('/checkout', { state: { buyNow: { product, size, quantity: qty, shoeSize: isShoes ? shoeSize : undefined } } });
   };
 
@@ -89,7 +89,7 @@ export default function ProductDetail() {
           name: product.name,
           description: product.description,
           image: product.image,
-          brand: { '@type': 'Brand', name: 'Wear Out' },
+          brand: { '@type': 'Brand', name: 'Wearout' },
           offers: {
             '@type': 'Offer',
             priceCurrency: 'PKR',
@@ -262,3 +262,5 @@ export default function ProductDetail() {
     </div>
   );
 }
+
+

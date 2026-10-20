@@ -27,7 +27,7 @@ export default function Shopkeepers() {
 
       <div className="flex gap-2 mb-4">
         {['all', 'pending', 'approved', 'rejected', 'suspended'].map((f) => (
-          <button key={f} onClick={() => setFilter(f)} className={`px-3 py-1.5 text-xs rounded-md border transition-colors ${filter === f ? 'bg-black text-white border-black' : 'border-slate-300 text-slate-600 hover:border-black'}`}>
+          <button key={f} onClick={() => setFilter(f)} className={`px-3 py-1.5 text-xs rounded-md border transition-colors ${filter === f ? 'bg-[#FF1F1F] text-white border-[#2B2B2B]' : 'border-slate-300 text-slate-600 hover:border-[#2B2B2B]'}`}>
             {f.charAt(0).toUpperCase() + f.slice(1)}
           </button>
         ))}
