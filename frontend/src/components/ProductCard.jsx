@@ -8,7 +8,7 @@ import { pricing } from '../lib/pricing';
 export default function ProductCard({ product, hideCategory = false }) {
   const [hovered, setHovered] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
-  const images = getProductImages(product).map(imgUrl);
+  const images = getProductImages(product).map((src) => imgUrl(src));
   const { price, current, onSale, discountPct } = pricing(product);
   const img = hovered && images[1] ? images[1] : images[0];
 
@@ -27,6 +27,9 @@ export default function ProductCard({ product, hideCategory = false }) {
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
               loading="lazy"
               decoding="async"
+              onError={(e) => {
+                if (!e.currentTarget.src.endsWith('/wo.svg')) e.currentTarget.src = '/wo.svg';
+              }}
             />
           ) : null}
           {onSale && (

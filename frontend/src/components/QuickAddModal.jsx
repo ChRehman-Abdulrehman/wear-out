@@ -15,7 +15,7 @@ export default function QuickAddModal({ isOpen, product, onClose }) {
 
   const isShoes = product.category === 'Shoes';
   const sizes = isShoes ? SHOE_SIZES : product.sizes?.length ? product.sizes : DEFAULT_SIZES;
-  const img = getProductImages(product).map(imgUrl)[0];
+  const img = imgUrl(getProductImages(product)[0]);
   const { current } = pricing(product);
 
   const add = () => {
@@ -43,7 +43,18 @@ export default function QuickAddModal({ isOpen, product, onClose }) {
 
         <div className="flex items-start gap-4 mb-6">
           <div className="relative w-20 h-24 flex-shrink-0 overflow-hidden border border-[#E8E8E8] bg-[#E8E8E8]">
-            {img && <img src={img} alt={product.name} className="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" />}
+            {img && (
+              <img
+                src={img}
+                alt={product.name}
+                className="absolute inset-0 w-full h-full object-cover"
+                loading="lazy"
+                decoding="async"
+                onError={(e) => {
+                  if (!e.currentTarget.src.endsWith('/wo.svg')) e.currentTarget.src = '/wo.svg';
+                }}
+              />
+            )}
           </div>
           <div className="flex-1 min-w-0 pt-1">
             <h3 className="text-[#2B2B2B] text-xs font-medium uppercase leading-tight line-clamp-2">{product.name}</h3>
