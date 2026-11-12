@@ -74,7 +74,6 @@ export default function CartDrawer() {
                       src={item.image ? imgUrl(item.image) : '/assets/logo.webp'}
                       alt={item.name}
                       className="absolute inset-0 w-full h-full object-cover"
-                      loading="lazy"
                       decoding="async"
                     />
                   </Link>

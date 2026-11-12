@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../../api';
+import { categoryLabel } from '../../categories';
 import { imgUrl } from '../../lib/img';
 import { pricing } from '../../lib/pricing';
 
@@ -128,12 +129,13 @@ export default function Products() {
             <input className="input-field" type="datetime-local" value={form.saleEnd} onChange={(e) => setForm({ ...form, saleEnd: e.target.value })} />
           </div>
           <select className="input-field" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-            <option>Shirts</option>
+            <option value="Shirts">Hoodies</option>
             <option>Trousers</option>
             <optgroup label="Accessories">
               <option>Accessories</option>
               <option>Watches</option>
               <option>Caps</option>
+              <option>Herbals</option>
             </optgroup>
             <option>Shoes</option>
             <option>Un Stitch</option>
@@ -201,7 +203,7 @@ export default function Products() {
                   )}
                 </td>
                 <td className="p-3 text-ink font-medium">{p.name}</td>
-                <td className="p-3 text-slate-500">{p.category}</td>
+                <td className="p-3 text-slate-500">{categoryLabel(p.category)}</td>
                 <td className="p-3 text-slate-500">{p.gender || 'Unisex'}</td>
                 <td className="p-3 text-ink">
                   {(() => {

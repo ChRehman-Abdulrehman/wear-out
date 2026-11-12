@@ -42,11 +42,11 @@ export default function Home() {
       label: 'New',
       title: 'New Arrivals',
       buttons: [
-        { label: 'Shop Shirts', to: '/shirts' },
+        { label: 'Shop Hoodies', to: '/hoodies' },
         { label: 'Shop Shoes', to: '/shoes' },
       ],
       products: inStock.slice(0, 12),
-      viewAllHref: '/shirts',
+      viewAllHref: '/hoodies',
     },
     {
       image: homeImages.shoes || cover(shoes),
@@ -59,10 +59,10 @@ export default function Home() {
     {
       image: homeImages.shirts || cover(shirts),
       label: 'Essentials',
-      title: 'Shirts',
-      buttons: [{ label: 'Shop Shirts', to: '/shirts' }],
+      title: 'Hoodies',
+      buttons: [{ label: 'Shop Hoodies', to: '/hoodies' }],
       products: shirts.slice(0, 12),
-      viewAllHref: '/shirts',
+      viewAllHref: '/hoodies',
     },
     {
       image: homeImages.unstitch || cover(unstitch),

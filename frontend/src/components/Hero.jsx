@@ -8,7 +8,7 @@ export default function Hero({ image }) {
         src={bannerUrl(image) || '/assets/featured-hero.webp'}
         alt="Wear Out seasonal campaign"
         className="absolute inset-0 w-full h-full object-cover"
-        fetchPriority="high"
+        fetchpriority="high"
         decoding="async"
       />
       <div className="absolute inset-0 bg-[#2B2B2B]/45" />
@@ -24,10 +24,10 @@ export default function Hero({ image }) {
         </h1>
         <div className="flex flex-wrap justify-center gap-3">
           <Link
-            to="/shirts"
+            to="/hoodies"
             className="px-8 py-3 bg-[#FF1F1F] border border-[#FF1F1F] text-white text-[10px] uppercase tracking-widest font-medium hover:bg-[#CC0000] hover:border-[#CC0000] transition-colors duration-200"
           >
-            Shop Shirts
+            Shop Hoodies
           </Link>
           <Link
             to="/shoes"

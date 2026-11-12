@@ -48,7 +48,6 @@ export default function QuickAddModal({ isOpen, product, onClose }) {
                 src={img}
                 alt={product.name}
                 className="absolute inset-0 w-full h-full object-cover"
-                loading="lazy"
                 decoding="async"
                 onError={(e) => {
                   if (!e.currentTarget.src.endsWith('/wo.svg')) e.currentTarget.src = '/wo.svg';

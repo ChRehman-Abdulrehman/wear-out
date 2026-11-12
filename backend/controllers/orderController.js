@@ -88,6 +88,10 @@ exports.createOrder = async (req, res) => {
     }
     const payable = Math.max(0, total - discount);
 
+    // Advance payment offer - 5% extra off the product amount (delivery is prepaid)
+    const advanceDiscount = Math.round(payable * 0.05);
+    const payableAfterAdvance = Math.max(0, payable - advanceDiscount);
+
     // Aggregate duplicate items to prevent double-decrement bypass
     const aggregated = {};
     for (const it of resolvedItems) {
@@ -126,7 +130,7 @@ exports.createOrder = async (req, res) => {
     }
 
     // Server-side delivery charge — free shipping threshold is admin-controlled
-    let delivery = Number(process.env.DELIVERY_CHARGE) || 200;
+    let delivery = Number(process.env.DELIVERY_CHARGE) || 400;
     try {
       const cfgDelivery = await Settings.get('deliveryCharge', null);
       if (cfgDelivery !== null && cfgDelivery !== undefined && Number.isFinite(Number(cfgDelivery))) {
@@ -147,8 +151,10 @@ exports.createOrder = async (req, res) => {
         gender: customer.gender || 'Male',
       },
       items: aggItems.map(({ tracked, ...rest }) => rest),
-      totalAmount: payable,
+      totalAmount: payableAfterAdvance,
       coupon: { code: couponDoc ? couponDoc.code : '', discount },
+      advanceDiscount,
+      paymentMethod: 'Advance Payment',
       deliveryCharge: delivery,
       status: 'Order Placed',
       reference,

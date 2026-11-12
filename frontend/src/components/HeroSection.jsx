@@ -50,7 +50,7 @@ export default function HeroSection({ products = [], loading = false }) {
 
         <motion.div style={{ y: titleY, opacity: titleOpacity }} className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Link
-            to="/shirts"
+            to="/hoodies"
             className="inline-flex items-center justify-center rounded-md bg-[#FF1F1F] px-6 py-3 text-sm sm:text-base font-semibold uppercase tracking-widest text-gold hover:bg-neutral-800 transition-colors min-h-[46px]"
           >
             Shop the Collection →
@@ -102,8 +102,8 @@ export default function HeroSection({ products = [], loading = false }) {
 
           {/* Scroll-driven featured wheel — centered, spins as you scroll */}
           {loading ? (
-            <div className="flex w-full h-[430px] items-center justify-center text-slate-400 animate-pulse">
-              Loading featured drops…
+            <div className="flex w-full h-[430px] items-center justify-center" aria-hidden="true">
+              <div className="wo-skeleton h-64 w-64 sm:h-80 sm:w-80 rounded-full" />
             </div>
           ) : products.length === 0 ? (
             <div className="flex w-full h-[430px] items-center justify-center text-slate-400">

@@ -7,7 +7,7 @@ import { useAdminAuth } from '../context/AdminAuth';
 import { CATEGORIES } from '../categories';
 
 const realCategories = [
-  { name: 'Shirts', to: '/shirts' },
+  { name: 'Hoodies', to: '/hoodies' },
   { name: 'Trousers', to: '/trousers' },
   { name: 'Caps', to: '/caps' },
   { name: 'Un Stitch', to: '/unstitch' },
@@ -46,7 +46,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 bg-[#2B2B2B]/95 backdrop-blur border-b border-[#FF1F1F]/25">
       <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-16 nav-shell">
         <Link to="/" className="flex items-center gap-2">
-          <img src="/assets/logo.webp" alt="Wearout - Premium Streetwear in Pakistan" className="h-11 w-auto" fetchPriority="high" />
+          <img src="/assets/logo.webp" alt="Wearout - Premium Streetwear in Pakistan" className="h-11 w-auto" fetchpriority="high" />
         </Link>
 
         <nav className="hidden md:flex items-center gap-1.5">
@@ -72,6 +72,7 @@ export default function Navbar() {
                 <NavLink to="/caps" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Caps</NavLink>
                 <NavLink to="/watches" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Watches</NavLink>
                 <NavLink to="/accessories" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Accessories</NavLink>
+                <NavLink to="/herbals" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Herbals</NavLink>
               </div>
             </div>
           </div>
@@ -170,6 +171,7 @@ export default function Navbar() {
               <NavLink to="/caps" className={linkClass} onClick={() => setOpen(false)}>Caps</NavLink>
               <NavLink to="/watches" className={linkClass} onClick={() => setOpen(false)}>Watches</NavLink>
               <NavLink to="/accessories" className={linkClass} onClick={() => setOpen(false)}>Accessories</NavLink>
+              <NavLink to="/herbals" className={linkClass} onClick={() => setOpen(false)}>Herbals</NavLink>
             </div>
             <NavLink to="/bulk-orders" className={linkClass} onClick={() => setOpen(false)}>
               Bulk Orders

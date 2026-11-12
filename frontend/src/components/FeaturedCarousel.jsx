@@ -54,7 +54,6 @@ export default function FeaturedCarousel({ products = [] }) {
                     alt={product.name}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     draggable={false}
-                    loading="lazy"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-slate-400 bg-gradient-to-b from-slate-200 to-slate-100">

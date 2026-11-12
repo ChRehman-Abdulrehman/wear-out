@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '../../api';
+import { categoryLabel } from '../../categories';
 import { imgUrl, getProductImages } from '../../lib/img';
 import { pricing } from '../../lib/pricing';
 
@@ -79,12 +80,13 @@ export default function ShopkeeperProducts() {
           <input className="input-field" placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
           <input className="input-field" type="number" placeholder="Price" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required />
           <select className="input-field" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-            <option>Shirts</option>
+            <option value="Shirts">Hoodies</option>
             <option>Trousers</option>
             <optgroup label="Accessories">
               <option>Accessories</option>
               <option>Watches</option>
               <option>Caps</option>
+              <option>Herbals</option>
             </optgroup>
             <option>Shoes</option>
             <option>Un Stitch</option>
@@ -141,7 +143,7 @@ export default function ShopkeeperProducts() {
                     ) : <span className="text-slate-300">—</span>}
                   </td>
                   <td className="p-3 text-ink font-medium">{p.name}</td>
-                  <td className="p-3 text-slate-500">{p.category}</td>
+                  <td className="p-3 text-slate-500">{categoryLabel(p.category)}</td>
                   <td className="p-3 text-ink">
                     {(() => {
                       const pr = pricing(p);

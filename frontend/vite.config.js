@@ -16,4 +16,11 @@ export default defineConfig({
       '/uploads': 'http://localhost:5000',
     },
   },
+  preview: {
+    port: 4173,
+    proxy: {
+      '/api': 'http://127.0.0.1:5000',
+      '/uploads': 'http://127.0.0.1:5000',
+    },
+  },
 });

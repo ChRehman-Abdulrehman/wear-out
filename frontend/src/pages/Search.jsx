@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import SEO from '../components/SEO';
+import { ProductGridSkeleton } from '../components/Skeletons';
 import api from '../api';
 
 export default function Search() {
@@ -56,7 +57,9 @@ export default function Search() {
       </h1>
 
       {loading ? (
-        <p className="text-slate-400 mt-6">Searching…</p>
+        <div className="mt-6">
+          <ProductGridSkeleton count={8} />
+        </div>
       ) : !q ? (
         <p className="text-slate-400 mt-6">Type something to search across all products.</p>
       ) : products.length === 0 ? (

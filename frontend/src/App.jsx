@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import ScrollToTop from './components/ScrollToTop';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -42,6 +42,7 @@ const Logistics = lazy(() => import('./pages/admin/Logistics'));
 const Analytics = lazy(() => import('./pages/admin/Analytics'));
 const Requests = lazy(() => import('./pages/admin/Requests'));
 const HomeImages = lazy(() => import('./pages/admin/HomeImages'));
+const AnnouncementAdmin = lazy(() => import('./pages/admin/Announcement'));
 const SellerLogin = lazy(() => import('./pages/seller/SellerLogin'));
 const SellerSignup = lazy(() => import('./pages/seller/SellerSignup'));
 const ShopkeeperLayout = lazy(() => import('./pages/seller/ShopkeeperLayout'));
@@ -51,7 +52,7 @@ const ShopkeeperOrders = lazy(() => import('./pages/seller/ShopkeeperOrders'));
 const ShopkeeperCustomers = lazy(() => import('./pages/seller/ShopkeeperCustomers'));
 
 function AdminFallback() {
-  return <div className="p-6 text-slate-400">Loading…</div>;
+  return <div className="min-h-[60vh] bg-mist" aria-hidden="true" />;
 }
 
 function Suspended({ children }) {
@@ -72,7 +73,8 @@ export default function App() {
                   <Route path="/home" element={<Home />} />
                   <Route path="/home-page" element={<Suspended><HeroPage /></Suspended>} />
                   <Route path="/hero" element={<Suspended><HeroPage /></Suspended>} />
-                  <Route path="/shirts" element={<Category />} />
+                  <Route path="/hoodies" element={<Category />} />
+                  <Route path="/shirts" element={<Navigate to="/hoodies" replace />} />
                   <Route path="/trousers" element={<Category />} />
                   <Route path="/caps" element={<Category />} />
                   <Route path="/unstitch" element={<Category />} />
@@ -80,6 +82,7 @@ export default function App() {
                   <Route path="/watches" element={<Category />} />
                   <Route path="/accessories" element={<Category />} />
                   <Route path="/shoes" element={<Category />} />
+                  <Route path="/herbals" element={<Category />} />
                   <Route path="/product/:id" element={<ProductDetail />} />
                   <Route path="/cart" element={<Cart />} />
                   <Route path="/checkout" element={<Checkout />} />
@@ -108,6 +111,7 @@ export default function App() {
                     <Route index element={<Dashboard />} />
                     <Route path="products" element={<Products />} />
                     <Route path="home-images" element={<Suspense fallback={<AdminFallback />}><HomeImages /></Suspense>} />
+                    <Route path="announcement" element={<Suspense fallback={<AdminFallback />}><AnnouncementAdmin /></Suspense>} />
                     <Route path="orders" element={<Orders />} />
                     <Route path="coupons" element={<Coupons />} />
                     <Route path="blog" element={<BlogManager />} />

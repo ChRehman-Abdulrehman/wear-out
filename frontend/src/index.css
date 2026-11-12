@@ -100,17 +100,48 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Prerendered SEO fallback (replaced by React on mount) */
+/* Prerendered SEO fallback (replaced by React on mount) - visually hidden
+   so users never see the raw text flash before hydration, but crawlers
+   still get the prerendered HTML in the DOM. */
 .prerender-seo {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 48px 16px;
-  font-family: system-ui, sans-serif;
-  color: #2b2b2b;
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
 }
-.prerender-seo h1 { font-size: 2rem; margin-bottom: 1rem; }
-.prerender-seo a { color: #cc0000; }
-.prerender-seo li { margin: 4px 0; }
+
+/* Announcement marquee (right to left, seamless loop) */
+@keyframes announce-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.announce-track {
+  animation-name: announce-scroll;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.announce-track:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .announce-track { animation: none; }
+}
+
+/* Shimmer skeleton (no loading text flash) */
+@keyframes wo-shimmer {
+  0% { opacity: 0.55; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+.wo-skeleton {
+  background-color: #E8E8E8;
+  animation: wo-shimmer 1.3s ease-in-out infinite;
+}
 
 /* Prevent horizontal overflow globally */
 *,

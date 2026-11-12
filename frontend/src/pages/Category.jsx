@@ -2,17 +2,19 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import SEO from '../components/SEO';
+import { ProductGridSkeleton } from '../components/Skeletons';
 import api from '../api';
 import { categoryBySlug, CATEGORIES } from '../categories';
 import { pricing } from '../lib/pricing';
 
 const CATEGORY_KEYWORDS = {
-  Shirts: 'buy shirts Pakistan, premium shirts online, oversized shirts, streetwear shirts Pakistan, cotton shirts, Wear Out shirts, men shirts Pakistan, women shirts Pakistan',
+  Shirts: 'buy hoodies Pakistan, premium hoodies online, oversized hoodies, streetwear hoodies Pakistan, cotton hoodies, Wear Out hoodies, men hoodies Pakistan, women hoodies Pakistan',
   Trousers: 'buy trousers Pakistan, premium trousers online, cargo pants Pakistan, streetwear trousers, men trousers Pakistan, women trousers, Wear Out trousers',
   Caps: 'buy caps Pakistan, snapback caps, streetwear caps, dad hats Pakistan, premium caps online, Wear Out caps',
   Shoes: 'buy shoes Pakistan, sneakers Pakistan, streetwear shoes, premium shoes online, trainers Pakistan, Wear Out shoes, leather shoes Pakistan',
   Watches: 'buy watches Pakistan, premium watches online, streetwear watches, casual watches Pakistan, Wear Out watches',
   Accessories: 'buy accessories Pakistan, streetwear accessories, premium accessories online, bags Pakistan, Wear Out accessories',
+  Herbals: 'buy herbal products Pakistan, natural herbs online, organic herbal supplements Pakistan, herbal wellness products, Wear Out herbals',
   'Un Stitch': 'unstitched fabric Pakistan, unstitched suits, premium lawn Pakistan, 3 piece unstitched, 2 piece unstitched, Wear Out unstitched, Pakistani suits online',
 };
 
@@ -89,7 +91,7 @@ export default function Category() {
       )}
 
       {loading ? (
-        <p className="text-slate-400">Loading…</p>
+        <ProductGridSkeleton count={8} />
       ) : products.length === 0 ? (
         <p className="text-slate-400">No products in this category yet.</p>
       ) : (

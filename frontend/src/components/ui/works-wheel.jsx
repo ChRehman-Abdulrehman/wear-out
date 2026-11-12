@@ -15,7 +15,7 @@ export default function WorksWheel({
   title = 'Featured Collection',
   tagline = 'Fresh fits. Wear your confidence.',
   actionLabel = 'Shop all',
-  actionTo = '/shirts',
+  actionTo = '/hoodies',
   hero = false,
   dark = false,
   hideHeader = false,
@@ -165,7 +165,6 @@ export default function WorksWheel({
                     alt={p.name}
                     draggable={false}
                     className="w-full h-full object-cover pointer-events-none"
-                    loading="lazy"
                   />
                 </div>
                 <div

@@ -9,7 +9,7 @@ export function ConfigProvider({ children }) {
     api
       .getConfig()
       .then(setConfig)
-      .catch(() => setConfig({ contact: {}, deliveryCharge: 0, categories: [] }));
+      .catch(() => setConfig({ contact: {}, deliveryCharge: 400, categories: [] }));
   }, []);
   return <ConfigContext.Provider value={config}>{children}</ConfigContext.Provider>;
 }

@@ -25,7 +25,6 @@ export default function ProductCard({ product, hideCategory = false }) {
               src={img}
               alt={product.name}
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
-              loading="lazy"
               decoding="async"
               onError={(e) => {
                 if (!e.currentTarget.src.endsWith('/wo.svg')) e.currentTarget.src = '/wo.svg';

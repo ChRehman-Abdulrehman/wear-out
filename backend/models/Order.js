@@ -34,6 +34,8 @@ const orderSchema = new mongoose.Schema(
       code: { type: String, default: '', uppercase: true, trim: true },
       discount: { type: Number, default: 0, min: 0 },
     },
+    advanceDiscount: { type: Number, default: 0, min: 0 },
+    paymentMethod: { type: String, default: 'Advance Payment', trim: true },
     deliveryCharge: { type: Number, default: 0, min: 0 },
     status: { type: String, enum: STATUS, default: 'Order Placed' },
     courier: { type: String, default: '', trim: true },

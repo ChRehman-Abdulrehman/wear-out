@@ -12,10 +12,12 @@ import SizeGuide from '../components/SizeGuide';
 import SaleCountdown from '../components/SaleCountdown';
 import NotifyMe from '../components/NotifyMe';
 import RelatedStrip from '../components/RelatedStrip';
+import { ProductDetailSkeleton } from '../components/Skeletons';
 import WishlistButton from '../components/WishlistButton';
 import WhatsAppOrderButton from '../components/WhatsAppOrderButton';
 import { getProductImages } from '../lib/img';
 import { pricing } from '../lib/pricing';
+import { categoryLabel } from '../categories';
 import { trackView } from '../lib/recent';
 
 const SHOE_SIZE_TABLE = [
@@ -33,6 +35,7 @@ export default function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addItem } = useCart();
+  const config = useConfig();
   const [product, setProduct] = useState(null);
   const [size, setSize] = useState('');
   const [qty, setQty] = useState(1);
@@ -51,9 +54,10 @@ export default function ProductDetail() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  if (loading) return <p className="text-slate-400 p-10">Loading…</p>;
+  if (loading) return <ProductDetailSkeleton />;
   if (!product) return <p className="text-slate-400 p-10">Product not found.</p>;
 
+  const deliveryCharge = Number(config?.deliveryCharge) || 400;
   const images = getProductImages(product);
   const isShoes = product.category === 'Shoes';
   const pr = pricing(product);
@@ -106,7 +110,7 @@ export default function ProductDetail() {
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs uppercase tracking-widest text-gold border border-gold/40 px-2 py-1 rounded">
-              {product.category}
+              {categoryLabel(product.category)}
             </span>
             <WishlistButton productId={product._id} />
             {product.inStock ? (
@@ -139,6 +143,15 @@ export default function ProductDetail() {
                 </span>
               </>
             )}
+          </div>
+          <div className="mt-4 flex items-start gap-2 border border-[#FF1F1F]/30 bg-[#FF1F1F]/5 px-3 py-2.5">
+            <span className="mt-0.5 shrink-0 bg-[#FF1F1F] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+              5% OFF
+            </span>
+            <p className="text-xs leading-relaxed text-[#2B2B2B]">
+              <strong>Advance payment offer:</strong> agar aap product ki advance payment karte hain to har product
+              par extra 5% discount milega.
+            </p>
           </div>
           <SaleCountdown saleStart={product.saleStart} saleEnd={product.saleEnd} />
           {Number(product.stock) > 0 && Number(product.stock) <= 5 && (
@@ -250,9 +263,10 @@ export default function ProductDetail() {
           )}
 
           <ul className="mt-8 text-slate-600 text-sm space-y-1">
-            <li>• Cash on Delivery — pay product on delivery.</li>
-            <li>• Delivery charges paid in advance.</li>
-            <li>• Premium quality, bold streetwear fit.</li>
+            <li> Cash on Delivery - pay product on delivery.</li>
+            <li> Delivery charges Rs {deliveryCharge.toLocaleString()} paid in advance.</li>
+            <li> 5% extra discount on advance payment of product.</li>
+            <li> Premium quality, bold streetwear fit.</li>
           </ul>
         </div>
       </div>

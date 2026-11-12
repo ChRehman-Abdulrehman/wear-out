@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import SEO from '../components/SEO';
+import { BlogSkeleton } from '../components/Skeletons';
 import api from '../api';
 import { imgUrl } from '../lib/img';
 
@@ -19,7 +20,7 @@ export default function BlogDetail() {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) return <div className="max-w-3xl mx-auto px-4 py-12"><p className="text-slate-400">Loading…</p></div>;
+  if (loading) return <div className="max-w-3xl mx-auto px-4 py-12"><BlogSkeleton count={1} /></div>;
   if (!blog) return <div className="max-w-3xl mx-auto px-4 py-12"><p className="text-slate-400">Blog post not found.</p></div>;
 
   return (

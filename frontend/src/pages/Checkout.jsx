@@ -19,7 +19,7 @@ export default function Checkout() {
     ? [{ ...buyNow.product, product: buyNow.product._id, size: buyNow.size, quantity: buyNow.quantity, shoeSize: buyNow.shoeSize || '' }]
     : cartItems;
 
-  const [config, setConfig] = useState({ deliveryCharge: 0 });
+  const [config, setConfig] = useState({ deliveryCharge: 400 });
   const [form, setForm] = useState({
     fullName: '',
     age: '',
@@ -98,6 +98,10 @@ export default function Checkout() {
   const threshold = Number(config.freeShippingThreshold) || 0;
   const afterDiscount = Math.max(0, subtotal - discount);
   const freeShip = threshold > 0 && afterDiscount >= threshold;
+  const advanceDiscount = Math.round(afterDiscount * 0.05);
+  const afterAdvance = Math.max(0, afterDiscount - advanceDiscount);
+  const deliveryFee = freeShip ? 0 : Number(config.deliveryCharge) || 0;
+  const grandTotal = afterAdvance + deliveryFee;
 
   const validate = () => {
     const e = {};
@@ -162,7 +166,7 @@ export default function Checkout() {
     const waNumber = String(config?.contact?.whatsapp || '').replace(/[^0-9]/g, '');
     const waHref = waNumber
       ? `https://wa.me/${waNumber}?text=${encodeURIComponent(
-          `Hi Wear Out! 👋\nI just placed an order.\n• Reference: ${orderRef}\n• Name: ${form.fullName}\n• Amount: Rs ${(Math.max(0, subtotal - discount) + (Number(config.deliveryCharge) || 0)).toLocaleString()}`
+          `Hi Wear Out! 👋\nI just placed an order.\n• Reference: ${orderRef}\n• Name: ${form.fullName}\n• Amount: Rs ${grandTotal.toLocaleString()}`
         )}`
       : null;
     return (
@@ -173,7 +177,8 @@ export default function Checkout() {
           Order placed! Thanks, {form.fullName}! Your order has been placed. Reference: <span className="text-gold">{orderRef}</span>
         </p>
         <p className="text-slate-500 mt-2 text-sm">
-          Pay the delivery charge in advance; the product is paid on delivery.
+          Pay the delivery charge in advance; the product is paid on delivery. A 5% advance-payment discount
+          {advanceDiscount > 0 ? ` of Rs ${advanceDiscount.toLocaleString()}` : ''} has been applied.
         </p>
         <div className="flex gap-3 justify-center mt-8 flex-wrap">
           <button className="btn-gold" onClick={() => navigate('/')}>
@@ -319,12 +324,16 @@ export default function Checkout() {
                 <span>− Rs {discount.toLocaleString()}</span>
               </div>
             )}
+            <div className="flex justify-between text-green-700 font-medium">
+              <span>Advance payment discount (5%)</span>
+              <span>− Rs {advanceDiscount.toLocaleString()}</span>
+            </div>
             <div className="flex justify-between">
               <span>Delivery (prepaid)</span>
               {freeShip ? (
                 <span className="text-green-600 font-semibold">FREE 🎉</span>
               ) : (
-                <span>Rs {(Number(config.deliveryCharge) || 0).toLocaleString()}</span>
+                <span>Rs {deliveryFee.toLocaleString()}</span>
               )}
             </div>
             {threshold > 0 && !freeShip && (
@@ -334,7 +343,7 @@ export default function Checkout() {
             )}
             <div className="flex justify-between border-t border-gold/15 pt-2 text-ink font-semibold text-base">
               <span>Total</span>
-              <span>Rs {(afterDiscount + (freeShip ? 0 : Number(config.deliveryCharge) || 0)).toLocaleString()}</span>
+              <span>Rs {grandTotal.toLocaleString()}</span>
             </div>
           </div>
         </div>
@@ -347,8 +356,11 @@ export default function Checkout() {
             <h3 className="font-display text-3xl text-metallic">Cash on Delivery</h3>
             <p className="text-slate-600 mt-3 text-sm leading-relaxed">
               You pay the <span className="text-gold font-semibold">product amount on delivery</span>. However, the
-              <span className="text-gold font-semibold"> delivery charge of Rs {config.deliveryCharge.toLocaleString()}</span> must be
+              <span className="text-gold font-semibold"> delivery charge of Rs {Number(config.deliveryCharge || 400).toLocaleString()}</span> must be
               paid in advance to confirm your order.
+            </p>
+            <p className="text-green-700 mt-2 text-sm font-medium">
+              Advance payment discount (5%): - Rs {advanceDiscount.toLocaleString()} applied in your total.
             </p>
             <div className="flex gap-3 mt-6">
               <button className="btn-outline flex-1" onClick={() => setShowPopup(false)}>Cancel</button>

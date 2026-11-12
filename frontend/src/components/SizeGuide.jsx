@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 const CHARTS = {
   Shirts: {
-    title: 'Shirts — Size Guide',
+    title: 'Hoodies — Size Guide',
     note: 'Oversized fit. If you like a regular fit, size down.',
     rows: [
       ['Size', 'Chest (in)', 'Length (in)'],

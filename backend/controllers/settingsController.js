@@ -1,8 +1,20 @@
 const Settings = require('../models/Settings');
 
-const PUBLIC_KEYS = ['deliveryCharge', 'freeShippingThreshold', 'saleBanner', 'homeImages'];
+const PUBLIC_KEYS = ['deliveryCharge', 'freeShippingThreshold', 'saleBanner', 'homeImages', 'announcement', 'sideAnnouncement'];
 
 const HOME_IMAGE_KEYS = ['hero', 'newArrivals', 'shoes', 'shirts', 'unstitch', 'trousers', 'accessories'];
+
+function sanitizeSideAnnouncement(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  return { image: String(input.image || '').trim().slice(0, 1000) };
+}
+
+function sanitizeAnnouncement(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  const text = String(input.text || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  const page = String(input.page || '').trim().slice(0, 100);
+  return { text, page };
+}
 
 function sanitizeHomeImages(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
@@ -24,13 +36,15 @@ exports.publicSettings = async (req, res) => {
     }
     // Fallbacks
     if (out.deliveryCharge === null || out.deliveryCharge === undefined) {
-      out.deliveryCharge = Number(process.env.DELIVERY_CHARGE) || 200;
+      out.deliveryCharge = Number(process.env.DELIVERY_CHARGE) || 400;
     }
     if (out.freeShippingThreshold === null || out.freeShippingThreshold === undefined) {
       out.freeShippingThreshold = 0; // 0 = disabled
     }
     if (out.homeImages === null || out.homeImages === undefined) out.homeImages = {};
     if (out.saleBanner === null || out.saleBanner === undefined) out.saleBanner = '';
+    if (out.announcement === null || out.announcement === undefined) out.announcement = { text: '', page: '' };
+    if (out.sideAnnouncement === null || out.sideAnnouncement === undefined) out.sideAnnouncement = { image: '' };
     res.json(out);
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
@@ -43,11 +57,13 @@ exports.adminGet = async (req, res) => {
     const out = {};
     for (const k of PUBLIC_KEYS) out[k] = await Settings.get(k, null);
     if (out.deliveryCharge === null || out.deliveryCharge === undefined) {
-      out.deliveryCharge = Number(process.env.DELIVERY_CHARGE) || 200;
+      out.deliveryCharge = Number(process.env.DELIVERY_CHARGE) || 400;
     }
     if (out.freeShippingThreshold === null || out.freeShippingThreshold === undefined) out.freeShippingThreshold = 0;
     if (out.saleBanner === null || out.saleBanner === undefined) out.saleBanner = '';
     if (out.homeImages === null || out.homeImages === undefined) out.homeImages = {};
+    if (out.announcement === null || out.announcement === undefined) out.announcement = { text: '', page: '' };
+    if (out.sideAnnouncement === null || out.sideAnnouncement === undefined) out.sideAnnouncement = { image: '' };
     res.json(out);
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
@@ -57,7 +73,7 @@ exports.adminGet = async (req, res) => {
 // Admin set
 exports.adminSet = async (req, res) => {
   try {
-    const { deliveryCharge, freeShippingThreshold, saleBanner, homeImages } = req.body;
+    const { deliveryCharge, freeShippingThreshold, saleBanner, homeImages, announcement, sideAnnouncement } = req.body;
     if (deliveryCharge !== undefined) {
       const v = Number(deliveryCharge);
       if (!Number.isFinite(v) || v < 0) return res.status(400).json({ message: 'Invalid delivery charge' });
@@ -81,6 +97,16 @@ exports.adminSet = async (req, res) => {
         else delete merged[k];
       }
       await Settings.set('homeImages', merged);
+    }
+    if (announcement !== undefined) {
+      const clean = sanitizeAnnouncement(announcement);
+      if (!clean) return res.status(400).json({ message: 'Invalid announcement' });
+      await Settings.set('announcement', clean);
+    }
+    if (sideAnnouncement !== undefined) {
+      const clean = sanitizeSideAnnouncement(sideAnnouncement);
+      if (!clean) return res.status(400).json({ message: 'Invalid side announcement' });
+      await Settings.set('sideAnnouncement', clean);
     }
     res.json({ message: 'Settings saved' });
   } catch (err) {

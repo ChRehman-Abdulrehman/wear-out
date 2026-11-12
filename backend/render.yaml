@@ -10,7 +10,7 @@
 #   CONTACT_FACEBOOK=https://www.facebook.com/share/19MAQRqnwP/
 #   CONTACT_INSTAGRAM=https://www.instagram.com/wearoutclothing1?utm_source=qr&igsi=aXluM253NnAyM3B1
 #   CONTACT_WHATSAPP_COMMUNITY=https://chat.whatsapp.com/Fm1YNowj2lS3xivYuMKxQS
-#   DELIVERY_CHARGE=200
+#   DELIVERY_CHARGE=400
 
 services:
   - type: web

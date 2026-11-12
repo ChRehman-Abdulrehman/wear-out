@@ -34,7 +34,7 @@ exports.me = async (req, res) => {
 
 // Public, safe config consumed by the frontend (no secrets).
 exports.getPublicConfig = async (req, res) => {
-  let deliveryCharge = Number(process.env.DELIVERY_CHARGE || 0);
+  let deliveryCharge = Number(process.env.DELIVERY_CHARGE || 400);
   let freeShippingThreshold = 0;
   let homeImages = {};
   try {
@@ -60,12 +60,13 @@ exports.getPublicConfig = async (req, res) => {
     freeShippingThreshold,
     homeImages,
     categories: [
-      { name: 'Shirts', comingSoon: false },
+      { name: 'Hoodies', comingSoon: false },
       { name: 'Trousers', comingSoon: false },
       { name: 'Caps', comingSoon: false },
       { name: 'Watches', comingSoon: true },
       { name: 'Accessories', comingSoon: true },
       { name: 'Shoes', comingSoon: true },
+      { name: 'Herbals', comingSoon: false },
     ],
   });
 };

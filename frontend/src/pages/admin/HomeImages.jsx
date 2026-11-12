@@ -6,7 +6,7 @@ const FIELDS = [
   { key: 'hero', label: 'Home Hero (top full-screen image)', hint: 'Big image at the very top of the home page' },
   { key: 'newArrivals', label: 'New Arrivals Banner', hint: 'Banner above the New Arrivals slide row' },
   { key: 'shoes', label: 'Shoes Banner', hint: 'Banner above the Shoes slide row' },
-  { key: 'shirts', label: 'Shirts Banner', hint: 'Banner above the Shirts slide row' },
+  { key: 'shirts', label: 'Hoodies Banner', hint: 'Banner above the Hoodies slide row' },
   { key: 'unstitch', label: 'Un Stitch Banner', hint: 'Banner above the Un Stitch slide row' },
   { key: 'trousers', label: 'Trousers Banner', hint: 'Banner above the Trousers slide row' },
   { key: 'accessories', label: 'Accessories Banner', hint: 'Banner above the Accessories slide row' },

@@ -98,7 +98,6 @@ export default function CollectionSection({
             src={bannerUrl(image)}
             alt={title}
             className="absolute inset-0 w-full h-full object-cover"
-            loading="lazy"
             decoding="async"
           />
         ) : null}

@@ -6,11 +6,12 @@ import api from '../api';
 
 const SECTIONS = [
   { label: 'Home', href: '/' },
-  { label: 'Shirts', href: '/shirts' },
+  { label: 'Hoodies', href: '/hoodies' },
   { label: 'Trousers', href: '/trousers' },
   { label: 'Caps', href: '/caps' },
   { label: 'Watches', href: '/watches' },
   { label: 'Accessories', href: '/accessories' },
+  { label: 'Herbals', href: '/herbals' },
   { label: 'Shoes', href: '/shoes' },
   { label: 'Un Stitch', href: '/unstitch' },
 ];
@@ -81,7 +82,7 @@ export default function TicketFooter() {
         eyebrow={['New streetwear drops weekly', 'Cash on delivery · Pan-Pakistan', 'Bulk orders for shopkeepers & resellers']}
         headline={['Bold fits.', 'Clean lines.']}
         description="Premium streetwear built to make a statement — COD available across Pakistan, fast dispatch and easy exchange & return."
-        cta={{ label: 'Shop the Collection', href: '/shirts' }}
+        cta={{ label: 'Shop the Collection', href: '/hoodies' }}
         linkGroups={[
           {
             title: 'Pages',

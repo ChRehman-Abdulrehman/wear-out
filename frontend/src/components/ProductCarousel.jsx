@@ -1,48 +1,100 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { imgUrl } from '../lib/img';
 
+const FALLBACK = '/wo.svg';
+
 export default function ProductCarousel({ images = [], alt = '', className = '' }) {
+  const safeImages = images.length > 0 ? images : [FALLBACK];
+  const count = safeImages.length;
   const [current, setCurrent] = useState(0);
-  const safeImages = images.length > 0 ? images : ['/assets/hero/figure.svg'];
+  const [paused, setPaused] = useState(false);
+  const touchX = useRef(null);
+  const key = safeImages.join('|');
 
-  const prev = () => setCurrent((c) => (c === 0 ? safeImages.length - 1 : c - 1));
-  const next = () => setCurrent((c) => (c === safeImages.length - 1 ? 0 : c + 1));
+  useEffect(() => {
+    setCurrent(0);
+  }, [key]);
 
-  if (safeImages.length <= 1) {
-    return (
-      <div className={`relative overflow-hidden ${className}`}>
-        <img src={imgUrl(safeImages[0])} alt={alt ? `Wearout ${alt} streetwear pakistan` : 'Wearout streetwear pakistan'} className="absolute inset-0 w-full h-full object-cover" decoding="async" loading="lazy" />
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (count <= 1 || paused) return undefined;
+    const id = setInterval(() => setCurrent((c) => (c + 1) % count), 4000);
+    return () => clearInterval(id);
+  }, [count, paused]);
+
+  const go = (dir) => setCurrent((c) => (c + dir + count) % count);
 
   return (
-    <div className={`relative overflow-hidden group ${className}`}>
-      <img src={imgUrl(safeImages[current])} alt={alt} className="absolute inset-0 w-full h-full object-cover transition-opacity duration-300" decoding="async" />
-
-      <button
-        onClick={(e) => { e.preventDefault(); e.stopPropagation(); prev(); }}
-        className="absolute left-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white w-8 h-8 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-sm"
+    <div className="w-full">
+      <div
+        className={`relative overflow-hidden bg-[#E8E8E8] ${className}`}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onTouchStart={(e) => {
+          touchX.current = e.touches[0].clientX;
+          setPaused(true);
+        }}
+        onTouchEnd={(e) => {
+          const start = touchX.current;
+          touchX.current = null;
+          setPaused(false);
+          if (start === null) return;
+          const dx = e.changedTouches[0].clientX - start;
+          if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+        }}
       >
-        ‹
-      </button>
-      <button
-        onClick={(e) => { e.preventDefault(); e.stopPropagation(); next(); }}
-        className="absolute right-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white w-8 h-8 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-sm"
-      >
-        ›
-      </button>
-
-      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
-        {safeImages.slice(0, 8).map((_, i) => (
-          <button
-            key={i}
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCurrent(i); }}
-            className={`w-2 h-2 rounded-full transition-colors ${i === current ? 'bg-gold' : 'bg-white/50'}`}
+        {safeImages.map((src, i) => (
+          <img
+            key={`${src}-${i}`}
+            src={imgUrl(src)}
+            alt={i === current ? alt : ''}
+            aria-hidden={i !== current}
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+              i === current ? 'opacity-100' : 'opacity-0'
+            }`}
+            decoding="async"
+            fetchpriority={i === 0 ? 'high' : 'auto'}
+            onError={(e) => {
+              if (!e.currentTarget.src.endsWith(FALLBACK)) e.currentTarget.src = FALLBACK;
+            }}
           />
         ))}
-        {safeImages.length > 8 && <span className="text-white text-xs">+{safeImages.length - 8}</span>}
+
+        {count > 1 && (
+          <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-medium text-white">
+            {current + 1}/{count}
+          </span>
+        )}
       </div>
+
+      {count > 1 && (
+        <div
+          className="flex gap-2 overflow-x-auto bg-white p-2"
+          style={{ scrollbarWidth: 'thin' }}
+          aria-label="Product images"
+        >
+          {safeImages.map((src, i) => (
+            <button
+              key={`${src}-thumb-${i}`}
+              type="button"
+              onClick={() => setCurrent(i)}
+              aria-label={`View image ${i + 1}`}
+              className={`relative h-16 w-12 shrink-0 overflow-hidden rounded border-2 transition-all ${
+                i === current ? 'border-[#FF1F1F] opacity-100' : 'border-transparent opacity-60 hover:opacity-100'
+              }`}
+            >
+              <img
+                src={imgUrl(src, 200)}
+                alt=""
+                className="h-full w-full object-cover"
+                decoding="async"
+                onError={(e) => {
+                  if (!e.currentTarget.src.endsWith(FALLBACK)) e.currentTarget.src = FALLBACK;
+                }}
+              />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

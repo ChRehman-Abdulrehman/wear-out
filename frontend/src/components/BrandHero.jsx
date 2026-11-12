@@ -38,7 +38,7 @@ export default function BrandHero() {
             src="/assets/featured-hero.webp"
             alt="Wear Out featured collection"
             className="w-full h-full object-cover object-center"
-            fetchPriority="high"
+            fetchpriority="high"
           />
         </div>
         <div className="absolute inset-0 z-0 bg-black/30" />
@@ -72,7 +72,7 @@ export default function BrandHero() {
               Premium streetwear built to make a statement. Bold fits, clean lines, unapologetic confidence.
             </p>
             <div className="flex gap-3 justify-center mt-8">
-              <Link to="/shirts" className="bg-[#FF1F1F] text-gold px-5 py-2.5 rounded-md font-semibold hover:bg-neutral-800 transition-colors">
+              <Link to="/hoodies" className="bg-[#FF1F1F] text-gold px-5 py-2.5 rounded-md font-semibold hover:bg-neutral-800 transition-colors">
                 Shop Now
               </Link>
               <Link to="/about" className="bg-gold text-[#2B2B2B] px-5 py-2.5 rounded-md font-semibold hover:bg-gold-light transition-colors">

@@ -16,6 +16,12 @@
   force = true
 
 [[redirects]]
+  from = "/shirts"
+  to = "/hoodies"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
