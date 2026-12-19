@@ -19,18 +19,18 @@ export default function Hero({ image }) {
         <p className="text-[#E8E8E8]/70 text-[10px] uppercase tracking-[0.3em] mb-4">
           Season 2026 · Pakistan
         </p>
-        <h1 className="text-[#E8E8E8] text-4xl md:text-6xl font-bold uppercase tracking-tighter leading-none mb-8">
+        <p className="text-[#E8E8E8] text-4xl md:text-6xl font-bold uppercase tracking-tighter leading-none mb-8">
           Bold Fits. Clean Lines.
-        </h1>
+        </p>
         <div className="flex flex-wrap justify-center gap-3">
           <Link
-            to="/hoodies"
+            to="/hoodies/"
             className="px-8 py-3 bg-[#FF1F1F] border border-[#FF1F1F] text-white text-[10px] uppercase tracking-widest font-medium hover:bg-[#CC0000] hover:border-[#CC0000] transition-colors duration-200"
           >
             Shop Hoodies
           </Link>
           <Link
-            to="/shoes"
+            to="/shoes/"
             className="px-8 py-3 border border-[#E8E8E8]/60 text-[#E8E8E8] text-[10px] uppercase tracking-widest font-medium hover:bg-[#E8E8E8] hover:text-[#2B2B2B] transition-colors duration-200"
           >
             Shop Shoes

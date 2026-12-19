@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
+const Admin = require('../models/Admin');
 
-const protect = (req, res, next) => {
+const protect = async (req, res, next) => {
   try {
     const header = req.headers.authorization || '';
     const token = header.startsWith('Bearer ') ? header.slice(7) : null;
@@ -9,7 +10,9 @@ const protect = (req, res, next) => {
     if (decoded.role !== 'admin') {
       return res.status(403).json({ message: 'Admin access required' });
     }
-    req.admin = { id: decoded.id, email: decoded.email, role: decoded.role };
+    const admin = await Admin.findById(decoded.id).select('_id email');
+    if (!admin) return res.status(401).json({ message: 'Not authorized' });
+    req.admin = { id: admin._id.toString(), email: admin.email, role: 'admin' };
     next();
   } catch (err) {
     return res.status(401).json({ message: 'Not authorized' });

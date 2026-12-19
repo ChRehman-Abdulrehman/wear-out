@@ -12,7 +12,7 @@ export default function WhatsAppOrderButton({ product, size, qty, shoeSize, pric
     `• Size: ${size || '—'}${shoeSize ? ` (US ${shoeSize})` : ''}`,
     `• Qty: ${qty}`,
     `• Price: Rs ${(price * qty).toLocaleString()}`,
-    `Link: ${window.location.origin}/product/${product._id}`,
+    `Link: ${window.location.origin}/product/${product._id}/`,
   ];
   const href = `https://wa.me/${number}?text=${encodeURIComponent(lines.join('\n'))}`;
 

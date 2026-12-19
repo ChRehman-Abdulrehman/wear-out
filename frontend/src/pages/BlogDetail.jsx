@@ -5,6 +5,8 @@ import SEO from '../components/SEO';
 import { BlogSkeleton } from '../components/Skeletons';
 import api from '../api';
 import { imgUrl } from '../lib/img';
+import { blogMetaTitle } from '../data/seoContent.mjs';
+import { adaptBlog, isRetiredBlog } from '../lib/blogCopy.mjs';
 
 export default function BlogDetail() {
   const { slug } = useParams();
@@ -12,10 +14,14 @@ export default function BlogDetail() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (isRetiredBlog(slug)) {
+      window.location.replace('/hoodies/');
+      return;
+    }
     setLoading(true);
     api
       .getBlogBySlug(slug)
-      .then(setBlog)
+      .then((data) => setBlog(adaptBlog(data)))
       .catch(() => setBlog(null))
       .finally(() => setLoading(false));
   }, [slug]);
@@ -26,11 +32,10 @@ export default function BlogDetail() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-12">
       <SEO
-        title={blog.title}
-        description={blog.metaDescription || blog.excerpt}
-        keywords={`${blog.tags?.join(', ') || ''}, ${blog.title}, Wear Out blog, streetwear Pakistan`}
+        title={blogMetaTitle(blog.title)}
+        description={blog.metaDescription || blog.excerpt || `Read ${blog.title} on the Wear Out blog.`}
         image={blog.image}
-        url={`/blog/${blog.slug}`}
+        url={`/blog/${blog.slug}/`}
         type="article"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -49,7 +54,7 @@ export default function BlogDetail() {
         }}
       />
 
-      <Link to="/blog" className="text-gold text-sm hover:underline mb-6 inline-block">← Back to Blog</Link>
+      <Link to="/blog/" className="text-gold text-sm hover:underline mb-6 inline-block">← Back to Blog</Link>
 
       <div className="flex items-center gap-2 mb-4">
         <span className="text-xs text-gold font-medium uppercase tracking-wider">{blog.category}</span>

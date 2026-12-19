@@ -44,19 +44,19 @@ export default function HeroSection({ products = [], loading = false }) {
         <span className="mt-3 block h-1 w-24 mx-auto rounded-full bg-gradient-to-r from-gold via-gold-light to-gold" />
 
         <motion.p style={{ y: titleY, opacity: titleOpacity }} className="mt-5 text-slate-600 max-w-md mx-auto">
-          Bold fits, clean lines, zero apologies. Premium shirts, cargo trousers, caps, sneakers & unstitched fabric —
+          Bold fits, clean lines, zero apologies. Premium hoodies, cargo trousers, caps, sneakers & unstitched fabric —
           made for the ones who walk loud.
         </motion.p>
 
         <motion.div style={{ y: titleY, opacity: titleOpacity }} className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Link
-            to="/hoodies"
+            to="/hoodies/"
             className="inline-flex items-center justify-center rounded-md bg-[#FF1F1F] px-6 py-3 text-sm sm:text-base font-semibold uppercase tracking-widest text-gold hover:bg-neutral-800 transition-colors min-h-[46px]"
           >
             Shop the Collection →
           </Link>
           <Link
-            to="/bulk-orders"
+            to="/bulk-orders/"
             className="inline-flex items-center justify-center rounded-md bg-gold px-6 py-3 text-sm sm:text-base font-semibold uppercase tracking-widest text-[#2B2B2B] hover:bg-gold-light transition-colors min-h-[46px]"
           >
             Bulk & Wholesale

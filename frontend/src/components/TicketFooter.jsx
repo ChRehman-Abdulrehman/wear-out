@@ -6,21 +6,20 @@ import api from '../api';
 
 const SECTIONS = [
   { label: 'Home', href: '/' },
-  { label: 'Hoodies', href: '/hoodies' },
-  { label: 'Trousers', href: '/trousers' },
-  { label: 'Caps', href: '/caps' },
-  { label: 'Watches', href: '/watches' },
-  { label: 'Accessories', href: '/accessories' },
-  { label: 'Herbals', href: '/herbals' },
-  { label: 'Shoes', href: '/shoes' },
-  { label: 'Un Stitch', href: '/unstitch' },
+  { label: 'Hoodies', href: '/hoodies/' },
+  { label: 'Trousers', href: '/trousers/' },
+  { label: 'Caps', href: '/caps/' },
+  { label: 'Watches', href: '/watches/' },
+  { label: 'Accessories', href: '/accessories/' },
+  { label: 'Herbals', href: '/herbals/' },
+  { label: 'Shoes', href: '/shoes/' },
+  { label: 'Un Stitch', href: '/unstitch/' },
 ];
 
-  const LEGAL = [
-    { label: `© ${new Date().getFullYear()} Wearout.shop — All rights reserved` },
-    { label: 'Terms of use', href: '#' },
-    { label: 'Privacy Policy', href: '#' },
-  ];
+const LEGAL = [
+  { label: `© ${new Date().getFullYear()} Wearout.shop — All rights reserved`, href: '/' },
+  { label: 'Return & Exchange', href: '/returns/' },
+];
 
 export default function TicketFooter() {
   const config = useConfig();
@@ -49,7 +48,7 @@ export default function TicketFooter() {
   if (c.facebook) connect.push({ label: 'Facebook', href: c.facebook });
   if (c.instagram) connect.push({ label: 'Instagram', href: c.instagram });
   if (c.whatsappCommunity) connect.push({ label: 'WhatsApp Community', href: c.whatsappCommunity });
-  if (connect.length === 0) connect.push({ label: 'Contact', href: '/contact' });
+  if (connect.length === 0) connect.push({ label: 'Contact', href: '/contact/' });
 
   return (
     <div className="border-t border-[#FF1F1F]/25">
@@ -82,20 +81,20 @@ export default function TicketFooter() {
         eyebrow={['New streetwear drops weekly', 'Cash on delivery · Pan-Pakistan', 'Bulk orders for shopkeepers & resellers']}
         headline={['Bold fits.', 'Clean lines.']}
         description="Premium streetwear built to make a statement — COD available across Pakistan, fast dispatch and easy exchange & return."
-        cta={{ label: 'Shop the Collection', href: '/hoodies' }}
+        cta={{ label: 'Shop the Collection', href: '/hoodies/' }}
         linkGroups={[
           {
             title: 'Pages',
             links: [
               { label: 'Homepage', href: '/' },
-              { label: 'About Us', href: '/about' },
-              { label: 'Contact', href: '/contact' },
-              { label: 'Track Order', href: '/track' },
-              { label: 'Return & Exchange', href: '/returns' },
-              { label: 'Wishlist', href: '/wishlist' },
-              { label: 'Bulk Orders', href: '/bulk-orders' },
-              { label: 'FAQ', href: '/faq' },
-              { label: 'Blog', href: '/blog' },
+              { label: 'About Us', href: '/about/' },
+              { label: 'Contact', href: '/contact/' },
+              { label: 'Track Order', href: '/track/' },
+              { label: 'Return & Exchange', href: '/returns/' },
+              { label: 'Wishlist', href: '/wishlist/' },
+              { label: 'Bulk Orders', href: '/bulk-orders/' },
+              { label: 'FAQ', href: '/faq/' },
+              { label: 'Blog', href: '/blog/' },
             ],
           },
           { title: 'Connect', links: connect },
@@ -105,7 +104,7 @@ export default function TicketFooter() {
         count={12480}
         countLabel="Orders Delivered"
         rate={0.4}
-        blurb="Shop premium shirts, trousers, caps, watches, accessories and shoes. Cash on delivery everywhere in Pakistan, with bulk & reseller pricing for shopkeepers."
+        blurb="Shop premium hoodies, trousers, caps, watches, accessories, shoes and unstitched fabric. Cash on delivery everywhere in Pakistan, with bulk & reseller pricing for shopkeepers."
         legal={LEGAL}
         background="#2B2B2B"
         ink="#E8E8E8"

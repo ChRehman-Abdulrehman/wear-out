@@ -66,7 +66,7 @@ export default function CartDrawer() {
               {items.map((item) => (
                 <div key={`${item.product}-${item.size}`} className="flex gap-4">
                   <Link
-                    to={`/product/${item.product}`}
+                    to={`/product/${item.product}/`}
                     onClick={closeDrawer}
                     className="relative w-20 h-24 flex-shrink-0 overflow-hidden border border-[#E8E8E8] bg-[#E8E8E8]"
                   >

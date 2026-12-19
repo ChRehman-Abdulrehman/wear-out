@@ -7,13 +7,13 @@ import { useAdminAuth } from '../context/AdminAuth';
 import { CATEGORIES } from '../categories';
 
 const realCategories = [
-  { name: 'Hoodies', to: '/hoodies' },
-  { name: 'Trousers', to: '/trousers' },
-  { name: 'Caps', to: '/caps' },
-  { name: 'Un Stitch', to: '/unstitch' },
-  { name: 'Watches', to: '/watches' },
-  { name: 'Accessories', to: '/accessories' },
-  { name: 'Shoes', to: '/shoes' },
+  { name: 'Hoodies', to: '/hoodies/' },
+  { name: 'Trousers', to: '/trousers/' },
+  { name: 'Caps', to: '/caps/' },
+  { name: 'Un Stitch', to: '/unstitch/' },
+  { name: 'Watches', to: '/watches/' },
+  { name: 'Accessories', to: '/accessories/' },
+  { name: 'Shoes', to: '/shoes/' },
 ];
 
 export default function Navbar() {
@@ -69,10 +69,10 @@ export default function Navbar() {
             </button>
             <div className="absolute left-0 top-full pt-1 hidden group-hover:block z-50">
               <div className="bg-[#2B2B2B] border border-white/10 rounded-md shadow-lg py-1 min-w-[140px]">
-                <NavLink to="/caps" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Caps</NavLink>
-                <NavLink to="/watches" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Watches</NavLink>
-                <NavLink to="/accessories" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Accessories</NavLink>
-                <NavLink to="/herbals" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Herbals</NavLink>
+                <NavLink to="/caps/" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Caps</NavLink>
+                <NavLink to="/watches/" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Watches</NavLink>
+                <NavLink to="/accessories/" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Accessories</NavLink>
+                <NavLink to="/herbals/" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Herbals</NavLink>
               </div>
             </div>
           </div>
@@ -85,15 +85,15 @@ export default function Navbar() {
             </button>
             <div className="absolute left-0 top-full pt-1 hidden group-hover:block z-50">
               <div className="bg-[#2B2B2B] border border-white/10 rounded-md shadow-lg py-1 min-w-[160px]">
-                <NavLink to="/about" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">About</NavLink>
-                <NavLink to="/contact" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Contact</NavLink>
-                <NavLink to="/blog" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Blog</NavLink>
-                <NavLink to="/track" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Track Order</NavLink>
-                <NavLink to="/returns" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Return & Exchange</NavLink>
+                <NavLink to="/about/" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">About</NavLink>
+                <NavLink to="/contact/" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Contact</NavLink>
+                <NavLink to="/blog/" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Blog</NavLink>
+                <NavLink to="/track/" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Track Order</NavLink>
+                <NavLink to="/returns/" className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white">Return & Exchange</NavLink>
               </div>
             </div>
           </div>
-          <NavLink to="/bulk-orders" className={linkClass}>
+          <NavLink to="/bulk-orders/" className={linkClass}>
             Bulk Orders
           </NavLink>
         </nav>
@@ -108,7 +108,7 @@ export default function Navbar() {
         </form>
 
         <div className="flex items-center gap-3 ml-3">
-          <Link to="/wishlist" className="relative text-[#E8E8E8] hover:text-[#FF1F1F] transition-colors" aria-label="Wishlist">
+          <Link to="/wishlist/" className="relative text-[#E8E8E8] hover:text-[#FF1F1F] transition-colors" aria-label="Wishlist">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
             </svg>
@@ -118,7 +118,7 @@ export default function Navbar() {
               </span>
             )}
           </Link>
-          <Link to="/cart" className="relative text-[#E8E8E8] hover:text-[#FF1F1F] transition-colors" aria-label="Cart">
+          <Link to="/cart/" className="relative text-[#E8E8E8] hover:text-[#FF1F1F] transition-colors" aria-label="Cart">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="9" cy="21" r="1" />
               <circle cx="20" cy="21" r="1" />
@@ -168,22 +168,22 @@ export default function Navbar() {
               ))}
             <div className="mt-1 border-t border-white/10 pt-1">
               <p className="px-2 py-1 text-[11px] uppercase tracking-widest text-white/40">Accessories</p>
-              <NavLink to="/caps" className={linkClass} onClick={() => setOpen(false)}>Caps</NavLink>
-              <NavLink to="/watches" className={linkClass} onClick={() => setOpen(false)}>Watches</NavLink>
-              <NavLink to="/accessories" className={linkClass} onClick={() => setOpen(false)}>Accessories</NavLink>
-              <NavLink to="/herbals" className={linkClass} onClick={() => setOpen(false)}>Herbals</NavLink>
+              <NavLink to="/caps/" className={linkClass} onClick={() => setOpen(false)}>Caps</NavLink>
+              <NavLink to="/watches/" className={linkClass} onClick={() => setOpen(false)}>Watches</NavLink>
+              <NavLink to="/accessories/" className={linkClass} onClick={() => setOpen(false)}>Accessories</NavLink>
+              <NavLink to="/herbals/" className={linkClass} onClick={() => setOpen(false)}>Herbals</NavLink>
             </div>
-            <NavLink to="/bulk-orders" className={linkClass} onClick={() => setOpen(false)}>
+            <NavLink to="/bulk-orders/" className={linkClass} onClick={() => setOpen(false)}>
               Bulk Orders
             </NavLink>
             <div className="mt-1 border-t border-white/10 pt-1">
               <p className="px-2 py-1 text-[11px] uppercase tracking-widest text-white/40">About</p>
-              <NavLink to="/about" className={linkClass} onClick={() => setOpen(false)}>About</NavLink>
-              <NavLink to="/contact" className={linkClass} onClick={() => setOpen(false)}>Contact</NavLink>
-              <NavLink to="/blog" className={linkClass} onClick={() => setOpen(false)}>Blog</NavLink>
-              <NavLink to="/track" className={linkClass} onClick={() => setOpen(false)}>Track Order</NavLink>
-              <NavLink to="/returns" className={linkClass} onClick={() => setOpen(false)}>Return & Exchange</NavLink>
-              <NavLink to="/wishlist" className={linkClass} onClick={() => setOpen(false)}>Wishlist</NavLink>
+              <NavLink to="/about/" className={linkClass} onClick={() => setOpen(false)}>About</NavLink>
+              <NavLink to="/contact/" className={linkClass} onClick={() => setOpen(false)}>Contact</NavLink>
+              <NavLink to="/blog/" className={linkClass} onClick={() => setOpen(false)}>Blog</NavLink>
+              <NavLink to="/track/" className={linkClass} onClick={() => setOpen(false)}>Track Order</NavLink>
+              <NavLink to="/returns/" className={linkClass} onClick={() => setOpen(false)}>Return & Exchange</NavLink>
+              <NavLink to="/wishlist/" className={linkClass} onClick={() => setOpen(false)}>Wishlist</NavLink>
             </div>
           </div>
         </div>

@@ -96,8 +96,9 @@ export default function CollectionSection({
         {image ? (
           <img
             src={bannerUrl(image)}
-            alt={title}
+            alt={`${title} collection`}
             className="absolute inset-0 w-full h-full object-cover"
+            loading="lazy"
             decoding="async"
           />
         ) : null}

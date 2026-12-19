@@ -5,10 +5,9 @@ export default function About() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-16">
       <SEO
-        title="About Us - Wearout | Premium Streetwear Pakistan"
-        description="Learn about Wearout - Pakistan's boldest premium streetwear brand. Oversized t-shirts, hoodies, baggy jeans, jackets. Cash on delivery across Pakistan."
-        keywords="about Wearout, streetwear pakistan, oversized t-shirts, hoodies, baggy jeans, jackets, Pakistani streetwear"
-        url="/about"
+        title="About Wear Out — Pakistan Boldest Streetwear Brand"
+        description="Learn about Wear Out, a Pakistani streetwear brand focused on bold fits, everyday style and cash on delivery across Pakistan. Explore our story and collection."
+        url="/about/"
       />
       <div className="text-center mb-12">
         <WoLogo mode="hero" size={90} className="mx-auto mb-4" />

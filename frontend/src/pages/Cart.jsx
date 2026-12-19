@@ -20,7 +20,7 @@ export default function Cart() {
         <SEO title="Shopping Cart — Wear Out Pakistan" description="Your Wear Out shopping cart." url="/cart" robots="noindex, nofollow" />
         <h1 className="font-display text-5xl text-metallic">YOUR CART</h1>
         <p className="text-slate-500 mt-4">Nothing here yet.</p>
-        <Link to="/hoodies" className="btn-gold inline-block mt-6">
+        <Link to="/hoodies/" className="btn-gold inline-block mt-6">
           Shop Now
         </Link>
       </div>

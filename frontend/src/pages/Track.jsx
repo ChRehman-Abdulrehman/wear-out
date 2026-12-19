@@ -79,7 +79,7 @@ export default function Track() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-12">
-      <SEO title="Track Your Order" description="Track your Wear Out order by reference or phone number." url="/track" />
+      <SEO title="Track Your Order — Wear Out Pakistan | Live Status" description="Track your Wear Out order using your order reference or phone number. Check the latest delivery status for your streetwear order anywhere in Pakistan." url="/track/" robots="noindex, nofollow" />
       <h1 className="font-display text-5xl text-metallic tracking-wider text-center">TRACK ORDER</h1>
       <p className="text-slate-500 text-center mt-2">Enter your order reference (e.g. WO-XXXX) or the phone number you ordered with.</p>
 

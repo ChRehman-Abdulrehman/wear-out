@@ -43,7 +43,7 @@ export default function FeaturedCarousel({ products = [] }) {
           {items.map((product, index) => (
             <Link
               key={`${product._id}-${index}`}
-              to={`/product/${product._id}`}
+              to={`/product/${product._id}/`}
               className="group flex-shrink-0 px-2"
               style={{ width: '260px' }}
             >

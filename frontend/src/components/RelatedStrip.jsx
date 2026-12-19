@@ -13,7 +13,7 @@ function ProductGrid({ list }) {
         return (
           <Link
             key={p._id}
-            to={`/product/${p._id}`}
+            to={`/product/${p._id}/`}
             className="group bg-white border border-gold/20 rounded-xl overflow-hidden hover:border-gold/60 transition-colors shadow-sm"
           >
             <div className="relative aspect-[3/4] bg-white overflow-hidden">
@@ -22,6 +22,7 @@ function ProductGrid({ list }) {
                   src={imgUrl(p.image)}
                   alt={`Wearout ${p.name} streetwear pakistan`}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                  loading="lazy"
                   decoding="async"
                   onError={(e) => {
                     if (!e.currentTarget.src.endsWith('/wo.svg')) e.currentTarget.src = '/wo.svg';

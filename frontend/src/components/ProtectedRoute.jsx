@@ -3,6 +3,6 @@ import { useAdminAuth } from '../context/AdminAuth';
 
 export default function ProtectedRoute() {
   const { isAuthenticated } = useAdminAuth();
-  if (!isAuthenticated) return <Navigate to="/admin/login" replace />;
+  if (!isAuthenticated) return <Navigate to="/" replace />;
   return <Outlet />;
 }

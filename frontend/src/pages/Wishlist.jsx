@@ -27,7 +27,7 @@ export default function Wishlist() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
-      <SEO title="My Wishlist" description="Your saved Wear Out products." url="/wishlist" robots="noindex, follow" />
+      <SEO title="My Wishlist — Wear Out Pakistan | Saved Streetwear" description="Save your favourite Wear Out streetwear pieces in one place. Keep track of hoodies, trousers, sneakers, caps and accessories before you order with cash on delivery." url="/wishlist/" robots="noindex, follow" />
       <div className="flex items-center justify-between mb-8 flex-wrap gap-3">
         <h1 className="font-display text-5xl text-metallic tracking-wider">WISHLIST</h1>
         {ids.length > 0 && (

@@ -18,7 +18,7 @@ const reviewLimiter = rateLimit({
   message: { message: 'Too many reviews submitted, please try again later.' },
 });
 
-// Auth (login): max 10 per 15 min per IP
+// Auth (signup): max 10 per 15 min per IP
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
@@ -27,4 +27,24 @@ const authLimiter = rateLimit({
   message: { message: 'Too many login attempts, please try again later.' },
 });
 
-module.exports = { orderLimiter, reviewLimiter, authLimiter };
+// Admin login: max 5 failed attempts per 15 min per IP
+const adminLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many login attempts, please try again later.' },
+});
+
+// Seller login: max 8 failed attempts per 15 min per IP
+const sellerLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 8,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many login attempts, please try again later.' },
+});
+
+module.exports = { orderLimiter, reviewLimiter, authLimiter, adminLoginLimiter, sellerLoginLimiter };

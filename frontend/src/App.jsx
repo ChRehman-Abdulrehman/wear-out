@@ -23,6 +23,7 @@ const HeroPage = lazy(() => import('./pages/Hero/HeroPage'));
 import { CartProvider } from './context/CartContext';
 import { AdminAuthProvider } from './context/AdminAuth';
 import { ConfigProvider } from './context/ConfigContext';
+import { ADMIN_LOGIN_PATH, SELLER_LOGIN_PATH, SELLER_SIGNUP_PATH } from './authPaths';
 import store from './store';
 import { Provider } from 'react-redux';
 
@@ -43,6 +44,7 @@ const Analytics = lazy(() => import('./pages/admin/Analytics'));
 const Requests = lazy(() => import('./pages/admin/Requests'));
 const HomeImages = lazy(() => import('./pages/admin/HomeImages'));
 const AnnouncementAdmin = lazy(() => import('./pages/admin/Announcement'));
+const AdminSecurity = lazy(() => import('./pages/admin/AdminSecurity'));
 const SellerLogin = lazy(() => import('./pages/seller/SellerLogin'));
 const SellerSignup = lazy(() => import('./pages/seller/SellerSignup'));
 const ShopkeeperLayout = lazy(() => import('./pages/seller/ShopkeeperLayout'));
@@ -74,7 +76,7 @@ export default function App() {
                   <Route path="/home-page" element={<Suspended><HeroPage /></Suspended>} />
                   <Route path="/hero" element={<Suspended><HeroPage /></Suspended>} />
                   <Route path="/hoodies" element={<Category />} />
-                  <Route path="/shirts" element={<Navigate to="/hoodies" replace />} />
+                  <Route path="/shirts" element={<Navigate to="/hoodies/" replace />} />
                   <Route path="/trousers" element={<Category />} />
                   <Route path="/caps" element={<Category />} />
                   <Route path="/unstitch" element={<Category />} />
@@ -97,9 +99,9 @@ export default function App() {
                   <Route path="/blog/:slug" element={<BlogDetail />} />
                 </Route>
 
-                <Route path="/admin/login" element={<Suspended><AdminLogin /></Suspended>} />
-                <Route path="/seller/login" element={<Suspended><SellerLogin /></Suspended>} />
-                <Route path="/seller/signup" element={<Suspended><SellerSignup /></Suspended>} />
+                <Route path={ADMIN_LOGIN_PATH} element={<Suspended><AdminLogin /></Suspended>} />
+                <Route path={SELLER_LOGIN_PATH} element={<Suspended><SellerLogin /></Suspended>} />
+                <Route path={SELLER_SIGNUP_PATH} element={<Suspended><SellerSignup /></Suspended>} />
                 <Route path="/seller" element={<Suspended><ShopkeeperLayout /></Suspended>}>
                   <Route index element={<ShopkeeperDashboard />} />
                   <Route path="products" element={<ShopkeeperProducts />} />
@@ -123,6 +125,7 @@ export default function App() {
                     <Route path="logistics" element={<Suspense fallback={<AdminFallback />}><Logistics /></Suspense>} />
                     <Route path="analytics" element={<Suspense fallback={<AdminFallback />}><Analytics /></Suspense>} />
                     <Route path="requests" element={<Suspense fallback={<AdminFallback />}><Requests /></Suspense>} />
+                    <Route path="security" element={<Suspense fallback={<AdminFallback />}><AdminSecurity /></Suspense>} />
                   </Route>
                 </Route>
                 <Route path="*" element={<NotFound />} />

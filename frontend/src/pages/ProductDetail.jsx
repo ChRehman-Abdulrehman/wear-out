@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api from '../api';
 import { useCart } from '../context/CartContext';
@@ -14,10 +14,11 @@ import NotifyMe from '../components/NotifyMe';
 import RelatedStrip from '../components/RelatedStrip';
 import { ProductDetailSkeleton } from '../components/Skeletons';
 import WishlistButton from '../components/WishlistButton';
+import { productMetaTitle } from '../data/seoContent.mjs';
 import WhatsAppOrderButton from '../components/WhatsAppOrderButton';
 import { getProductImages } from '../lib/img';
 import { pricing } from '../lib/pricing';
-import { categoryLabel } from '../categories';
+import { categoryLabel, CATEGORIES } from '../categories';
 import { trackView } from '../lib/recent';
 
 const SHOE_SIZE_TABLE = [
@@ -61,6 +62,7 @@ export default function ProductDetail() {
   const images = getProductImages(product);
   const isShoes = product.category === 'Shoes';
   const pr = pricing(product);
+  const category = CATEGORIES.find((c) => c.value === product.category);
 
   const SHOE_SIZES = ['8', '9', '10', '11', '12'];
 
@@ -81,11 +83,10 @@ export default function ProductDetail() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-12">
       <SEO
-        title={`${product.name} — Rs ${pr.current.toLocaleString()}${pr.onSale ? ` (${pr.discountPct}% OFF)` : ''}`}
-        description={`${product.name} — Rs ${pr.current.toLocaleString()}.${pr.onSale ? ` Was Rs ${pr.price.toLocaleString()}.` : ''} ${product.description?.slice(0, 140) || 'Shop premium ' + product.category + ' from Wear Out Pakistan.'} Cash on delivery available.`}
-        keywords={`${product.name}, buy ${product.name} Pakistan, ${product.category} Pakistan, Wear Out ${product.category}, streetwear ${product.category}, premium ${product.category} Pakistan, Rs ${pr.current.toLocaleString()}`}
+        title={productMetaTitle(product.name, pr.current)}
+        description={`${product.name} - Rs ${pr.current}. ${(product.description || `Shop ${product.name} from Wear Out Pakistan with cash on delivery.`).slice(0, 140)} Cash on delivery available.`}
         image={product.image}
-        url={`/product/${product._id}`}
+        url={`/product/${product._id}/`}
         type="product"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -93,16 +94,31 @@ export default function ProductDetail() {
           name: product.name,
           description: product.description,
           image: product.image,
-          brand: { '@type': 'Brand', name: 'Wearout' },
+          brand: { '@type': 'Brand', name: 'Wear Out' },
           offers: {
             '@type': 'Offer',
             priceCurrency: 'PKR',
             price: pr.current,
             availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-            url: `https://wearout.shop/product/${product._id}`,
+            url: `https://wearout.shop/product/${product._id}/`,
           },
         }}
       />
+      <nav aria-label="Breadcrumb" className="text-xs uppercase tracking-wider text-slate-500 mb-6">
+        <Link to="/" className="hover:text-[#FF1F1F] transition-colors">
+          Home
+        </Link>
+        {category && (
+          <>
+            <span className="mx-2 text-slate-400">/</span>
+            <Link to={`/${category.slug}/`} className="hover:text-[#FF1F1F] transition-colors">
+              {categoryLabel(product.category)}
+            </Link>
+          </>
+        )}
+        <span className="mx-2 text-slate-400">/</span>
+        <span aria-current="page">{product.name}</span>
+      </nav>
       <div className="grid md:grid-cols-2 gap-10">
         <div className="bg-slate-100 rounded-xl overflow-hidden border border-gold/20">
           <ProductCarousel images={images} alt={product.name} className="w-full aspect-[3/4]" />

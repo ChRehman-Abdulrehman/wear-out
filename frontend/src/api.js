@@ -14,10 +14,10 @@ client.interceptors.request.use((config) => {
 client.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401 && window.location.pathname.startsWith('/admin') && !window.location.pathname.includes('/admin/login')) {
+    if (err.response?.status === 401 && window.location.pathname.startsWith('/admin')) {
       localStorage.removeItem('wearout_admin_token');
       localStorage.removeItem('wearout_admin_email');
-      window.location.href = '/admin/login';
+      window.location.replace('/');
     }
     return Promise.reject(err);
   }
@@ -32,9 +32,10 @@ sellerClient.interceptors.request.use((config) => {
 sellerClient.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401 && window.location.pathname.startsWith('/seller') && !window.location.pathname.includes('/seller/login')) {
+    if (err.response?.status === 401 && window.location.pathname.startsWith('/seller')) {
       localStorage.removeItem('wearout_seller_token');
-      window.location.href = '/seller/login';
+      localStorage.removeItem('wearout_seller');
+      window.location.replace('/');
     }
     return Promise.reject(err);
   }
@@ -95,7 +96,12 @@ export const api = {
 
   // admin auth
   login: (email, password) => client.post('/admin/login', { email, password }).then((r) => r.data),
+  verifyAdmin2FA: (tempToken, code) => client.post('/admin/login/2fa', { tempToken, code }).then((r) => r.data),
   me: () => client.get('/admin/me').then((r) => r.data),
+  admin2FAStatus: () => client.get('/admin/2fa/status').then((r) => r.data),
+  admin2FASetup: () => client.post('/admin/2fa/setup').then((r) => r.data),
+  admin2FAEnable: (code) => client.post('/admin/2fa/enable', { code }).then((r) => r.data),
+  admin2FADisable: (password, code) => client.post('/admin/2fa/disable', { password, code }).then((r) => r.data),
 
   // admin products
   createProduct: (formData) =>

@@ -95,7 +95,7 @@ export default function QuickAddModal({ isOpen, product, onClose }) {
             {selectedSize ? 'Add to Cart' : 'Select a Size'}
           </button>
           <Link
-            to={`/product/${product._id}`}
+            to={`/product/${product._id}/`}
             onClick={onClose}
             className="w-full px-4 py-3 border border-[#2B2B2B]/20 text-[#2B2B2B] text-[10px] uppercase tracking-[0.2em] font-medium text-center hover:border-[#2B2B2B] hover:bg-[#2B2B2B] hover:text-white transition-colors duration-200"
           >

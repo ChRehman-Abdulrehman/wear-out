@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import api from '../api';
 import { imgUrl } from '../lib/img';
+import { adaptBlogs } from '../lib/blogCopy.mjs';
 
 export default function Blog() {
   const [blogs, setBlogs] = useState([]);
@@ -20,17 +21,16 @@ export default function Blog() {
     if (category) params.category = category;
     api
       .getBlogs(params)
-      .then((r) => setBlogs(r.blogs || r))
+      .then((r) => setBlogs(adaptBlogs(r.blogs || r)))
       .finally(() => setLoading(false));
   }, [category]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
       <SEO
-        title="Blog - Wearout | Premium Streetwear Pakistan"
-        description="Style guides, streetwear trends & latest drops from Wearout - Pakistan's premium streetwear brand. Oversized t-shirts, hoodies, baggy jeans."
-        keywords="streetwear blog pakistan, fashion blog pakistan, oversized t-shirts, hoodies, baggy jeans, Wearout blog"
-        url="/blog"
+        title="Streetwear Blog Pakistan — Style Guides & Tips | Wear Out"
+        description="Read streetwear style guides, outfit ideas and buying tips for Pakistan from the Wear Out blog. Explore practical advice for hoodies, trousers, shoes and more."
+        url="/blog/"
       />
 
       <h1 className="font-display text-4xl sm:text-5xl text-metallic tracking-wider mb-2">BLOG</h1>
@@ -80,7 +80,7 @@ export default function Blog() {
           {blogs.map((blog) => (
             <Link
               key={blog._id}
-              to={`/blog/${blog.slug}`}
+              to={`/blog/${blog.slug}/`}
               className="bg-white border border-gold/20 rounded-xl overflow-hidden hover:border-gold/40 transition-colors group"
             >
               {blog.image && (

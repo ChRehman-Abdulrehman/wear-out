@@ -1,12 +1,13 @@
 User-agent: *
 Allow: /
 
-Disallow: /admin
-Disallow: /seller
 Disallow: /api
 Disallow: /checkout
 Disallow: /cart
 Disallow: /wishlist
 Disallow: /search
+Disallow: /home
+Disallow: /home-page
+Disallow: /hero
 
 Sitemap: https://wearout.shop/sitemap.xml

@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { useAdminAuth } from '../../context/AdminAuth';
 import WoLogo from '../../components/WoLogo';
 
@@ -18,6 +19,7 @@ const links = [
   { to: '/admin/logistics', label: 'Logistics AI' },
   { to: '/admin/analytics', label: 'Analytics' },
   { to: '/admin/requests', label: 'Requests' },
+  { to: '/admin/security', label: 'Security' },
 ];
 
 export default function AdminLayout() {
@@ -26,11 +28,15 @@ export default function AdminLayout() {
 
   const handleLogout = () => {
     logout();
-    navigate('/admin/login');
+    navigate('/', { replace: true });
   };
 
   return (
     <div className="min-h-screen bg-mist text-slate-800 flex">
+      <Helmet>
+        <title>Admin Panel | Wear Out</title>
+        <meta name="robots" content="noindex, nofollow, noarchive" />
+      </Helmet>
       <aside className="w-60 bg-white border-r border-slate-200 flex flex-col">
         <div className="p-4 border-b border-slate-200 flex items-center gap-2">
           <WoLogo mode="nav" size={34} />

@@ -1,6 +1,6 @@
 /* Wearout offline service worker - caches the app shell, assets, API GETs and images.
    After the first visit the store works offline (like a native app). */
-const VERSION = 'wearout-v1';
+const VERSION = 'wearout-v2';
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const API_CACHE = `${VERSION}-api`;
@@ -8,6 +8,15 @@ const IMAGE_CACHE = `${VERSION}-images`;
 
 const SHELL_URLS = ['/', '/index.html', '/manifest.json', '/wo.svg', '/favicon.ico', '/favicon.png'];
 const API_URLS = ['/api/settings', '/api/admin/config', '/api/products?limit=100'];
+
+// Never store admin/seller pages or private API responses in the offline cache.
+const PRIVATE_PAGE = /^\/(?:admin|seller)(?:\/|$)|^\/wearout-(?:rehman-login|sellers-rehman-login|sellers-rehman-signup)(?:\/|$)/;
+const PUBLIC_API_PATTERNS = [
+  /^\/api\/products(?:\/|$)/,
+  /^\/api\/settings$/,
+  /^\/api\/admin\/config$/,
+  /^\/api\/reviews\/product\//,
+];
 
 async function precacheBuildAssets(cache) {
   try {
@@ -94,12 +103,18 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   if (request.mode === 'navigate') {
+    if (PRIVATE_PAGE.test(url.pathname)) {
+      event.respondWith(fetch(request));
+      return;
+    }
     event.respondWith(networkFirst(request, SHELL_CACHE, '/index.html'));
     return;
   }
 
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) {
-    event.respondWith(networkFirst(request, API_CACHE));
+    if (PUBLIC_API_PATTERNS.some((re) => re.test(url.pathname))) {
+      event.respondWith(networkFirst(request, API_CACHE));
+    }
     return;
   }
 

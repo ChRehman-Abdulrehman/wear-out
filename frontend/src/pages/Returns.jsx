@@ -56,7 +56,7 @@ export default function Returns() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-12">
-      <SEO title="Return & Exchange" description="Request a return or exchange for your Wear Out order." url="/returns" />
+      <SEO title="Return & Exchange Policy — Wear Out Pakistan | Support" description="Read the Wear Out return and exchange process for orders in Pakistan. Learn how to raise an issue after delivery and contact our support team for help." url="/returns/" />
       <h1 className="font-display text-5xl text-metallic tracking-wider text-center">RETURN & EXCHANGE</h1>
       <p className="text-slate-500 text-center mt-2">Easy 7-day exchange. Fill the form and we'll handle the rest.</p>
 

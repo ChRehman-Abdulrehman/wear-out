@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Outlet, NavLink, useNavigate, Link, useLocation } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 
 const links = [
   { to: '/seller', label: 'Dashboard', icon: '📊', end: true },
@@ -17,14 +18,14 @@ export default function ShopkeeperLayout() {
   useEffect(() => {
     const token = localStorage.getItem('wearout_seller_token');
     const data = localStorage.getItem('wearout_seller');
-    if (!token || !data) { navigate('/seller/login'); return; }
+    if (!token || !data) { navigate('/', { replace: true }); return; }
     setShop(JSON.parse(data));
   }, [navigate]);
 
   const logout = () => {
     localStorage.removeItem('wearout_seller_token');
     localStorage.removeItem('wearout_seller');
-    navigate('/seller/login');
+    navigate('/', { replace: true });
   };
 
   const linkClass = ({ isActive }) =>
@@ -41,6 +42,10 @@ export default function ShopkeeperLayout() {
 
   return (
     <div className="min-h-screen bg-mist pb-16 md:pb-0">
+      <Helmet>
+        <title>Seller Panel | Wear Out</title>
+        <meta name="robots" content="noindex, nofollow, noarchive" />
+      </Helmet>
       {/* Header */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-14">

@@ -3,6 +3,58 @@
   command = "npm run build"
   publish = "dist"
 
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+
+[[headers]]
+  for = "/assets/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/wearout-rehman-login*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    Cache-Control = "no-store"
+    Referrer-Policy = "no-referrer"
+
+[[headers]]
+  for = "/wearout-sellers-rehman-login*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    Cache-Control = "no-store"
+    Referrer-Policy = "no-referrer"
+
+[[headers]]
+  for = "/wearout-sellers-rehman-signup*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    Cache-Control = "no-store"
+    Referrer-Policy = "no-referrer"
+
+[[headers]]
+  for = "/admin*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    Cache-Control = "no-store"
+    Referrer-Policy = "no-referrer"
+
+[[headers]]
+  for = "/seller*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    Cache-Control = "no-store"
+    Referrer-Policy = "no-referrer"
+
 [[redirects]]
   from = "/api/*"
   to = "https://wear-out.onrender.com/api/:splat"
@@ -17,7 +69,25 @@
 
 [[redirects]]
   from = "/shirts"
-  to = "/hoodies"
+  to = "/hoodies/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/shirts/"
+  to = "/hoodies/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/blog/oversized-shirts-pakistan-style-guide"
+  to = "/hoodies/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/blog/oversized-shirts-pakistan-style-guide/"
+  to = "/hoodies/"
   status = 301
   force = true
 

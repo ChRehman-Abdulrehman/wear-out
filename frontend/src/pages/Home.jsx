@@ -5,6 +5,7 @@ import Hero from '../components/Hero';
 import CollectionSection from '../components/CollectionSection';
 import { useConfig } from '../context/ConfigContext';
 import { getProductImages, imgUrl } from '../lib/img';
+import { HOME_SEO } from '../data/seoContent.mjs';
 
 export default function Home() {
   const [products, setProducts] = useState([]);
@@ -42,43 +43,43 @@ export default function Home() {
       label: 'New',
       title: 'New Arrivals',
       buttons: [
-        { label: 'Shop Hoodies', to: '/hoodies' },
-        { label: 'Shop Shoes', to: '/shoes' },
+        { label: 'Shop Hoodies', to: '/hoodies/' },
+        { label: 'Shop Shoes', to: '/shoes/' },
       ],
       products: inStock.slice(0, 12),
-      viewAllHref: '/hoodies',
+      viewAllHref: '/hoodies/',
     },
     {
       image: homeImages.shoes || cover(shoes),
       label: 'Step Up',
       title: 'Shoes',
-      buttons: [{ label: 'Shop Shoes', to: '/shoes' }],
+      buttons: [{ label: 'Shop Shoes', to: '/shoes/' }],
       products: shoes.slice(0, 12),
-      viewAllHref: '/shoes',
+      viewAllHref: '/shoes/',
     },
     {
       image: homeImages.shirts || cover(shirts),
       label: 'Essentials',
       title: 'Hoodies',
-      buttons: [{ label: 'Shop Hoodies', to: '/hoodies' }],
+      buttons: [{ label: 'Shop Hoodies', to: '/hoodies/' }],
       products: shirts.slice(0, 12),
-      viewAllHref: '/hoodies',
+      viewAllHref: '/hoodies/',
     },
     {
       image: homeImages.unstitch || cover(unstitch),
       label: 'Fabric',
       title: 'Un Stitch',
-      buttons: [{ label: 'Shop Un Stitch', to: '/unstitch' }],
+      buttons: [{ label: 'Shop Un Stitch', to: '/unstitch/' }],
       products: unstitch.slice(0, 12),
-      viewAllHref: '/unstitch',
+      viewAllHref: '/unstitch/',
     },
     {
       image: homeImages.trousers || cover(trousers),
       label: 'Denim & Cargo',
       title: 'Trousers',
-      buttons: [{ label: 'Shop Trousers', to: '/trousers' }],
+      buttons: [{ label: 'Shop Trousers', to: '/trousers/' }],
       products: trousers.slice(0, 12),
-      viewAllHref: '/trousers',
+      viewAllHref: '/trousers/',
     },
   ].filter((s) => s.products.length > 0);
 
@@ -87,12 +88,21 @@ export default function Home() {
   return (
     <div className="bg-mist text-[#2B2B2B]">
       <SEO
-        title="Wearout - Premium Streetwear Pakistan | Shirts, Shoes & Un Stitch"
-        description="Wear Out - Pakistan's boldest streetwear brand. Shop premium shirts, shoes, unstitched fabric, caps & accessories. COD available across Pakistan."
+        title={HOME_SEO.title}
+        description={HOME_SEO.description}
         url="/"
       />
 
       <Hero image={homeImages.hero} />
+
+      <section className="max-w-4xl mx-auto px-4 pt-12 pb-2 text-center">
+        <h1 className="font-display text-3xl md:text-5xl text-[#2B2B2B] tracking-wider uppercase mb-4">
+          {HOME_SEO.h1}
+        </h1>
+        <p className="text-sm md:text-base leading-relaxed text-[#2B2B2B]/70">
+          {HOME_SEO.intro}
+        </p>
+      </section>
 
       <div className="flex items-center justify-center gap-4 px-6 pt-10 pb-0">
         <span className="h-px w-12 sm:w-20 bg-[#2B2B2B]/20" />
@@ -126,9 +136,9 @@ export default function Home() {
               image={homeImages.accessories || cover(accessories)}
               label="Finish"
               title="Accessories"
-              buttons={[{ label: 'Shop Accessories', to: '/accessories' }]}
+              buttons={[{ label: 'Shop Accessories', to: '/accessories/' }]}
               products={accessories.slice(0, 12)}
-              viewAllHref="/accessories"
+              viewAllHref="/accessories/"
             />
           )}
         </>

@@ -85,14 +85,14 @@ export default function WorksWheel({
       if (moved.current || !e.clientX) return;
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const card = el && el.closest('[data-product-id]');
-      if (card) navigate(`/product/${card.dataset.productId}`);
+      if (card) navigate(`/product/${card.dataset.productId}/`);
     },
     [navigate]
   );
 
   const go = useCallback(
     (id) => {
-      if (!moved.current && id) navigate(`/product/${id}`);
+      if (!moved.current && id) navigate(`/product/${id}/`);
     },
     [navigate]
   );

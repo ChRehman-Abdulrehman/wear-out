@@ -40,10 +40,9 @@ export default function Contact() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-16">
       <SEO
-        title="Contact Us - Wearout | Premium Streetwear Pakistan"
-        description="Contact Wearout - Pakistan's premium streetwear brand. Get support via WhatsApp, email, phone. Cash on delivery across Pakistan."
-        keywords="contact Wearout, streetwear pakistan, support, oversized t-shirts, customer support pakistan"
-        url="/contact"
+        title="Contact Wear Out — WhatsApp Support & Order Help Pakistan"
+        description="Contact Wear Out for help with orders, sizing, products and delivery across Pakistan. Reach our support team on WhatsApp for quick answers and order assistance."
+        url="/contact/"
       />
       <h1 className="font-display text-4xl sm:text-6xl text-metallic tracking-widest">CONTACT</h1>
       <p className="text-slate-500 mt-3 mb-10">We'd love to hear from you. Reach out through any channel below.</p>

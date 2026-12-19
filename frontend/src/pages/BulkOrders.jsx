@@ -8,10 +8,9 @@ export default function BulkOrders() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-12">
       <SEO
-        title="Bulk Orders & Wholesale — Wear Out Pakistan"
-        description="Order Wear Out streetwear in bulk. Special wholesale pricing for shopkeepers, resellers & businesses in Pakistan. Contact us for bulk deals."
-        keywords="bulk order Pakistan, wholesale streetwear Pakistan, Wear Out wholesale, reseller Pakistan, shopkeeper bulk order, wholesale clothing Pakistan, buy in bulk Pakistan"
-        url="/bulk-orders"
+        title="Bulk & Wholesale Streetwear Orders Pakistan | Wear Out"
+        description="Explore bulk and wholesale ordering for shopkeepers and resellers in Pakistan. Contact Wear Out for special pricing on streetwear orders and reseller support."
+        url="/bulk-orders/"
       />
       <h1 className="font-display text-4xl sm:text-5xl text-metallic tracking-wider mb-6 text-center">
         Bulk Orders &amp; Resellers

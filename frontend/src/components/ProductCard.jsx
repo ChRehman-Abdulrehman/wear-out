@@ -18,13 +18,14 @@ export default function ProductCard({ product, hideCategory = false }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <Link to={`/product/${product._id}`} className="block">
+      <Link to={`/product/${product._id}/`} className="block">
         <div className="relative aspect-[3/4] overflow-hidden bg-[#E8E8E8]">
           {img ? (
             <img
               src={img}
               alt={product.name}
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+              loading="lazy"
               decoding="async"
               onError={(e) => {
                 if (!e.currentTarget.src.endsWith('/wo.svg')) e.currentTarget.src = '/wo.svg';
@@ -64,7 +65,7 @@ export default function ProductCard({ product, hideCategory = false }) {
         {!hideCategory && (
           <p className="text-[#2B2B2B]/45 text-[10px] uppercase tracking-[0.2em] mb-1">{product.category}</p>
         )}
-        <Link to={`/product/${product._id}`}>
+        <Link to={`/product/${product._id}/`}>
           <h3 className="text-[#2B2B2B] text-xs font-medium uppercase leading-tight line-clamp-1 hover:text-[#FF1F1F] transition-colors">
             {product.name}
           </h3>

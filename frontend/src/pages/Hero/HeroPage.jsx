@@ -21,7 +21,7 @@ export default function HeroPage() {
     <div>
       <SEO
         title="Wear Out — Streetwear Hero"
-        description="Streetwear that speaks. Bold fits, clean lines. Shop premium shirts, trousers, caps, watches, accessories, shoes & unstitched fabric."
+        description="Streetwear that speaks. Bold fits, clean lines. Shop premium hoodies, trousers, caps, watches, accessories, shoes & unstitched fabric."
         keywords="wear out streetwear hero, streetwear pakistan"
         url="/home-page"
       />
