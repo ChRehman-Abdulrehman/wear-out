@@ -1,21 +1,7 @@
 const Blog = require('../models/Blog');
-const sanitizeHtml = require('sanitize-html');
-
-const cleanBlogContent = (html) => sanitizeHtml(html, {
-  allowedTags: sanitizeHtml.defaults.allowedTags.concat([
-    'img', 'h1', 'h2', 'h3', 'figure', 'figcaption', 'video', 'source',
-    'table', 'thead', 'tbody', 'tr', 'th', 'td',
-  ]),
-  allowedAttributes: {
-    ...sanitizeHtml.defaults.allowedAttributes,
-    img: ['src', 'alt', 'className', 'class', 'width', 'height', 'loading'],
-    video: ['src', 'controls', 'className', 'class', 'width', 'height'],
-    source: ['src', 'type'],
-    td: ['colSpan', 'rowSpan'],
-    th: ['colSpan', 'rowSpan'],
-  },
-  allowedSchemes: ['http', 'https'],
-});
+const { uploadToCloudinary } = require('../middleware/upload');
+const { importGoogleDoc, ImportError } = require('../services/googleDocsImport');
+const { cleanBlogContent } = require('../utils/blogHtml');
 
 // Public: get all published posts
 exports.getBlogs = async (req, res) => {
@@ -114,6 +100,32 @@ exports.updateBlog = async (req, res) => {
     res.json(blog);
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
+  }
+};
+
+// Admin: import a public Google Doc as an unpublished draft
+exports.importBlogFromGoogleDocs = async (req, res) => {
+  try {
+    const { draft, imageCount } = await importGoogleDoc(req.body && req.body.url, {
+      uploadImage: uploadToCloudinary,
+    });
+    let slug = draft.slug;
+    let suffix = 2;
+    while (await Blog.exists({ slug })) {
+      slug = `${draft.slug}-${suffix}`;
+      suffix += 1;
+      if (suffix > 100) {
+        slug = `${draft.slug}-${Date.now().toString(36)}`;
+        break;
+      }
+    }
+    res.json({ draft: { ...draft, slug }, imageCount });
+  } catch (err) {
+    if (err instanceof ImportError) {
+      return res.status(err.status).json({ message: err.message });
+    }
+    console.error('Google Docs import failed:', err.message);
+    return res.status(500).json({ message: 'Google Docs import failed. Please try again.' });
   }
 };
 

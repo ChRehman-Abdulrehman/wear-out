@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { CATEGORIES } from './src/categories.js';
-import { CATEGORY_SEO, HOME_SEO, SITE_URL, fitMetaDescription, productMetaTitle, blogMetaTitle } from './src/data/seoContent.mjs';
+import { CATEGORY_SEO, HOME_SEO, SITE_URL, fitMetaDescription, productMetaTitle, productMetaDescription, productSupportCopy, blogMetaTitle } from './src/data/seoContent.mjs';
 import { FAQS } from './src/data/faqs.mjs';
 import { adaptBlogs } from './src/lib/blogCopy.mjs';
 import { pricing } from './src/lib/pricing.js';
@@ -139,16 +139,18 @@ function buildProductPage(product) {
   const pr = pricing(product);
   const url = pageUrl(`/product/${product._id}/`);
   const description = product.description || `Shop ${product.name} from Wear Out Pakistan with cash on delivery.`;
+  const supportCopy = productSupportCopy(product.name, product.category);
 
   const body = `
     <nav aria-label="Breadcrumb"><a href="/">Home</a>${cat ? ` / <a href="${categoryPath(cat.slug)}">${esc(cat.label)}</a>` : ''} / <span>${esc(product.name)}</span></nav>
     <p>${esc(description)}</p>
+    ${supportCopy ? `<p>${esc(supportCopy)}</p>` : ''}
     <p>Price: Rs ${esc(pr.current)} - cash on delivery across Pakistan.</p>${SITE_LINKS}`;
 
   return {
     path: `/product/${product._id}/`,
     title: productMetaTitle(product.name, pr.current),
-    desc: `${product.name} - Rs ${pr.current}. ${description.slice(0, 140)} Cash on delivery available.`,
+    desc: productMetaDescription(product.name, pr.current, description, product.category),
     h1: product.name,
     body,
     type: 'product',

@@ -10,6 +10,8 @@ export default function BlogManager() {
   const [form, setForm] = useState(EMPTY);
   const [msg, setMsg] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [importUrl, setImportUrl] = useState('');
+  const [importing, setImporting] = useState(false);
   const contentRef = useRef(null);
   const fileInputRef = useRef(null);
 
@@ -58,7 +60,7 @@ export default function BlogManager() {
     setUploading(true);
     try {
       const result = await api.adminUploadBlogImage(file);
-      const markdown = `\n<img src="${result.url}" alt="blog image" className="w-full rounded-lg my-4" />\n`;
+      const markdown = `\n<img src="${result.url}" alt="blog image" loading="lazy" />\n`;
       insertAtCursor(markdown);
       setForm((prev) => ({ ...prev, image: prev.image || result.url }));
       setMsg('Image uploaded successfully');
@@ -67,6 +69,36 @@ export default function BlogManager() {
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleGoogleImport = async () => {
+    const url = importUrl.trim();
+    if (!url || importing) return;
+    if (editing && editing !== 'new' && !confirm('Importing a Google Doc will replace the current form with a new draft. Continue?')) return;
+    setImporting(true);
+    setMsg('');
+    try {
+      const result = await api.adminImportGoogleDoc(url);
+      const draft = result.draft || {};
+      setEditing('new');
+      setForm({
+        title: draft.title || '',
+        slug: draft.slug || '',
+        excerpt: draft.excerpt || '',
+        metaDescription: draft.metaDescription || '',
+        content: draft.content || '',
+        image: draft.image || '',
+        category: draft.category || 'Streetwear',
+        tags: Array.isArray(draft.tags) ? draft.tags.join(', ') : '',
+        published: false,
+      });
+      setImportUrl('');
+      setMsg(`Imported ${result.imageCount || 0} image(s) as a draft. Review the fields and content below, then click Save.`);
+    } catch (err) {
+      setMsg('Import failed: ' + (err?.response?.data?.message || 'Could not import this Google Doc.'));
+    } finally {
+      setImporting(false);
     }
   };
 
@@ -94,6 +126,34 @@ export default function BlogManager() {
       </div>
 
       {msg && <p className="text-sm text-gold-dark mb-3">{msg}</p>}
+
+      <div className="admin-surface p-4 mb-4">
+        <label className="text-xs text-slate-500 mb-1 block">Import from Google Docs</label>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <input
+            className="input-field w-full"
+            type="url"
+            placeholder="https://docs.google.com/document/d/..."
+            value={importUrl}
+            onChange={(e) => setImportUrl(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleGoogleImport(); } }}
+            disabled={importing}
+            aria-label="Public Google Docs link"
+          />
+          <button
+            type="button"
+            className="btn-gold whitespace-nowrap"
+            onClick={handleGoogleImport}
+            disabled={importing || !importUrl.trim()}
+          >
+            {importing ? 'Importing…' : 'Import Draft'}
+          </button>
+        </div>
+        <p className="text-xs text-slate-400 mt-2">
+          Share the Google Doc as <strong>Anyone with the link – Viewer</strong> before importing. Headings become sections,
+          images are uploaded to Cloudinary and external links are removed. The post stays a draft until you review it and click Save.
+        </p>
+      </div>
 
       {isFormOpen && (
         <form onSubmit={submit} className="admin-surface p-5 mb-6 space-y-4">

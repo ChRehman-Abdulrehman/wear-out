@@ -47,4 +47,20 @@ const sellerLoginLimiter = rateLimit({
   message: { message: 'Too many login attempts, please try again later.' },
 });
 
-module.exports = { orderLimiter, reviewLimiter, authLimiter, adminLoginLimiter, sellerLoginLimiter };
+// Blog Google Docs import: max 5 per 15 min per IP
+const blogImportLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many Google Docs imports. Please wait a few minutes and try again.' },
+});
+
+module.exports = {
+  orderLimiter,
+  reviewLimiter,
+  authLimiter,
+  adminLoginLimiter,
+  sellerLoginLimiter,
+  blogImportLimiter,
+};

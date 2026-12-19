@@ -180,6 +180,8 @@ export const api = {
       headers: { 'Content-Type': 'multipart/form-data' },
     }).then((r) => r.data);
   },
+  adminImportGoogleDoc: (url) =>
+    client.post('/blog/admin/import/google-docs', { url }, { timeout: 120000 }).then((r) => r.data),
 };
 
 export default api;

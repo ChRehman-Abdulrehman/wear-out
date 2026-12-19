@@ -41,6 +41,65 @@ export function blogMetaTitle(title) {
   return long.length >= 50 && long.length <= 60 ? long : short;
 }
 
+const PRODUCT_META_TAILS = {
+  Shirts: 'Shop hoodies, sweatshirts and track jackets in Pakistan with COD.',
+  Shoes: "Shop men's shoes, loafers and slip-on sneakers in Pakistan with COD.",
+  Trousers: 'Shop cargo pants and trousers in Pakistan with cash on delivery.',
+  Caps: 'Shop snapback and streetwear caps in Pakistan with cash on delivery.',
+  Watches: 'Shop streetwear watches in Pakistan with cash on delivery.',
+  Accessories: 'Shop streetwear accessories in Pakistan with cash on delivery.',
+  Herbals: 'Shop herbal products online in Pakistan with cash on delivery.',
+};
+
+const cleanMetaText = (value) =>
+  String(value || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+
+export function productMetaDescription(name, price, _description, category) {
+  const cleanName = cleanMetaText(name) || 'Wear Out product';
+  const tail = PRODUCT_META_TAILS[category] || 'Shop streetwear in Pakistan with cash on delivery.';
+  const fullLead = `Shop ${cleanName} in Pakistan for Rs ${price} at Wear Out.`;
+  const compactSuffix = ` - Rs ${price}.`;
+  const compactLead = `${cleanName}${compactSuffix}`;
+  let lead = fullLead;
+  if (`${lead} ${tail}`.length > 155) {
+    lead = compactLead;
+    if (`${lead} ${tail}`.length > 155) {
+      const room = Math.max(20, 155 - tail.length - 1 - compactSuffix.length);
+      let shortName = cleanName.slice(0, room);
+      const lastSpace = shortName.lastIndexOf(' ');
+      if (lastSpace > 12) shortName = shortName.slice(0, lastSpace);
+      lead = `${shortName.trimEnd()}${compactSuffix}`;
+    }
+  }
+  let text = `${lead} ${tail}`;
+  if (text.length < 140) {
+    const filler = ' Explore details and order online.';
+    const shortFiller = ' Order online.';
+    const pad = text.length + filler.length <= 155 ? filler : shortFiller;
+    if (text.length + pad.length <= 155) text = `${lead}${pad} ${tail}`;
+  }
+  return fitMetaDescription(text);
+}
+
+const PRODUCT_SUPPORT_COPY = {
+  Shirts: 'Explore hoodies, half-zip sweatshirts and track jackets for men in Pakistan.',
+  Shoes: "Explore men's shoes, suede penny loafers and knit slip-on sneakers in Pakistan.",
+};
+
+export function productSupportCopy(name, category) {
+  const copy = PRODUCT_SUPPORT_COPY[category];
+  if (!copy) return '';
+  const cleanName = cleanMetaText(name);
+  return `Shop the ${cleanName} and more at Wear Out. ${copy} Order with cash on delivery across Pakistan.`;
+}
+
 export const HOME_SEO = {
   title: 'Premium Streetwear in Pakistan | Wear Out',
   description:
@@ -52,31 +111,31 @@ export const HOME_SEO = {
 
 export const CATEGORY_SEO = {
   hoodies: {
-    title: 'Streetwear Hoodies Online in Pakistan | Wear Out',
+    title: 'Hoodies & Sweatshirts for Men in Pakistan | Wear Out',
     description:
-      'Shop streetwear hoodies online in Pakistan from Wear Out. Explore relaxed hoodies for everyday outfits, with cash on delivery across Pakistan.',
-    h1: 'Streetwear Hoodies in Pakistan',
+      'Shop hoodies for men in Pakistan at Wear Out, including half-zip sweatshirts and track jackets. Check prices, sizes and cash on delivery across Pakistan.',
+    h1: 'Hoodies & Sweatshirts for Men in Pakistan',
     intro:
-      'Layer up with Wear Out hoodies built for relaxed Pakistani streetwear outfits.',
+      'Shop hoodies for men in Pakistan at Wear Out, including half-zip sweatshirts, zip-up styles and track jackets built for everyday streetwear.',
     sections: [
       {
-        heading: 'Everyday hoodies for Pakistani streetwear',
-        text: `Wear Out hoodies are designed for the way streetwear is actually worn in Pakistan: easy to layer, comfortable through changing weather and simple to style with the rest of your wardrobe. Our hoodie collection focuses on clean shapes and bold everyday looks rather than complicated trends. Wear one with cargo trousers for a relaxed outfit, add sneakers for a casual finish, or keep the rest of your look simple and let the hoodie lead. Each product page includes the available sizes, colours and stock so you can check the details before ordering.`,
+        heading: 'Hoodies for men in Pakistan',
+        text: `Wear Out brings together hoodies for men in Pakistan with half-zip sweatshirts and track jackets in clean, wearable shapes. These layers are chosen for Pakistani weather and everyday streetwear outfits: easy to throw on, comfortable through a long day and simple to style with the rest of your wardrobe. Browse each product to compare the current price, available sizes, colours and stock before ordering.`,
       },
       {
-        heading: 'Find the right hoodie fit online',
-        text: `Fit matters when you are shopping online. Start with the size you normally wear and compare it with the measurements shown on the product page. If you prefer a looser streetwear silhouette, check whether the style is described as relaxed or regular before you choose. The right hoodie should feel comfortable across the shoulders and easy to move in. Our team can help with sizing questions on WhatsApp if you are between sizes or unsure about a particular style.`,
+        heading: 'Half-zip sweatshirts, zip-up hoodies and track jackets',
+        text: `Choose the layer that matches your routine. A half-zip sweatshirt gives you a smart-casual streetwear look, a zip-up hoodie is easy to layer over a t-shirt, and a track jacket adds a cleaner retro finish. Check the product page for fit notes and size information before choosing; if you are between sizes, our WhatsApp support team can help you compare options.`,
       },
       {
-        heading: 'Build a complete streetwear outfit',
-        text: `A hoodie works best when the whole outfit feels balanced. Pair a darker hoodie with neutral trousers and clean sneakers for an easy daily look, or use a statement hoodie as the main piece and keep everything else understated. Caps, watches and accessories can finish the outfit without making it feel busy. If you are planning a full wardrobe update, browse our related categories and compare styles before you decide.`,
+        heading: 'Hoodie and track jacket outfit ideas',
+        text: `Pair a hoodie for men with cargo trousers or relaxed jeans and sneakers for a casual day look, or wear a half-zip sweatshirt with trousers and loafers for a sharper finish. Keep colours balanced by matching your layer with a simple shoe or accessory. For cooler evenings, a track jacket over a plain tee adds another useful layer without making the outfit feel heavy.`,
       },
       {
-        heading: 'Order hoodies with cash on delivery',
-        text: `Wear Out keeps ordering simple. Browse the hoodies collection, open a product to see its current price and availability, then place your order with cash on delivery across Pakistan. If you need help with a product or an existing order, contact our support team on WhatsApp. You can also check our return and exchange page for the latest process details before ordering.`,
+        heading: 'Hoodie price in Pakistan and cash on delivery',
+        text: `Every product page shows the current hoodie price in Pakistan, available sizes and stock so you can choose with confidence. Place your order with cash on delivery across Pakistan, or contact our support team on WhatsApp for sizing and order help. Review our return and exchange page for the latest process details before ordering.`,
       },
     ],
-    related: ['trousers', 'caps', 'shoes'],
+    related: ['shoes'],
   },
   trousers: {
     title: 'Cargo Pants & Trousers Online Pakistan | Wear Out',
@@ -133,31 +192,31 @@ export const CATEGORY_SEO = {
     related: ['hoodies', 'accessories', 'watches'],
   },
   shoes: {
-    title: 'Streetwear Sneakers & Shoes Online Pakistan | Wear Out',
+    title: "Men's Shoes, Loafers & Slip-Ons in Pakistan | Wear Out",
     description:
-      'Shop streetwear sneakers and shoes online in Pakistan from Wear Out. Browse clean low-tops and statement pairs, with cash on delivery across Pakistan.',
-    h1: 'Streetwear Sneakers & Shoes in Pakistan',
+      "Shop shoes for men in Pakistan at Wear Out, including suede penny loafers and knit slip-on sneakers. Check prices, sizes and cash on delivery.",
+    h1: "Men's Shoes, Loafers & Slip-On Sneakers in Pakistan",
     intro:
-      'Step into clean streetwear sneakers and shoes selected for everyday outfits.',
+      "Shop shoes for men in Pakistan at Wear Out, including suede penny loafers, knit slip-on sneakers and everyday streetwear pairs.",
     sections: [
       {
-        heading: 'Streetwear sneakers for everyday outfits',
-        text: `Shoes can make or break a streetwear look. Wear Out brings together sneaker styles that work with hoodies, cargo trousers and relaxed daily outfits. Clean low-tops keep things simple, while bolder pairs can become the main point of an outfit. Whether you prefer a minimal look or something with more presence, start with a silhouette that fits your routine and then choose the colours that match the clothes you wear most often.`,
+        heading: 'Shoes for men in Pakistan',
+        text: `Wear Out selects shoes for men in Pakistan that work with everyday streetwear outfits. The collection includes suede penny loafers and knit slip-on sneakers, two easy styles that sit comfortably between casual and smart-casual. Browse each product page to compare the current price, available sizes, colours and stock before ordering.`,
       },
       {
-        heading: 'Find your foot size',
-        text: `Shoes are available in US sizes 8 to 12, and each product page includes a size guide to help you compare US, UK and Pakistan sizes. Choose your usual foot size and check the product details before ordering. If you are between sizes or unsure about a particular pair, message our support team on WhatsApp and we will help you compare the available options.`,
+        heading: 'Suede penny loafers for men',
+        text: `Suede penny loafers bring a cleaner finish to casual outfits. Wear them with jeans and a hoodie for a relaxed streetwear look, or pair them with trousers and a half-zip sweatshirt when you want to dress up a little. Check the product page for colour options and sizing. If you are unsure which loafer style suits your wardrobe, message our support team on WhatsApp for help comparing options.`,
       },
       {
-        heading: 'Style sneakers with your wardrobe',
-        text: `White low-tops pair easily with almost any trouser colour and work especially well with clean hoodies and simple caps. Darker or chunkier sneakers can add weight to a relaxed outfit and balance loose trousers. Keep the rest of the look simple if your shoes are the statement piece, or match them with a cap or accessory for a more put-together finish. Explore our hoodies and trousers collections to build a complete outfit.`,
+        heading: 'Knit slip-on sneakers for daily wear',
+        text: `Slip-on sneakers are an easy choice for daily wear when you want comfort without laces. The knit upper and cushioned sole make them simple to pair with hoodies, track jackets and relaxed trousers. For a casual outfit, keep the rest of the look simple and let the sneakers finish it. Compare available colours and sizes on each product page before you order.`,
       },
       {
-        heading: 'Order shoes with cash on delivery',
-        text: `Browse the shoes collection, open a product to see its current price, available sizes and stock, then place your order with cash on delivery across Pakistan. If you need help choosing a size or checking an order, contact our support team on WhatsApp. Our return and exchange page explains the latest process if you need to raise an issue after delivery.`,
+        heading: 'Shoes price in Pakistan and cash on delivery',
+        text: `Every product page shows the current shoes price in Pakistan, available sizes and stock. Shoes are offered in US sizes 8 to 12, with a size guide to help you compare US, UK and Pakistan sizing. Place your order with cash on delivery across Pakistan, and contact our team on WhatsApp for sizing or order support. Our return and exchange page explains the latest process if you need help after delivery.`,
       },
     ],
-    related: ['trousers', 'hoodies', 'accessories'],
+    related: ['hoodies'],
   },
   watches: {
     title: 'Streetwear Watches Online in Pakistan | Wear Out',

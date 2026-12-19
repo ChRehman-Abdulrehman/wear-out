@@ -14,7 +14,7 @@ import NotifyMe from '../components/NotifyMe';
 import RelatedStrip from '../components/RelatedStrip';
 import { ProductDetailSkeleton } from '../components/Skeletons';
 import WishlistButton from '../components/WishlistButton';
-import { productMetaTitle } from '../data/seoContent.mjs';
+import { productMetaTitle, productMetaDescription, productSupportCopy } from '../data/seoContent.mjs';
 import WhatsAppOrderButton from '../components/WhatsAppOrderButton';
 import { getProductImages } from '../lib/img';
 import { pricing } from '../lib/pricing';
@@ -63,6 +63,7 @@ export default function ProductDetail() {
   const isShoes = product.category === 'Shoes';
   const pr = pricing(product);
   const category = CATEGORIES.find((c) => c.value === product.category);
+  const supportCopy = productSupportCopy(product.name, product.category);
 
   const SHOE_SIZES = ['8', '9', '10', '11', '12'];
 
@@ -84,7 +85,7 @@ export default function ProductDetail() {
     <div className="max-w-6xl mx-auto px-4 py-12">
       <SEO
         title={productMetaTitle(product.name, pr.current)}
-        description={`${product.name} - Rs ${pr.current}. ${(product.description || `Shop ${product.name} from Wear Out Pakistan with cash on delivery.`).slice(0, 140)} Cash on delivery available.`}
+        description={productMetaDescription(product.name, pr.current, product.description, product.category)}
         image={product.image}
         url={`/product/${product._id}/`}
         type="product"
@@ -176,6 +177,9 @@ export default function ProductDetail() {
             </p>
           )}
           <p className="text-slate-600 mt-4 leading-relaxed">{product.description}</p>
+          {supportCopy && (
+            <p className="text-sm text-slate-500 mt-3 leading-relaxed">{supportCopy}</p>
+          )}
 
           <div className="mt-6">
             <div className="flex items-center justify-between">

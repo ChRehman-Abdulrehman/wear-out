@@ -3,6 +3,7 @@ const router = express.Router();
 const { protect } = require('../middleware/auth');
 const upload = require('../middleware/upload');
 const { uploadToCloudinary } = require('../middleware/upload');
+const { blogImportLimiter } = require('../middleware/rateLimiter');
 const {
   getBlogs,
   getBlogBySlug,
@@ -11,6 +12,7 @@ const {
   createBlog,
   updateBlog,
   deleteBlog,
+  importBlogFromGoogleDocs,
 } = require('../controllers/blogController');
 
 // Public routes
@@ -21,6 +23,7 @@ router.get('/:slug', getBlogBySlug);
 // Admin routes
 router.get('/admin/all', protect, adminGetBlogs);
 router.post('/admin', protect, createBlog);
+router.post('/admin/import/google-docs', protect, blogImportLimiter, importBlogFromGoogleDocs);
 router.put('/admin/:id', protect, updateBlog);
 router.delete('/admin/:id', protect, deleteBlog);
 
