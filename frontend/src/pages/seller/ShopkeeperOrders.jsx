@@ -23,7 +23,10 @@ export default function ShopkeeperOrders() {
   const copyCustomer = (o) => {
     const c = o.customer || {};
     const shoeSizes = o.items?.filter((it) => it.shoeSize).map((it) => `US ${it.shoeSize}`).join(', ');
-    const text = `Name: ${c.fullName || ''}\nPhone: ${c.whatsapp || ''}\nEmail: ${c.email || ''}\nCity: ${c.city || ''}\nAddress: ${c.address || ''}${shoeSizes ? `\nFoot Size: ${shoeSizes}` : ''}`;
+    const itemLines = (o.items || [])
+      .map((it) => `- ${it.name}${it.color ? ` [Color: ${it.color}]` : ''} (Size ${it.size} x${it.quantity})${it.shoeSize ? ` [Foot: US ${it.shoeSize}]` : ''}`)
+      .join('\n');
+    const text = `Name: ${c.fullName || ''}\nPhone: ${c.whatsapp || ''}\nEmail: ${c.email || ''}\nCity: ${c.city || ''}\nAddress: ${c.address || ''}${shoeSizes ? `\nFoot Size: ${shoeSizes}` : ''}${itemLines ? `\nItems:\n${itemLines}` : ''}`;
     navigator.clipboard.writeText(text).then(() => toast.success('Customer data copied!'));
   };
 
@@ -54,7 +57,7 @@ export default function ShopkeeperOrders() {
                 <tr key={o._id} className="border-t border-slate-100">
                   <td className="p-3 text-ink font-medium">{o.reference}</td>
                   <td className="p-3 text-slate-600">{o.customer?.fullName}<br /><span className="text-xs text-slate-400">{o.customer?.whatsapp}</span></td>
-                  <td className="p-3 text-slate-600">{o.items?.map((it) => it.name).join(', ')}</td>
+                  <td className="p-3 text-slate-600">{o.items?.map((it) => `${it.name}${it.color ? ` (${it.color})` : ''}`).join(', ')}</td>
                   <td className="p-3 text-slate-500">{o.items?.map((it) => it.size).join(', ')}</td>
                   <td className="p-3 text-slate-500">{o.items?.map((it) => it.quantity).join(', ')}</td>
                   <td className="p-3 text-ink">Rs {(o.total || 0).toLocaleString()}</td>
@@ -88,7 +91,7 @@ export default function ShopkeeperOrders() {
             </div>
             <div className="text-xs text-slate-600">
               {o.items?.map((it, i) => (
-                <p key={i}>{it.name} — {it.size} x {it.quantity}{it.shoeSize && <span className="text-gold ml-1">Foot: US {it.shoeSize}</span>}</p>
+                <p key={i}>{it.name}{it.color && <span className="text-gold ml-1">Color: {it.color}</span>} — {it.size} x {it.quantity}{it.shoeSize && <span className="text-gold ml-1">Foot: US {it.shoeSize}</span>}</p>
               ))}
             </div>
             <div className="flex items-center gap-2">

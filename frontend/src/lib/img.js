@@ -1,3 +1,5 @@
+import { flattenProductImages } from './productVariants';
+
 export const API_BASE = import.meta.env.VITE_API_BASE || '';
 
 // Optimized delivery URL for product/blog images
@@ -16,9 +18,7 @@ export function bannerUrl(image, width = 1600) {
 }
 
 export function getProductImages(product) {
-  if (product.images && product.images.length > 0) return product.images;
-  if (product.image) return [product.image];
-  return [];
+  return flattenProductImages(product);
 }
 
 function optimizeCloudinary(url, width = 800) {

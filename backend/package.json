@@ -9,7 +9,8 @@
     "dev": "nodemon server.js",
     "dev:db": "node scripts/dev-db.js",
     "test": "node tests/smoke.test.js",
-    "test:importer": "node --test tests/googleDocsImport.test.js"
+    "test:importer": "node --test tests/googleDocsImport.test.js",
+    "test:products": "node --test tests/productVariants.test.js"
   },
   "dependencies": {
     "@sentry/node": "^11.4.0",

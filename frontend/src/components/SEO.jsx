@@ -1,42 +1,44 @@
 import { Helmet } from 'react-helmet-async';
-import { fitMetaDescription, SITE_URL, META_DESCRIPTION_FALLBACK } from '../data/seoContent.mjs';
-
-const SITE = SITE_URL;
-const NAME = 'Wear Out';
+import { buildSocialMeta } from '../lib/socialMeta.mjs';
 
 export default function SEO({
   title,
   description,
   image,
+  imageAlt,
   url,
   type = 'website',
-  robots,
+  robots = 'index, follow',
   jsonLd,
 }) {
-  const fullTitle = title ? title : `${NAME} - Premium Streetwear in Pakistan`;
-  const metaDescription = fitMetaDescription(description || META_DESCRIPTION_FALLBACK);
-  const rawUrl = url || '/';
-  const fullUrl = rawUrl.startsWith('http')
-    ? rawUrl.replace(/\/?$/, '/')
-    : `${SITE}${rawUrl === '/' ? '/' : `${rawUrl.replace(/\/+$/, '')}/`}`;
-  const ogImage = image || `${SITE}/assets/logo.webp`;
+  const meta = buildSocialMeta({ title, description, image, imageAlt, url, type });
 
   return (
     <Helmet>
-      <title>{fullTitle}</title>
-      <meta name='description' content={metaDescription} />
+      <title>{meta.title}</title>
+      <meta name='description' content={meta.description} />
       {robots && <meta name='robots' content={robots} />}
-      <meta property='og:title' content={fullTitle} />
-      <meta property='og:description' content={metaDescription} />
-      <meta property='og:image' content={ogImage} />
-      <meta property='og:url' content={fullUrl} />
-      <meta property='og:type' content={type} />
-      <meta property='og:site_name' content={NAME} />
-      <meta name='twitter:card' content='summary_large_image' />
-      <meta name='twitter:title' content={fullTitle} />
-      <meta name='twitter:description' content={metaDescription} />
-      <meta name='twitter:image' content={ogImage} />
-      <link rel='canonical' href={fullUrl} />
+      <meta property='og:type' content={meta.type} />
+      <meta property='og:site_name' content={meta.siteName} />
+      <meta property='og:locale' content={meta.locale} />
+      <meta property='og:title' content={meta.title} />
+      <meta property='og:description' content={meta.description} />
+      <meta property='og:url' content={meta.url} />
+      <meta property='og:image' content={meta.image} />
+      {meta.image.startsWith('https://') && (
+        <meta property='og:image:secure_url' content={meta.image} />
+      )}
+      {meta.imageType && <meta property='og:image:type' content={meta.imageType} />}
+      {meta.imageWidth && <meta property='og:image:width' content={String(meta.imageWidth)} />}
+      {meta.imageHeight && <meta property='og:image:height' content={String(meta.imageHeight)} />}
+      <meta property='og:image:alt' content={meta.imageAlt} />
+      <meta name='twitter:card' content={meta.twitterCard} />
+      <meta name='twitter:url' content={meta.url} />
+      <meta name='twitter:title' content={meta.title} />
+      <meta name='twitter:description' content={meta.description} />
+      <meta name='twitter:image' content={meta.image} />
+      <meta name='twitter:image:alt' content={meta.imageAlt} />
+      <link rel='canonical' href={meta.url} />
       {jsonLd && (
         <script type='application/ld+json'>
           {JSON.stringify(jsonLd)}
@@ -45,5 +47,3 @@ export default function SEO({
     </Helmet>
   );
 }
-
-

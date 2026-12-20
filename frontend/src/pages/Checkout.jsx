@@ -16,7 +16,15 @@ export default function Checkout() {
   const isBuyNow = !!buyNow;
 
   const items = isBuyNow
-    ? [{ ...buyNow.product, product: buyNow.product._id, size: buyNow.size, quantity: buyNow.quantity, shoeSize: buyNow.shoeSize || '' }]
+    ? [{
+        ...buyNow.product,
+        product: buyNow.product._id,
+        size: buyNow.size,
+        quantity: buyNow.quantity,
+        shoeSize: buyNow.shoeSize || '',
+        color: buyNow.color || '',
+        image: buyNow.image || buyNow.product.image || '',
+      }]
     : cartItems;
 
   const [config, setConfig] = useState({ deliveryCharge: 400 });
@@ -147,6 +155,7 @@ export default function Checkout() {
           size: it.size,
           quantity: it.quantity,
           shoeSize: it.shoeSize || '',
+          color: it.color || '',
         })),
         deliveryCharge: config.deliveryCharge,
         couponCode: coupon ? coupon.code : '',
@@ -166,7 +175,7 @@ export default function Checkout() {
     const waNumber = String(config?.contact?.whatsapp || '').replace(/[^0-9]/g, '');
     const waHref = waNumber
       ? `https://wa.me/${waNumber}?text=${encodeURIComponent(
-          `Hi Wear Out! 👋\nI just placed an order.\n• Reference: ${orderRef}\n• Name: ${form.fullName}\n• Amount: Rs ${grandTotal.toLocaleString()}`
+          `Hi Wear Out!\nI just placed an order.\n- Reference: ${orderRef}\n- Name: ${form.fullName}\n- Amount: Rs ${grandTotal.toLocaleString()}`
         )}`
       : null;
     return (
@@ -279,11 +288,13 @@ export default function Checkout() {
           <h2 className="text-gold font-semibold uppercase tracking-wider mb-4">Order Summary</h2>
           <div className="space-y-3">
             {items.map((it) => (
-              <div key={it.product + it.size} className="flex items-center gap-3">
+              <div key={`${it.product}-${it.size}-${it.color || ''}-${it.shoeSize || ''}`} className="flex items-center gap-3">
                 <img src={imgUrl(it.image)} alt={it.name} className="h-12 w-10 object-cover rounded" />
                 <div className="flex-1 text-sm">
                   <p className="text-slate-800">{it.name}</p>
-                  <p className="text-slate-400">Size {it.size} × {it.quantity}</p>
+                  <p className="text-slate-400">
+                    {[it.color, `Size ${it.size}`, it.shoeSize ? `UK ${it.shoeSize}` : '', `Qty ${it.quantity}`].filter(Boolean).join(' / ')}
+                  </p>
                 </div>
                 <span className="text-gold text-sm">Rs {(it.price * it.quantity).toLocaleString()}</span>
               </div>

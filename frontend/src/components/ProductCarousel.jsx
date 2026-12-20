@@ -42,22 +42,31 @@ export default function ProductCarousel({ images = [], alt = '', className = '' 
           if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
         }}
       >
-        {safeImages.map((src, i) => (
-          <img
-            key={`${src}-${i}`}
-            src={imgUrl(src)}
-            alt={i === current ? alt : ''}
-            aria-hidden={i !== current}
-            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
-              i === current ? 'opacity-100' : 'opacity-0'
-            }`}
-            decoding="async"
-            fetchpriority={i === 0 ? 'high' : 'auto'}
-            onError={(e) => {
-              if (!e.currentTarget.src.endsWith(FALLBACK)) e.currentTarget.src = FALLBACK;
-            }}
-          />
-        ))}
+        {safeImages.map((src, i) => {
+          const isNear =
+            count <= 3 ||
+            i === current ||
+            i === (current + 1) % count ||
+            i === (current - 1 + count) % count;
+          if (!isNear) return null;
+          return (
+            <img
+              key={`${src}-${i}`}
+              src={imgUrl(src)}
+              alt={i === current ? alt : ''}
+              aria-hidden={i !== current}
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+                i === current ? 'opacity-100' : 'opacity-0'
+              }`}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              fetchpriority={i === 0 ? 'high' : 'auto'}
+              onError={(e) => {
+                if (!e.currentTarget.src.endsWith(FALLBACK)) e.currentTarget.src = FALLBACK;
+              }}
+            />
+          );
+        })}
 
         {count > 1 && (
           <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-medium text-white">
@@ -86,6 +95,7 @@ export default function ProductCarousel({ images = [], alt = '', className = '' 
                 src={imgUrl(src, 200)}
                 alt=""
                 className="h-full w-full object-cover"
+                loading="lazy"
                 decoding="async"
                 onError={(e) => {
                   if (!e.currentTarget.src.endsWith(FALLBACK)) e.currentTarget.src = FALLBACK;

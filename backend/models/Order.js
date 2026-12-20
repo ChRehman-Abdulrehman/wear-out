@@ -12,6 +12,7 @@ const orderItemSchema = new mongoose.Schema(
     quantity: { type: Number, required: true, min: 1, max: 100 },
     image: { type: String, default: '' },
     shoeSize: { type: String, default: '' },
+    color: { type: String, default: '', trim: true, maxlength: 40 },
   },
   { _id: false }
 );

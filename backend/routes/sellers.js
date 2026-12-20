@@ -3,14 +3,12 @@ const router = express.Router();
 const { shopkeeperProtect } = require('../middleware/shopkeeperAuth');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
-const upload = require('../middleware/upload');
-const { uploadToCloudinary } = require('../middleware/upload');
-
-// Product photos: keep full portrait aspect, resize + compress at upload
-const PRODUCT_UPLOAD = {
-  folder: 'wearout/products',
-  transformation: [{ width: 1400, height: 1866, crop: 'limit', quality: 'auto:good' }],
-};
+const {
+  prepareProductChanges,
+  invalidateProductCaches,
+  productUpload,
+  sendProductError,
+} = require('../services/productService');
 
 // All routes require shopkeeper auth
 router.use(shopkeeperProtect);
@@ -31,80 +29,45 @@ router.get('/products', async (req, res) => {
   }
 });
 
-router.post('/products', upload.array('images', 10), async (req, res) => {
+router.post('/products', productUpload, async (req, res) => {
   try {
-    const { name, description, price, sizes, category, gender, inStock, stock, featured } = req.body;
-    let parsedSizes = sizes;
-    if (typeof sizes === 'string') parsedSizes = sizes.split(',').map((s) => s.trim()).filter(Boolean);
-    let imageUrl = '';
-    let images = [];
-    if (req.files && req.files.length > 0) {
-      const uploads = await Promise.all(req.files.map((f) => uploadToCloudinary(f, PRODUCT_UPLOAD)));
-      images = uploads.map((r) => r.secure_url);
-      imageUrl = images[0] || '';
-    } else if (req.file) {
-      const result = await uploadToCloudinary(req.file, PRODUCT_UPLOAD);
-      imageUrl = result.secure_url;
-      images = [imageUrl];
-    }
-    const stockNum = stock !== undefined ? Number(stock) : 0;
+    const fields = await prepareProductChanges({
+      body: req.body,
+      files: req.files || [],
+      mode: 'seller',
+    });
     const product = new Product({
-      name,
-      description,
-      price: Number(price),
-      sizes: parsedSizes && parsedSizes.length ? parsedSizes : ['S', 'M', 'L', 'XL'],
-      category,
-      gender: gender || 'Unisex',
-      image: imageUrl,
-      images,
-      inStock: stockNum > 0 ? true : (inStock === 'false' || inStock === false ? false : true),
-      stock: stockNum,
+      ...fields,
       featured: false,
+      rating: 0,
       shopkeeper: req.shopkeeper._id,
       shopName: req.shopkeeper.shopName,
     });
     await product.save();
+    await invalidateProductCaches(product._id);
     res.status(201).json(product);
   } catch (err) {
-    res.status(500).json({ message: 'Server error' });
+    return sendProductError(res, err);
   }
 });
 
-router.put('/products/:id', upload.array('images', 10), async (req, res) => {
+router.put('/products/:id', productUpload, async (req, res) => {
   try {
     const product = await Product.findOne({ _id: req.params.id, shopkeeper: req.shopkeeper._id });
     if (!product) return res.status(404).json({ message: 'Product not found' });
 
-    const { name, description, price, sizes, category, gender, inStock, stock } = req.body;
-    if (name !== undefined) product.name = name;
-    if (description !== undefined) product.description = description;
-    if (price !== undefined) product.price = Number(price);
-    if (category !== undefined) product.category = category;
-    if (gender !== undefined) product.gender = gender;
-    if (stock !== undefined) {
-      const s = Number(stock);
-      product.stock = Number.isFinite(s) && s >= 0 ? s : 0;
-      if (product.stock > 0) product.inStock = true;
-    }
-    if (sizes !== undefined) {
-      let parsed = typeof sizes === 'string' ? sizes.split(',').map((s) => s.trim()).filter(Boolean) : sizes;
-      if (parsed.length) product.sizes = parsed;
-    }
-    if (inStock !== undefined) product.inStock = inStock === 'false' || inStock === false ? false : true;
-    if (req.files && req.files.length > 0) {
-      const uploads = await Promise.all(req.files.map((f) => uploadToCloudinary(f, PRODUCT_UPLOAD)));
-      const newImages = uploads.map((r) => r.secure_url);
-      product.images = [...(product.images || []), ...newImages];
-      if (!product.image && product.images.length) product.image = product.images[0];
-    } else if (req.file) {
-      const result = await uploadToCloudinary(req.file, PRODUCT_UPLOAD);
-      product.image = result.secure_url;
-      if (!product.images || product.images.length === 0) product.images = [result.secure_url];
-    }
+    const fields = await prepareProductChanges({
+      body: req.body,
+      files: req.files || [],
+      product,
+      mode: 'seller',
+    });
+    Object.assign(product, fields);
     await product.save();
+    await invalidateProductCaches(product._id);
     res.json(product);
   } catch (err) {
-    res.status(500).json({ message: 'Server error' });
+    return sendProductError(res, err);
   }
 });
 
@@ -112,6 +75,7 @@ router.delete('/products/:id', async (req, res) => {
   try {
     const product = await Product.findOneAndDelete({ _id: req.params.id, shopkeeper: req.shopkeeper._id });
     if (!product) return res.status(404).json({ message: 'Product not found' });
+    await invalidateProductCaches(product._id);
     res.json({ message: 'Product removed' });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });

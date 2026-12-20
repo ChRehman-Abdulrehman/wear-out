@@ -57,6 +57,22 @@ exports.createOrder = async (req, res) => {
       if (product.inStock === false) {
         return res.status(400).json({ message: `${product.name} is currently out of stock` });
       }
+      const productColors = Array.isArray(product.colors) ? product.colors : [];
+      const requestedColor = String(it.color || '').trim();
+      let colorName = '';
+      let colorImage = '';
+      if (productColors.length > 0) {
+        const match = productColors.find(
+          (color) => color.name.toLowerCase() === requestedColor.toLowerCase()
+        );
+        if (!match) {
+          return res.status(400).json({ message: `Please select an available color for ${product.name}` });
+        }
+        colorName = match.name;
+        colorImage = (match.images && match.images[0]) || '';
+      } else if (requestedColor) {
+        return res.status(400).json({ message: `Color ${requestedColor} is not available for ${product.name}` });
+      }
       // Stock is only enforced when a positive count is tracked (0 = unlimited)
       const tracked = Number(product.stock) > 0;
       if (tracked && product.stock < qty) {
@@ -70,8 +86,9 @@ exports.createOrder = async (req, res) => {
         price: sell,
         size: it.size,
         quantity: qty,
-        image: product.image,
+        image: colorImage || product.image || (product.images && product.images[0]) || '',
         shoeSize: it.shoeSize || '',
+        color: colorName,
         tracked,
       });
       total += sell * qty;
@@ -95,7 +112,7 @@ exports.createOrder = async (req, res) => {
     // Aggregate duplicate items to prevent double-decrement bypass
     const aggregated = {};
     for (const it of resolvedItems) {
-      const key = `${it.product}-${it.size}-${it.shoeSize}`;
+      const key = `${it.product}-${it.size}-${it.shoeSize}-${it.color}`;
       if (aggregated[key]) {
         aggregated[key].quantity += it.quantity;
       } else {

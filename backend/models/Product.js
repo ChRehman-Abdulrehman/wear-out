@@ -1,5 +1,14 @@
 const mongoose = require('mongoose');
 
+const colorVariantSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 40 },
+    hex: { type: String, default: '', trim: true, maxlength: 7 },
+    images: { type: [String], default: [] },
+  },
+  { _id: false }
+);
+
 const productSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 200 },
@@ -23,6 +32,10 @@ const productSchema = new mongoose.Schema(
     gender: { type: String, enum: ['Male', 'Female', 'Unisex'], default: 'Unisex' },
     image: { type: String, default: '' },
     images: { type: [String], default: [] },
+    // Color variants with their own photo sets. `images` stays as the flat,
+    // backward-compatible list of every product photo.
+    colors: { type: [colorVariantSchema], default: [] },
+    galleryImages: { type: [String], default: [] },
     inStock: { type: Boolean, default: true },
     stock: { type: Number, default: 0, min: 0 },
     featured: { type: Boolean, default: false },

@@ -36,7 +36,7 @@ export default function Search() {
       <SEO
         title={q ? `Search "${q}"` : 'Search'}
         description={q ? `Search results for "${q}" on Wear Out. Shop premium streetwear in Pakistan.` : 'Search Wear Out — premium streetwear in Pakistan.'}
-        url={`/search?q=${encodeURIComponent(q)}`}
+        url={q ? `/search?q=${encodeURIComponent(q)}` : '/search/'}
         robots="noindex, follow"
       />
       <form

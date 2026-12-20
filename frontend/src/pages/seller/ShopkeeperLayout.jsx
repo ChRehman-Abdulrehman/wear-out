@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Outlet, NavLink, useNavigate, Link, useLocation } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import SEO from '../../components/SEO';
 
 const links = [
   { to: '/seller', label: 'Dashboard', icon: '📊', end: true },
@@ -42,10 +42,12 @@ export default function ShopkeeperLayout() {
 
   return (
     <div className="min-h-screen bg-mist pb-16 md:pb-0">
-      <Helmet>
-        <title>Seller Panel | Wear Out</title>
-        <meta name="robots" content="noindex, nofollow, noarchive" />
-      </Helmet>
+      <SEO
+        title="Seller Panel | Wear Out"
+        description="Wear Out seller panel for shopkeeper products, orders and customer management."
+        url={location.pathname}
+        robots="noindex, nofollow, noarchive"
+      />
       {/* Header */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-14">

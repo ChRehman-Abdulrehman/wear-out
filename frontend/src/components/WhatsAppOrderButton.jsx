@@ -1,17 +1,18 @@
 import { useConfig } from '../context/ConfigContext';
 
-export default function WhatsAppOrderButton({ product, size, qty, shoeSize, price }) {
+export default function WhatsAppOrderButton({ product, size, qty, shoeSize, color, price }) {
   const config = useConfig();
   const number = String(config?.contact?.whatsapp || '').replace(/[^0-9]/g, '');
   if (!number) return null;
 
   const lines = [
-    'Hi Wear Out! 👋',
-    `I want to order:`,
-    `• ${product.name}`,
-    `• Size: ${size || '—'}${shoeSize ? ` (US ${shoeSize})` : ''}`,
-    `• Qty: ${qty}`,
-    `• Price: Rs ${(price * qty).toLocaleString()}`,
+    'Hi Wear Out!',
+    'I want to order:',
+    product.name,
+    ...(color ? [`- Color: ${color}`] : []),
+    `- Size: ${size || '-'}${shoeSize ? ` (US ${shoeSize})` : ''}`,
+    `- Qty: ${qty}`,
+    `- Price: Rs ${(price * qty).toLocaleString()}`,
     `Link: ${window.location.origin}/product/${product._id}/`,
   ];
   const href = `https://wa.me/${number}?text=${encodeURIComponent(lines.join('\n'))}`;

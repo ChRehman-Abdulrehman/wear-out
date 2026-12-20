@@ -3,10 +3,12 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { CATEGORIES } from './src/categories.js';
-import { CATEGORY_SEO, HOME_SEO, SITE_URL, fitMetaDescription, productMetaTitle, productMetaDescription, productSupportCopy, blogMetaTitle } from './src/data/seoContent.mjs';
+import { CATEGORY_SEO, HOME_SEO, SITE_URL, productMetaTitle, productMetaDescription, productSupportCopy, blogMetaTitle } from './src/data/seoContent.mjs';
 import { FAQS } from './src/data/faqs.mjs';
 import { adaptBlogs } from './src/lib/blogCopy.mjs';
 import { pricing } from './src/lib/pricing.js';
+import { buildSocialMeta, normalizeSocialImage } from './src/lib/socialMeta.mjs';
+import { flattenProductImages } from './src/lib/productVariants.js';
 
 const DIST = decodeURIComponent(new URL('./dist/', import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, '$1');
 const API_CANDIDATES = [
@@ -67,6 +69,7 @@ async function fetchAllProducts() {
 const pageUrl = (path) => `${SITE}${path === '/' ? '/' : path}`;
 const productUrl = (id) => `${SITE}/product/${id}/`;
 const categoryPath = (slug) => `/${slug}/`;
+const productImage = (product) => flattenProductImages(product)[0] || product?.image || '';
 
 function productListSchema(products) {
   return products.slice(0, 20).map((p, i) => ({
@@ -92,6 +95,8 @@ function buildCategoryPage(cat, products) {
     .map((slug) => CATEGORIES.find((c) => c.slug === slug))
     .filter(Boolean);
   const url = pageUrl(categoryPath(cat.slug));
+  const cover = list.find((p) => productImage(p));
+  const image = cover ? productImage(cover) : '';
 
   const body = `
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>${esc(cat.label)}</span></nav>
@@ -107,6 +112,8 @@ function buildCategoryPage(cat, products) {
     h1: seo.h1,
     body,
     type: 'category',
+    image,
+    imageAlt: cover ? `${cover.name} - ${cat.label} collection at Wear Out` : `${cat.label} collection at Wear Out`,
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -140,6 +147,8 @@ function buildProductPage(product) {
   const url = pageUrl(`/product/${product._id}/`);
   const description = product.description || `Shop ${product.name} from Wear Out Pakistan with cash on delivery.`;
   const supportCopy = productSupportCopy(product.name, product.category);
+  const image = productImage(product);
+  const schemaImage = image ? normalizeSocialImage(image).url : undefined;
 
   const body = `
     <nav aria-label="Breadcrumb"><a href="/">Home</a>${cat ? ` / <a href="${categoryPath(cat.slug)}">${esc(cat.label)}</a>` : ''} / <span>${esc(product.name)}</span></nav>
@@ -154,12 +163,14 @@ function buildProductPage(product) {
     h1: product.name,
     body,
     type: 'product',
+    image,
+    imageAlt: `${product.name} - Wear Out`,
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'Product',
       name: product.name,
       description,
-      image: product.image || undefined,
+      image: schemaImage,
       brand: { '@type': 'Brand', name: 'Wear Out' },
       url,
       offers: {
@@ -178,6 +189,7 @@ function buildPages(blogs, products) {
     <h2>Common questions</h2>
     ${FAQS.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('\n')}
     ${SITE_LINKS}`;
+  const coverBlog = blogs.find((b) => b.image);
 
   const staticPages = [
     {
@@ -192,6 +204,24 @@ function buildPages(blogs, products) {
         <ul><li>Cash on delivery across Pakistan</li><li>Easy exchange support</li><li>Streetwear fits for everyday outfits</li><li>Bulk and reseller pricing for shopkeepers</li></ul>`,
       type: 'home',
       jsonLd: null,
+    },
+    {
+      path: '/home-page/',
+      title: 'Wear Out - Streetwear Hero',
+      desc: 'Streetwear that speaks. Bold fits, clean lines. Shop premium hoodies, trousers, caps, watches, accessories, shoes & unstitched fabric.',
+      h1: 'WEAR OUT',
+      body: `<p>Streetwear that speaks. Bold fits, clean lines.</p>${SITE_LINKS}`,
+      type: 'home',
+      robots: 'noindex, follow',
+    },
+    {
+      path: '/hero/',
+      title: 'Wear Out - Streetwear Hero',
+      desc: 'Streetwear that speaks. Bold fits, clean lines. Shop premium hoodies, trousers, caps, watches, accessories, shoes & unstitched fabric.',
+      h1: 'WEAR OUT',
+      body: `<p>Streetwear that speaks. Bold fits, clean lines.</p>${SITE_LINKS}`,
+      type: 'home',
+      robots: 'noindex, follow',
     },
     {
       path: '/about/',
@@ -231,6 +261,30 @@ function buildPages(blogs, products) {
       body: `<p>Shopkeeper or reseller? Get wholesale pricing on Wear Out streetwear — bulk orders across Pakistan.</p>${SITE_LINKS}`,
     },
     {
+      path: '/search/',
+      title: 'Search | Wear Out',
+      desc: 'Search Wear Out - premium streetwear in Pakistan.',
+      h1: 'SEARCH',
+      body: `<p>Search Wear Out for hoodies, trousers, shoes, caps, watches and accessories.</p>${SITE_LINKS}`,
+      robots: 'noindex, follow',
+    },
+    {
+      path: '/cart/',
+      title: 'Shopping Cart - Wear Out Pakistan',
+      desc: 'Your Wear Out shopping cart.',
+      h1: 'YOUR CART',
+      body: `<p>Review the pieces in your Wear Out shopping cart before checkout.</p>${SITE_LINKS}`,
+      robots: 'noindex, nofollow',
+    },
+    {
+      path: '/checkout/',
+      title: 'Checkout - Wear Out Pakistan',
+      desc: 'Complete your Wear Out order with cash on delivery across Pakistan.',
+      h1: 'CHECKOUT',
+      body: `<p>Complete your Wear Out order with cash on delivery across Pakistan.</p>${SITE_LINKS}`,
+      robots: 'noindex, nofollow',
+    },
+    {
       path: '/track/',
       title: 'Track Your Order — Wear Out Pakistan | Live Status',
       desc: 'Track your Wear Out order using your order reference or phone number. Check the latest delivery status for your streetwear order anywhere in Pakistan.',
@@ -259,6 +313,8 @@ function buildPages(blogs, products) {
       desc: 'Read streetwear style guides, outfit ideas and buying tips for Pakistan from the Wear Out blog. Explore practical advice for hoodies, trousers, shoes and more.',
       h1: 'BLOG',
       body: `<p>Style guides, outfit ideas and smart shopping tips for Pakistani streetwear.</p><ul>${blogs.slice(0, 12).map((b) => `<li><a href="/blog/${esc(b.slug)}/">${esc(b.title)}</a></li>`).join('')}</ul>${SITE_LINKS}`,
+      image: coverBlog?.image || '',
+      imageAlt: coverBlog?.title || 'Wear Out streetwear blog',
     },
     ...CATEGORIES.map((cat) => buildCategoryPage(cat, products)).filter(Boolean),
     ...blogs.map((b) => ({
@@ -268,6 +324,8 @@ function buildPages(blogs, products) {
       h1: b.title,
       body: `<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog/">Blog</a> / <span>${esc(b.title)}</span></nav><p>${esc(b.excerpt || '')}</p>${(b.content || '').slice(0, 2500)}${SITE_LINKS}`,
       type: 'article',
+      image: b.image || '',
+      imageAlt: b.title,
     })),
     ...products.map((p) => buildProductPage(p)),
   ];
@@ -276,7 +334,7 @@ function buildPages(blogs, products) {
 }
 
 function buildSitemap(pages) {
-  const skip = new Set(['/home/', '/wishlist/', '/track/', '/search/', '/cart/', '/checkout/']);
+  const skip = new Set(['/home/', '/home-page/', '/hero/', '/wishlist/', '/track/', '/search/', '/cart/', '/checkout/']);
   const categoryPaths = new Set(CATEGORIES.map((c) => categoryPath(c.slug)));
   const today = new Date().toISOString().slice(0, 10);
   const urls = pages
@@ -298,37 +356,79 @@ function buildSitemap(pages) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
+const escapeRegExp = (value = '') => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function replaceMeta(html, attr, key, value) {
+  const pattern = new RegExp(`<meta ${attr}="${escapeRegExp(key)}" content="[^"]*"[^>]*>`);
+  const tag = `<meta ${attr}="${key}" content="${esc(value)}" data-rh="true" />`;
+  if (pattern.test(html)) return html.replace(pattern, () => tag);
+  return html.replace('</head>', () => `  ${tag}\n</head>`);
+}
+
+function removeMeta(html, attr, key) {
+  const pattern = new RegExp(`\\s*<meta ${attr}="${escapeRegExp(key)}"[^>]*>`);
+  return html.replace(pattern, '');
+}
+
 function inject(baseHtml, page) {
-  const url = pageUrl(page.path);
-  const pageDesc = fitMetaDescription(page.desc);
+  const meta = buildSocialMeta({
+    title: page.title,
+    description: page.desc,
+    image: page.image,
+    imageAlt: page.imageAlt,
+    url: page.path,
+    type: page.type,
+  });
+
   let html = baseHtml
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(page.title)}</title>`)
-    .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(pageDesc)}"`)
-    .replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${url}"`)
-    .replace(/<meta property="og:title" content="[^"]*"/, `<meta property="og:title" content="${esc(page.title)}"`)
-    .replace(/<meta property="og:description" content="[^"]*"/, `<meta property="og:description" content="${esc(pageDesc)}"`)
-    .replace(/<meta property="og:url" content="[^"]*"/, `<meta property="og:url" content="${url}"`)
-    .replace(/<meta name="twitter:title" content="[^"]*"/, `<meta name="twitter:title" content="${esc(page.title)}"`)
-    .replace(/<meta name="twitter:description" content="[^"]*"/, `<meta name="twitter:description" content="${esc(pageDesc)}"`)
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(meta.title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*"[^>]*>/, () => `<meta name="description" content="${esc(meta.description)}" data-rh="true" />`)
+    .replace(/<link rel="canonical" href="[^"]*"[^>]*>/, () => `<link rel="canonical" href="${esc(meta.url)}" data-rh="true" />`)
     .replace(
       '<div id="root"></div>',
-      `<div id="root"><div class="prerender-seo"><h1>${esc(page.h1)}</h1>${page.body}</div></div>`
+      () => `<div id="root"><div class="prerender-seo"><h1>${esc(page.h1)}</h1>${page.body}</div></div>`
     );
 
-  if (page.robots) {
-    html = html.replace(/<meta name="robots" content="[^"]*"/, `<meta name="robots" content="${page.robots}"`);
+  const metaTags = [
+    ['property', 'og:type', meta.type],
+    ['property', 'og:site_name', meta.siteName],
+    ['property', 'og:locale', meta.locale],
+    ['property', 'og:title', meta.title],
+    ['property', 'og:description', meta.description],
+    ['property', 'og:url', meta.url],
+    ['property', 'og:image', meta.image],
+    ['property', 'og:image:alt', meta.imageAlt],
+    ['name', 'twitter:card', meta.twitterCard],
+    ['name', 'twitter:url', meta.url],
+    ['name', 'twitter:title', meta.title],
+    ['name', 'twitter:description', meta.description],
+    ['name', 'twitter:image', meta.image],
+    ['name', 'twitter:image:alt', meta.imageAlt],
+  ];
+  for (const [attr, key, value] of metaTags) html = replaceMeta(html, attr, key, value);
+
+  const optionalTags = [
+    ['property', 'og:image:secure_url', meta.image.startsWith('https://') ? meta.image : ''],
+    ['property', 'og:image:type', meta.imageType || ''],
+    ['property', 'og:image:width', meta.imageWidth ? String(meta.imageWidth) : ''],
+    ['property', 'og:image:height', meta.imageHeight ? String(meta.imageHeight) : ''],
+  ];
+  for (const [attr, key, value] of optionalTags) {
+    html = value ? replaceMeta(html, attr, key, value) : removeMeta(html, attr, key);
   }
+
+  if (page.robots) html = replaceMeta(html, 'name', 'robots', page.robots);
 
   if (page.jsonLd !== null) {
     const jsonLd = page.jsonLd || {
       '@context': 'https://schema.org',
       '@type': page.type === 'article' ? 'Article' : 'WebPage',
-      name: page.title,
-      description: pageDesc,
-      url,
+      name: meta.title,
+      description: meta.description,
+      url: meta.url,
     };
     const safeJson = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
-    html = html.replace('</head>', `<script type="application/ld+json">${safeJson}</script></head>`);
+    html = html.replace('</head>', () => `<script type="application/ld+json" data-rh="true">${safeJson}</script></head>`);
   }
 
   return html;

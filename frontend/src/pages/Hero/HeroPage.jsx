@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import SEO from '../../components/SEO';
 import api from '../../api';
 import HeroSection from '../../components/HeroSection';
 
 export default function HeroPage() {
+  const { pathname } = useLocation();
+  const pagePath = pathname.replace(/\/+$/, '') === '/hero' ? '/hero/' : '/home-page/';
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -20,10 +23,10 @@ export default function HeroPage() {
   return (
     <div>
       <SEO
-        title="Wear Out — Streetwear Hero"
+        title="Wear Out - Streetwear Hero"
         description="Streetwear that speaks. Bold fits, clean lines. Shop premium hoodies, trousers, caps, watches, accessories, shoes & unstitched fabric."
-        keywords="wear out streetwear hero, streetwear pakistan"
-        url="/home-page"
+        url={pagePath}
+        robots="noindex, follow"
       />
       <HeroSection products={products} loading={loading} />
     </div>

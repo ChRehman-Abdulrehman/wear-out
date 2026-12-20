@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node prerender.mjs",
-    "preview": "vite preview --port 4173"
+    "preview": "vite preview --port 4173",
+    "test:social": "node --test tests/socialMeta.test.mjs"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.13.0",

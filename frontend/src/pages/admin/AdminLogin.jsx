@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import api from '../../api';
 import { useAdminAuth } from '../../context/AdminAuth';
 import WoLogo from '../../components/WoLogo';
+import SEO from '../../components/SEO';
+import { ADMIN_LOGIN_PATH } from '../../authPaths';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -51,10 +52,12 @@ export default function AdminLogin() {
 
   return (
     <div className="min-h-screen bg-mist flex items-center justify-center px-4">
-      <Helmet>
-        <title>Admin Sign In | Wear Out</title>
-        <meta name="robots" content="noindex, nofollow, noarchive" />
-      </Helmet>
+      <SEO
+        title="Admin Sign In | Wear Out"
+        description="Secure admin sign-in for Wear Out store management."
+        url={ADMIN_LOGIN_PATH}
+        robots="noindex, nofollow, noarchive"
+      />
       <div className="w-full max-w-sm bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
         <div className="flex flex-col items-center mb-6">
           <WoLogo mode="nav" size={56} />

@@ -1,13 +1,15 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import SEO from '../components/SEO';
 
 export default function NotFound() {
+  const { pathname } = useLocation();
+
   return (
     <div className="max-w-4xl mx-auto px-4 py-24 text-center">
       <SEO
-        title="404 — Page Not Found"
-        description="The page you're looking for doesn't exist. Browse Wear Out — Pakistan's premium streetwear brand."
-        url=""
+        title="404 - Page Not Found"
+        description="The page you're looking for doesn't exist. Browse Wear Out - Pakistan's premium streetwear brand."
+        url={pathname}
         robots="noindex, follow"
       />
       <h1 className="font-display text-7xl sm:text-9xl text-gold mb-4">404</h1>

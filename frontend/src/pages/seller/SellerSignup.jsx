@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import api from '../../api';
-import { SELLER_LOGIN_PATH } from '../../authPaths';
+import SEO from '../../components/SEO';
+import { SELLER_LOGIN_PATH, SELLER_SIGNUP_PATH } from '../../authPaths';
 
 export default function SellerSignup() {
   const navigate = useNavigate();
@@ -26,10 +26,12 @@ export default function SellerSignup() {
 
   return (
     <div className="min-h-screen bg-mist flex items-center justify-center px-4 py-10">
-      <Helmet>
-        <title>Seller Sign Up | Wear Out</title>
-        <meta name="robots" content="noindex, nofollow, noarchive" />
-      </Helmet>
+      <SEO
+        title="Seller Sign Up | Wear Out"
+        description="Apply to become a Wear Out shopkeeper or reseller and access wholesale pricing."
+        url={SELLER_SIGNUP_PATH}
+        robots="noindex, nofollow, noarchive"
+      />
       <div className="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
         <h1 className="font-display text-3xl text-ink tracking-widest text-center mb-1">SELLER SIGNUP</h1>
         <p className="text-slate-500 text-xs uppercase tracking-widest text-center mb-6">Start selling on Wear Out</p>

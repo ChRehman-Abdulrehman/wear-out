@@ -64,7 +64,7 @@ export default function CartDrawer() {
           ) : (
             <div className="space-y-5">
               {items.map((item) => (
-                <div key={`${item.product}-${item.size}`} className="flex gap-4">
+                <div key={`${item.product}-${item.size}-${item.color || ''}-${item.shoeSize || ''}`} className="flex gap-4">
                   <Link
                     to={`/product/${item.product}/`}
                     onClick={closeDrawer}
@@ -80,13 +80,12 @@ export default function CartDrawer() {
                   <div className="flex-1 min-w-0">
                     <p className="text-[#2B2B2B] text-xs font-medium uppercase leading-tight line-clamp-2">{item.name}</p>
                     <p className="text-[#2B2B2B]/40 text-[10px] uppercase tracking-wider mt-1">
-                      {item.size}
-                      {item.shoeSize ? ` · UK ${item.shoeSize}` : ''}
+                      {[item.color, item.size, item.shoeSize ? `UK ${item.shoeSize}` : ''].filter(Boolean).join(' / ')}
                     </p>
                     <div className="flex items-center justify-between mt-2">
                       <p className="text-[#2B2B2B] text-sm font-semibold">Rs {item.price.toLocaleString()}</p>
                       <button
-                        onClick={() => removeItem(item.product, item.size)}
+                        onClick={() => removeItem(item.product, item.size, item.color || '', item.shoeSize || '')}
                         className="text-[#2B2B2B]/40 hover:text-[#FF1F1F] text-[10px] uppercase tracking-wider transition-colors"
                       >
                         Remove
@@ -94,15 +93,15 @@ export default function CartDrawer() {
                     </div>
                     <div className="flex items-center gap-2 mt-2">
                       <button
-                        onClick={() => updateQty(item.product, item.size, Math.max(1, item.quantity - 1))}
+                        onClick={() => updateQty(item.product, item.size, Math.max(1, item.quantity - 1), item.color || '', item.shoeSize || '')}
                         className="w-6 h-6 border border-[#2B2B2B]/15 flex items-center justify-center text-[#2B2B2B] text-xs hover:border-[#FF1F1F] hover:text-[#FF1F1F] transition-colors"
                         aria-label="Decrease quantity"
                       >
-                        −
+                        -
                       </button>
                       <span className="text-[#2B2B2B] text-xs w-4 text-center">{item.quantity}</span>
                       <button
-                        onClick={() => updateQty(item.product, item.size, item.quantity + 1)}
+                        onClick={() => updateQty(item.product, item.size, item.quantity + 1, item.color || '', item.shoeSize || '')}
                         className="w-6 h-6 border border-[#2B2B2B]/15 flex items-center justify-center text-[#2B2B2B] text-xs hover:border-[#FF1F1F] hover:text-[#FF1F1F] transition-colors"
                         aria-label="Increase quantity"
                       >

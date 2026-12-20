@@ -20,9 +20,19 @@ export function CartProvider({ children }) {
     localStorage.setItem('wearout_cart', JSON.stringify(items));
   }, [items]);
 
-  const addItem = (product, size, quantity = 1, shoeSize) => {
+  const addItem = (product, size, quantity = 1, shoeSize, color = '') => {
+    const selectedColor = Array.isArray(product.colors)
+      ? product.colors.find((item) => item.name === color)
+      : null;
+    const colorImage = selectedColor?.images?.[0] || '';
     setItems((prev) => {
-      const idx = prev.findIndex((i) => i.product === product._id && i.size === size);
+      const idx = prev.findIndex(
+        (i) =>
+          i.product === product._id &&
+          i.size === size &&
+          (i.color || '') === color &&
+          (i.shoeSize || '') === (shoeSize || '')
+      );
       if (idx > -1) {
         const copy = [...prev];
         copy[idx].quantity += quantity;
@@ -34,25 +44,43 @@ export function CartProvider({ children }) {
           product: product._id,
           name: product.name,
           price: pricing(product).current,
-          image: product.image || (product.images && product.images[0]) || '',
+          image: colorImage || product.image || (product.images && product.images[0]) || '',
           size,
           quantity,
           shoeSize: shoeSize || '',
+          color: color || '',
         },
       ];
     });
-    setLastAdded({ product, size });
+    setLastAdded({ product, size, color });
     setDrawerOpen(true);
   };
 
-  const updateQty = (product, size, quantity) => {
+  const updateQty = (product, size, quantity, color = '', shoeSize = '') => {
     setItems((prev) =>
-      prev.map((i) => (i.product === product && i.size === size ? { ...i, quantity: Math.max(1, quantity) } : i))
+      prev.map((i) =>
+        i.product === product &&
+        i.size === size &&
+        (i.color || '') === color &&
+        (i.shoeSize || '') === shoeSize
+          ? { ...i, quantity: Math.max(1, quantity) }
+          : i
+      )
     );
   };
 
-  const removeItem = (product, size) => {
-    setItems((prev) => prev.filter((i) => !(i.product === product && i.size === size)));
+  const removeItem = (product, size, color = '', shoeSize = '') => {
+    setItems((prev) =>
+      prev.filter(
+        (i) =>
+          !(
+            i.product === product &&
+            i.size === size &&
+            (i.color || '') === color &&
+            (i.shoeSize || '') === shoeSize
+          )
+      )
+    );
   };
 
   const clear = () => setItems([]);

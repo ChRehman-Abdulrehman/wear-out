@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom';
 import api from '../api';
 import { useRecent } from '../lib/recent';
 import { pricing } from '../lib/pricing';
-import { imgUrl } from '../lib/img';
+import { getProductImages, imgUrl } from '../lib/img';
 
 function ProductGrid({ list }) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
       {list.map((p) => {
         const pr = pricing(p);
+        const image = getProductImages(p)[0] || '';
         return (
           <Link
             key={p._id}
@@ -17,9 +18,9 @@ function ProductGrid({ list }) {
             className="group bg-white border border-gold/20 rounded-xl overflow-hidden hover:border-gold/60 transition-colors shadow-sm"
           >
             <div className="relative aspect-[3/4] bg-white overflow-hidden">
-              {p.image ? (
+              {image ? (
                 <img
-                  src={imgUrl(p.image)}
+                  src={imgUrl(image)}
                   alt={`Wearout ${p.name} streetwear pakistan`}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                   loading="lazy"

@@ -25,12 +25,16 @@ export default function Blog() {
       .finally(() => setLoading(false));
   }, [category]);
 
+  const coverBlog = blogs.find((blog) => blog.image);
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
       <SEO
-        title="Streetwear Blog Pakistan — Style Guides & Tips | Wear Out"
+        title="Streetwear Blog Pakistan - Style Guides & Tips | Wear Out"
         description="Read streetwear style guides, outfit ideas and buying tips for Pakistan from the Wear Out blog. Explore practical advice for hoodies, trousers, shoes and more."
         url="/blog/"
+        image={coverBlog?.image}
+        imageAlt={coverBlog?.title || 'Wear Out streetwear blog'}
       />
 
       <h1 className="font-display text-4xl sm:text-5xl text-metallic tracking-wider mb-2">BLOG</h1>

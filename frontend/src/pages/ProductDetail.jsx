@@ -12,11 +12,13 @@ import SizeGuide from '../components/SizeGuide';
 import SaleCountdown from '../components/SaleCountdown';
 import NotifyMe from '../components/NotifyMe';
 import RelatedStrip from '../components/RelatedStrip';
+import ProductColorGallery from '../components/ProductColorGallery';
 import { ProductDetailSkeleton } from '../components/Skeletons';
 import WishlistButton from '../components/WishlistButton';
 import { productMetaTitle, productMetaDescription, productSupportCopy } from '../data/seoContent.mjs';
 import WhatsAppOrderButton from '../components/WhatsAppOrderButton';
 import { getProductImages } from '../lib/img';
+import { getColorHex, getExtraGalleryImages, getProductColors, isLightHex } from '../lib/productVariants';
 import { pricing } from '../lib/pricing';
 import { categoryLabel, CATEGORIES } from '../categories';
 import { trackView } from '../lib/recent';
@@ -39,6 +41,7 @@ export default function ProductDetail() {
   const config = useConfig();
   const [product, setProduct] = useState(null);
   const [size, setSize] = useState('');
+  const [color, setColor] = useState('');
   const [qty, setQty] = useState(1);
   const [shoeSize, setShoeSize] = useState('');
   const [loading, setLoading] = useState(true);
@@ -50,6 +53,7 @@ export default function ProductDetail() {
       .then((p) => {
         setProduct(p);
         setSize(p.sizes?.[0] || '');
+        setColor(getProductColors(p)[0]?.name || '');
         trackView(p);
       })
       .finally(() => setLoading(false));
@@ -59,7 +63,14 @@ export default function ProductDetail() {
   if (!product) return <p className="text-slate-400 p-10">Product not found.</p>;
 
   const deliveryCharge = Number(config?.deliveryCharge) || 400;
-  const images = getProductImages(product);
+  const colors = getProductColors(product);
+  const selectedColor = colors.find((item) => item.name === color) || colors[0] || null;
+  const flatImages = getProductImages(product);
+  let galleryImages = flatImages;
+  if (selectedColor) {
+    galleryImages = selectedColor.images.length > 0 ? selectedColor.images : getExtraGalleryImages(product);
+    if (galleryImages.length === 0) galleryImages = flatImages;
+  }
   const isShoes = product.category === 'Shoes';
   const pr = pricing(product);
   const category = CATEGORIES.find((c) => c.value === product.category);
@@ -67,18 +78,43 @@ export default function ProductDetail() {
 
   const SHOE_SIZES = ['8', '9', '10', '11', '12'];
 
+  const requireSelections = () => {
+    if (colors.length > 0 && !selectedColor) {
+      setError('Please select a color.');
+      toast.error('Please select a color');
+      return false;
+    }
+    if (!size) { setError('Please select size'); toast.error('Please select size'); return false; }
+    if (isShoes && !shoeSize) { setError('Please select your foot size (8-12).'); toast.error('Please select size'); return false; }
+    return true;
+  };
+
   const handleAdd = () => {
-    if (!size) { setError('Please select size'); toast.error('Please select size'); return; }
-    if (isShoes && !shoeSize) { setError('Please select your foot size (8-12).'); toast.error('Please select size'); return; }
-    addItem(product, size, qty, isShoes ? shoeSize : undefined);
+    if (!requireSelections()) return;
+    addItem(product, size, qty, isShoes ? shoeSize : undefined, selectedColor?.name || '');
     setError('');
     toast.success('Added to cart!');
   };
 
   const handleBuyNow = () => {
-    if (!size) { setError('Please select size'); toast.error('Please select size'); return; }
-    if (isShoes && !shoeSize) { setError('Please select your foot size (8-12).'); toast.error('Please select size'); return; }
-    navigate('/checkout', { state: { buyNow: { product, size, quantity: qty, shoeSize: isShoes ? shoeSize : undefined } } });
+    if (!requireSelections()) return;
+    navigate('/checkout', {
+      state: {
+        buyNow: {
+          product,
+          size,
+          quantity: qty,
+          shoeSize: isShoes ? shoeSize : undefined,
+          color: selectedColor?.name || '',
+          image: galleryImages[0] || product.image || '',
+        },
+      },
+    });
+  };
+
+  const selectGalleryColor = (name) => {
+    setColor(name || '');
+    document.getElementById('product-gallery')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
@@ -86,7 +122,8 @@ export default function ProductDetail() {
       <SEO
         title={productMetaTitle(product.name, pr.current)}
         description={productMetaDescription(product.name, pr.current, product.description, product.category)}
-        image={product.image}
+        image={galleryImages[0] || product.image}
+        imageAlt={selectedColor ? `${product.name} in ${selectedColor.name}` : product.name}
         url={`/product/${product._id}/`}
         type="product"
         jsonLd={{
@@ -94,7 +131,7 @@ export default function ProductDetail() {
           '@type': 'Product',
           name: product.name,
           description: product.description,
-          image: product.image,
+          image: galleryImages[0] || product.image,
           brand: { '@type': 'Brand', name: 'Wear Out' },
           offers: {
             '@type': 'Offer',
@@ -120,9 +157,14 @@ export default function ProductDetail() {
         <span className="mx-2 text-slate-400">/</span>
         <span aria-current="page">{product.name}</span>
       </nav>
-      <div className="grid md:grid-cols-2 gap-10">
+      <div id="product-gallery" className="grid md:grid-cols-2 gap-10 scroll-mt-24">
         <div className="bg-slate-100 rounded-xl overflow-hidden border border-gold/20">
-          <ProductCarousel images={images} alt={product.name} className="w-full aspect-[3/4]" />
+          <ProductCarousel
+            key={selectedColor?.name || 'default'}
+            images={galleryImages}
+            alt={selectedColor ? `${product.name} in ${selectedColor.name}` : product.name}
+            className="w-full aspect-[3/4]"
+          />
         </div>
         <div>
           <div className="flex items-center gap-2">
@@ -181,17 +223,57 @@ export default function ProductDetail() {
             <p className="text-sm text-slate-500 mt-3 leading-relaxed">{supportCopy}</p>
           )}
 
+          {colors.length > 0 && (
+            <div className="mt-6">
+              <div className="flex items-center justify-between gap-3">
+                <span className="block text-sm text-slate-500 uppercase tracking-wider">Select Color</span>
+                {selectedColor && (
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                    {selectedColor.name}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {colors.map((item) => {
+                  const swatch = getColorHex(item.name, item.hex);
+                  const active = selectedColor?.name.toLowerCase() === item.name.toLowerCase();
+                  return (
+                    <button
+                      type="button"
+                      key={item.name}
+                      onClick={() => setColor(item.name)}
+                      aria-pressed={active}
+                      className={`inline-flex items-center gap-2 min-h-[2.5rem] rounded-md border px-3 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
+                        active
+                          ? 'border-gold bg-gold/10 text-ink'
+                          : 'border-gold/25 text-slate-700 hover:border-gold'
+                      }`}
+                    >
+                      <span
+                        className={`h-5 w-5 rounded-full border ${isLightHex(swatch) ? 'border-slate-300' : 'border-black/10'}`}
+                        style={{ backgroundColor: swatch }}
+                      />
+                      {item.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="mt-6">
             <div className="flex items-center justify-between">
               <span className="block text-sm text-slate-500 uppercase tracking-wider">Select Size</span>
               <SizeGuide category={product.category} />
             </div>
-            <div className="flex gap-2 mt-2">
+            <div className="flex flex-wrap gap-2 mt-2">
               {product.sizes.map((s) => (
                 <button
+                  type="button"
                   key={s}
                   onClick={() => setSize(s)}
-                  className={`h-11 w-11 rounded-md border text-sm font-semibold transition-colors ${
+                  aria-pressed={size === s}
+                  className={`h-11 min-w-[2.75rem] px-2 rounded-md border text-sm font-semibold transition-colors ${
                     size === s
                       ? 'border-gold bg-gold text-ink'
                       : 'border-gold/30 text-slate-800 hover:border-gold'
@@ -276,7 +358,14 @@ export default function ProductDetail() {
                   Buy Now
                 </button>
               </div>
-              <WhatsAppOrderButton product={product} size={size} qty={qty} shoeSize={shoeSize} price={pr.current} />
+              <WhatsAppOrderButton
+                product={product}
+                size={size}
+                qty={qty}
+                shoeSize={shoeSize}
+                color={selectedColor?.name || ''}
+                price={pr.current}
+              />
             </>
           ) : (
             <NotifyMe product={product} />
@@ -291,6 +380,11 @@ export default function ProductDetail() {
         </div>
       </div>
 
+      <ProductColorGallery
+        product={product}
+        selectedColor={selectedColor?.name || ''}
+        onSelectColor={selectGalleryColor}
+      />
       <RelatedStrip currentId={product._id} category={product.category} />
       <ReviewSection productId={id} />
     </div>

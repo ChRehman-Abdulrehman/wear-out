@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const ctrl = require('../controllers/productController');
 const { protect } = require('../middleware/auth');
-const upload = require('../middleware/upload');
+const { productUpload } = require('../services/productService');
 const { handleValidation } = require('../middleware/validate');
 const { body } = require('express-validator');
 
@@ -13,7 +13,7 @@ router.get('/:id', ctrl.getProduct);
 router.post(
   '/',
   protect,
-  upload.array('images', 10),
+  productUpload,
   [
     body('name').isString().trim().notEmpty(),
     body('price').isFloat({ min: 0 }),
@@ -25,7 +25,7 @@ router.post(
   ctrl.createProduct
 );
 
-router.put('/:id', protect, upload.array('images', 10), ctrl.updateProduct);
+router.put('/:id', protect, productUpload, ctrl.updateProduct);
 
 router.delete('/:id', protect, ctrl.deleteProduct);
 

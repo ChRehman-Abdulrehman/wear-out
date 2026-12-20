@@ -21,6 +21,8 @@ router.post(
     body('items.*.product').isString(),
     body('items.*.size').isString(),
     body('items.*.quantity').isInt({ min: 1 }),
+    body('items.*.color').optional({ nullable: true }).isString().trim().isLength({ max: 40 }),
+    body('items.*.shoeSize').optional({ nullable: true }).isString().trim().isLength({ max: 20 }),
   ],
   handleValidation,
   ctrl.createOrder

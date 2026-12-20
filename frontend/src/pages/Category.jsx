@@ -6,6 +6,7 @@ import { ProductGridSkeleton } from '../components/Skeletons';
 import api from '../api';
 import { categoryBySlug, CATEGORIES } from '../categories';
 import { pricing } from '../lib/pricing';
+import { getProductImages } from '../lib/img';
 import { CATEGORY_SEO, SITE_URL } from '../data/seoContent.mjs';
 
 export default function Category() {
@@ -31,6 +32,8 @@ export default function Category() {
   }, [value, gender]);
 
   const pageUrl = `${SITE_URL}/${slug}/`;
+  const coverProduct = products.find((product) => getProductImages(product).length > 0);
+  const coverImage = coverProduct ? getProductImages(coverProduct)[0] : '';
   const related = (seo?.related || [])
     .map((relatedSlug) => CATEGORIES.find((c) => c.slug === relatedSlug))
     .filter(Boolean);
@@ -44,6 +47,8 @@ export default function Category() {
           `Shop premium ${label.toLowerCase()} from Wear Out. Pakistan's boldest streetwear brand. Cash on delivery available. ${label} starting from Rs. 999.`
         }
         url={`/${slug}/`}
+        image={coverImage}
+        imageAlt={coverProduct ? `${coverProduct.name} - ${label} collection at Wear Out` : `${label} collection at Wear Out`}
         jsonLd={{
           '@context': 'https://schema.org',
           '@graph': [

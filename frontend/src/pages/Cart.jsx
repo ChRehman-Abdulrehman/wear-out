@@ -33,30 +33,32 @@ export default function Cart() {
       <h1 className="font-display text-5xl text-metallic mb-8">YOUR CART</h1>
       <div className="space-y-4">
         {items.map((it) => (
-          <div key={it.product + it.size} className="flex flex-wrap items-center gap-4 bg-white border border-gold/20 rounded-lg p-3 shadow-sm">
+          <div key={`${it.product}-${it.size}-${it.color || ''}-${it.shoeSize || ''}`} className="flex flex-wrap items-center gap-4 bg-white border border-gold/20 rounded-lg p-3 shadow-sm">
             <img src={imgUrl(it.image)} alt={it.name} className="h-20 w-16 object-cover rounded" />
             <div className="flex-1 min-w-[140px]">
               <p className="text-slate-800 font-semibold">{it.name}</p>
-              <p className="text-slate-400 text-sm">Size: {it.size}</p>
+              <p className="text-slate-400 text-sm">
+                {[it.color, `Size: ${it.size}`, it.shoeSize ? `UK ${it.shoeSize}` : ''].filter(Boolean).join(' / ')}
+              </p>
               <p className="text-gold text-sm">Rs {it.price.toLocaleString()}</p>
             </div>
             <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
               <div className="flex items-center gap-2">
                 <button
                   className="h-8 w-8 rounded border border-gold/30 text-slate-800 hover:border-gold"
-                  onClick={() => updateQty(it.product, it.size, it.quantity - 1)}
+                  onClick={() => updateQty(it.product, it.size, it.quantity - 1, it.color || '', it.shoeSize || '')}
                 >
-                  −
+                  -
                 </button>
                 <span className="w-8 text-center text-slate-800">{it.quantity}</span>
                 <button
                   className="h-8 w-8 rounded border border-gold/30 text-slate-800 hover:border-gold"
-                  onClick={() => updateQty(it.product, it.size, it.quantity + 1)}
+                  onClick={() => updateQty(it.product, it.size, it.quantity + 1, it.color || '', it.shoeSize || '')}
                 >
                   +
                 </button>
               </div>
-              <button className="text-red-400 text-sm" onClick={() => removeItem(it.product, it.size)}>
+              <button className="text-red-400 text-sm" onClick={() => removeItem(it.product, it.size, it.color || '', it.shoeSize || '')}>
                 Remove
               </button>
             </div>

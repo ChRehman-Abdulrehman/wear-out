@@ -3,15 +3,13 @@ import api from '../../api';
 import { categoryLabel } from '../../categories';
 import { imgUrl } from '../../lib/img';
 import { pricing } from '../../lib/pricing';
-
-const EMPTY = { name: '', description: '', price: '', salePrice: '', saleStart: '', saleEnd: '', category: 'Shirts', sizes: 'S,M,L,XL', inStock: true, stock: 0, featured: false, rating: 0, gender: 'Unisex', images: null };
-
-const toInputDT = (d) => {
-  if (!d) return '';
-  const dt = new Date(d);
-  const p = (n) => String(n).padStart(2, '0');
-  return `${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}T${p(dt.getHours())}:${p(dt.getMinutes())}`;
-};
+import ProductVariantsEditor from '../../components/ProductVariantsEditor';
+import {
+  buildProductFormData,
+  createEmptyProductForm,
+  productToForm,
+  validateProductForm,
+} from '../../lib/productForm';
 
 function StarInput({ value, onChange }) {
   const [hover, setHover] = useState(0);
@@ -38,52 +36,45 @@ function StarInput({ value, onChange }) {
 export default function Products() {
   const [products, setProducts] = useState([]);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState(EMPTY);
+  const [form, setForm] = useState(() => createEmptyProductForm());
   const [msg, setMsg] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [processingImages, setProcessingImages] = useState(false);
 
   const load = () => api.getProducts().then((r) => setProducts(r.products || r));
   useEffect(() => { load(); }, []);
 
-  const openAdd = () => { setEditing(null); setForm(EMPTY); };
+  const openAdd = () => { setEditing(null); setForm(createEmptyProductForm()); setMsg(''); };
   const openEdit = (p) => {
     setEditing(p._id);
-    setForm({
-      name: p.name, description: p.description, price: p.price, salePrice: p.salePrice || '', saleStart: toInputDT(p.saleStart), saleEnd: toInputDT(p.saleEnd), category: p.category,
-      sizes: p.sizes.join(','), inStock: p.inStock, stock: p.stock || 0, featured: p.featured, rating: p.rating || 0, gender: p.gender || 'Unisex', images: null,
-    });
+    setForm(productToForm(p));
+    setMsg('');
   };
 
   const submit = async (e) => {
     e.preventDefault();
-    const fd = new FormData();
-    fd.append('name', form.name);
-    fd.append('description', form.description);
-    fd.append('price', form.price);
-    fd.append('salePrice', form.salePrice === '' ? 0 : Number(form.salePrice));
-    fd.append('saleStart', form.saleStart || '');
-    fd.append('saleEnd', form.saleEnd || '');
-    fd.append('category', form.category);
-    fd.append('sizes', form.sizes);
-    fd.append('inStock', form.inStock);
-    fd.append('stock', form.stock);
-    fd.append('featured', form.featured);
-    fd.append('rating', form.rating);
-    fd.append('gender', form.gender);
-    if (form.images) {
-      for (let i = 0; i < form.images.length; i++) {
-        fd.append('images', form.images[i]);
-      }
+    if (processingImages) {
+      setMsg('Error: Please wait for the selected images to finish optimizing');
+      return;
     }
-
+    const validationError = validateProductForm(form);
+    if (validationError) {
+      setMsg('Error: ' + validationError);
+      return;
+    }
+    const fd = buildProductFormData(form, { includeSale: true });
+    setSaving(true);
     try {
       if (editing) await api.updateProduct(editing, fd);
       else await api.createProduct(fd);
       setMsg(editing ? 'Updated successfully' : 'Added successfully');
       setEditing(null);
-      setForm(EMPTY);
+      setForm(createEmptyProductForm());
       await load();
     } catch (err) {
-      setMsg('Error: ' + (err?.response?.data?.message || 'save failed'));
+      setMsg('Error: ' + (err?.response?.data?.message || err?.response?.data?.error || 'save failed'));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -149,13 +140,13 @@ export default function Products() {
             <label className="block text-sm text-slate-600 mb-1">Star Rating</label>
             <StarInput value={form.rating} onChange={(r) => setForm({ ...form, rating: r })} />
           </div>
-          <input className="input-field" placeholder="Sizes (comma separated)" value={form.sizes} onChange={(e) => setForm({ ...form, sizes: e.target.value })} />
           <textarea className="input-field md:col-span-2" placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-          <div className="md:col-span-2">
-            <label className="block text-sm text-slate-600 mb-1">Product Images (select multiple)</label>
-            <input type="file" accept="image/*" multiple className="w-full text-sm border border-slate-200 rounded-md p-2" onChange={(e) => setForm({ ...form, images: e.target.files })} />
-            {form.images && <p className="text-xs text-slate-400 mt-1">{form.images.length} file(s) selected</p>}
-          </div>
+          <ProductVariantsEditor
+            form={form}
+            onPatch={(patch) => setForm((prev) => ({ ...prev, ...patch }))}
+            onProcessingChange={setProcessingImages}
+            disabled={saving}
+          />
           <label className="text-sm text-slate-600">
             <span className="mb-1 block">Stock count (0 = unlimited / not tracked)</span>
             <input type="number" min="0" className="input-field" value={form.stock} onChange={(e) => setForm({ ...form, stock: Number(e.target.value) })} />
@@ -167,8 +158,12 @@ export default function Products() {
             <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} /> Featured
           </label>
           <div className="md:col-span-2 flex gap-3">
-            <button type="submit" className="btn-gold">Save</button>
-            <button type="button" className="btn-outline" onClick={() => { setEditing(null); setForm(EMPTY); }}>Cancel</button>
+            <button type="submit" className="btn-gold" disabled={saving || processingImages}>
+              {saving ? 'Saving...' : processingImages ? 'Optimizing images...' : 'Save'}
+            </button>
+            <button type="button" className="btn-outline" disabled={saving || processingImages} onClick={() => { setEditing(null); setForm(createEmptyProductForm()); setMsg(''); }}>
+              Cancel
+            </button>
           </div>
         </form>
       )}

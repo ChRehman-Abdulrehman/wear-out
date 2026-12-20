@@ -35,6 +35,7 @@ export default function BlogDetail() {
         title={blogMetaTitle(blog.title)}
         description={blog.metaDescription || blog.excerpt || `Read ${blog.title} on the Wear Out blog.`}
         image={blog.image}
+        imageAlt={blog.title}
         url={`/blog/${blog.slug}/`}
         type="article"
         jsonLd={{

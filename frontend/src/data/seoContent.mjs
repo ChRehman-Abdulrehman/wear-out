@@ -5,11 +5,24 @@ export const META_DESCRIPTION_FALLBACK =
 
 export function fitMetaDescription(value) {
   let text = String(value || '').replace(/\s+/g, ' ').trim();
-  if (text.length < 140) text = `${text} ${META_DESCRIPTION_FALLBACK}`.replace(/\s+/g, ' ').trim();
+  if (!text) text = META_DESCRIPTION_FALLBACK;
+  if (text.length < 140) {
+    const extensions = [
+      META_DESCRIPTION_FALLBACK,
+      'Order with cash on delivery across Pakistan and WhatsApp order support.',
+    ];
+    for (const extension of extensions) {
+      if (text.length >= 140) break;
+      text = `${text} ${extension}`.replace(/\s+/g, ' ').trim();
+    }
+  }
+  if (text.length < 140) {
+    text = `${text} Shop Wear Out streetwear online in Pakistan.`.replace(/\s+/g, ' ').trim();
+  }
   if (text.length > 155) {
     const cut = text.slice(0, 154);
     const lastSpace = cut.lastIndexOf(' ');
-    text = `${(lastSpace > 80 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+    text = `${(lastSpace > 80 ? cut.slice(0, lastSpace) : cut).trimEnd()}.`;
   }
   return text;
 }
