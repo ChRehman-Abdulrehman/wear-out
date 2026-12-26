@@ -157,6 +157,12 @@ jobs:
               live|succeeded) exit 0 ;;
               build_failed|update_failed|pre_deploy_failed|deactivated|canceled)
                 echo "::error::Render deploy ended with status ${status}"
+                owner_id=$(curl -fsS "https://api.render.com/v1/owners" -H "Authorization: Bearer ${RENDER_API_KEY}" | jq -r '.[0].owner.id // empty' || true)
+                if [ -n "$owner_id" ]; then
+                  curl -fsS "https://api.render.com/v1/logs?ownerId=${owner_id}&resource=${RENDER_SERVICE_ID}&limit=40&direction=backward" \
+                    -H "Authorization: Bearer ${RENDER_API_KEY}" \
+                    | jq -r '.logs[]? | "\(.timestamp) \(.message)"' || true
+                fi
                 exit 1
                 ;;
             esac
