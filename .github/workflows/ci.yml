@@ -137,10 +137,32 @@ jobs:
             echo "::error::RENDER_API_KEY or RENDER_SERVICE_ID secret is not set"
             exit 1
           fi
-          curl --fail-with-body -sS -X POST "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/deploys" \
+          response=$(curl --fail-with-body -sS -X POST "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/deploys" \
             -H "Authorization: Bearer ${RENDER_API_KEY}" \
             -H "Content-Type: application/json" \
-            -d "{\"clearCache\":\"do_not_clear\",\"commitId\":\"${GITHUB_SHA}\"}"
+            -d "{\"clearCache\":\"do_not_clear\",\"commitId\":\"${GITHUB_SHA}\"}")
+          echo "$response"
+          deploy_id=$(printf '%s' "$response" | jq -r '.id // empty')
+          if [ -z "$deploy_id" ]; then
+            echo "::error::Render did not return a deploy id"
+            exit 1
+          fi
+          for attempt in $(seq 1 45); do
+            sleep 10
+            detail=$(curl --fail-with-body -sS "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/deploys/${deploy_id}" \
+              -H "Authorization: Bearer ${RENDER_API_KEY}")
+            status=$(printf '%s' "$detail" | jq -r '.status // empty')
+            echo "Render deploy ${deploy_id}: ${status} (attempt ${attempt})"
+            case "$status" in
+              live|succeeded) exit 0 ;;
+              build_failed|update_failed|pre_deploy_failed|deactivated|canceled)
+                echo "::error::Render deploy ended with status ${status}"
+                exit 1
+                ;;
+            esac
+          done
+          echo "::error::Render deploy did not go live in time"
+          exit 1
 
   # Deploy frontend to Netlify only on main branch
   deploy-frontend:
