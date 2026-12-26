@@ -137,6 +137,17 @@ jobs:
             echo "::error::RENDER_API_KEY or RENDER_SERVICE_ID secret is not set"
             exit 1
           fi
+          env_vars=$(curl --fail-with-body -sS "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/env-vars?limit=100" \
+            -H "Authorization: Bearer ${RENDER_API_KEY}")
+          if printf '%s' "$env_vars" | jq -e '.. | objects | select(.key? == "SHOPKEEPER_JWT_SECRET")' >/dev/null; then
+            echo "SHOPKEEPER_JWT_SECRET is already configured on Render"
+          else
+            curl --fail-with-body -sS -X PUT "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/env-vars/SHOPKEEPER_JWT_SECRET" \
+              -H "Authorization: Bearer ${RENDER_API_KEY}" \
+              -H "Content-Type: application/json" \
+              -d '{"generateValue":true}' >/dev/null
+            echo "Generated SHOPKEEPER_JWT_SECRET on Render"
+          fi
           response=$(curl --fail-with-body -sS -X POST "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/deploys" \
             -H "Authorization: Bearer ${RENDER_API_KEY}" \
             -H "Content-Type: application/json" \
