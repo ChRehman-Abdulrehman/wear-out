@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
+const { hashPassword, verifyPassword, isArgon2idHash } = require('../services/password.service');
 
 const shopkeeperSchema = new mongoose.Schema(
   {
@@ -23,12 +23,18 @@ const shopkeeperSchema = new mongoose.Schema(
 
 shopkeeperSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();
-  this.password = await bcrypt.hash(this.password, 12);
+  if (isArgon2idHash(this.password)) return next();
+  this.password = await hashPassword(this.password);
   next();
 });
 
 shopkeeperSchema.methods.comparePassword = async function (candidate) {
-  return bcrypt.compare(candidate, this.password);
+  const result = await verifyPassword(candidate, this.password);
+  if (result.valid && result.needsRehash) {
+    this.password = candidate;
+    await this.save();
+  }
+  return result.valid;
 };
 
 shopkeeperSchema.methods.toJSON = function () {

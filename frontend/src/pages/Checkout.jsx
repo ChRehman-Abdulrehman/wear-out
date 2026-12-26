@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useCart } from '../context/CartContext';
@@ -46,6 +46,13 @@ export default function Checkout() {
   const [coupon, setCoupon] = useState(null);
   const [couponMsg, setCouponMsg] = useState('');
   const [applying, setApplying] = useState(false);
+  const idempotencyKeyRef = useRef('');
+
+  if (!idempotencyKeyRef.current) {
+    idempotencyKeyRef.current = typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+  }
 
   const subtotal = isBuyNow
     ? pricing(buyNow.product).current * buyNow.quantity
@@ -160,7 +167,7 @@ export default function Checkout() {
         deliveryCharge: config.deliveryCharge,
         couponCode: coupon ? coupon.code : '',
       };
-      const res = await api.createOrder(payload);
+      const res = await api.createOrder(payload, idempotencyKeyRef.current);
       setOrderRef(res.order?.reference || '');
       setDone(true);
       if (!isBuyNow) clear();

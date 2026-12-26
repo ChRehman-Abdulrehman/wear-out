@@ -23,6 +23,7 @@ const HeroPage = lazy(() => import('./pages/Hero/HeroPage'));
 import { CartProvider } from './context/CartContext';
 import { AdminAuthProvider } from './context/AdminAuth';
 import { ConfigProvider } from './context/ConfigContext';
+import { CategoryProvider } from './context/CategoryContext';
 import { ADMIN_LOGIN_PATH, SELLER_LOGIN_PATH, SELLER_SIGNUP_PATH } from './authPaths';
 import store from './store';
 import { Provider } from 'react-redux';
@@ -42,6 +43,7 @@ const CourierHub = lazy(() => import('./pages/admin/CourierHub'));
 const Logistics = lazy(() => import('./pages/admin/Logistics'));
 const Analytics = lazy(() => import('./pages/admin/Analytics'));
 const Requests = lazy(() => import('./pages/admin/Requests'));
+const Categories = lazy(() => import('./pages/admin/Categories'));
 const HomeImages = lazy(() => import('./pages/admin/HomeImages'));
 const AnnouncementAdmin = lazy(() => import('./pages/admin/Announcement'));
 const AdminSecurity = lazy(() => import('./pages/admin/AdminSecurity'));
@@ -67,6 +69,7 @@ export default function App() {
       <ScrollToTop />
       <Provider store={store}>
         <ConfigProvider>
+          <CategoryProvider>
           <AdminAuthProvider>
             <CartProvider>
               <Routes>
@@ -97,6 +100,8 @@ export default function App() {
                   <Route path="/faq" element={<FAQ />} />
                   <Route path="/blog" element={<Blog />} />
                   <Route path="/blog/:slug" element={<BlogDetail />} />
+                  <Route path="/:parentSlug/:subSlug" element={<Category />} />
+                  <Route path="/:slug" element={<Category />} />
                 </Route>
 
                 <Route path={ADMIN_LOGIN_PATH} element={<Suspended><AdminLogin /></Suspended>} />
@@ -112,6 +117,7 @@ export default function App() {
                   <Route element={<Suspended><AdminLayout /></Suspended>}>
                     <Route index element={<Dashboard />} />
                     <Route path="products" element={<Products />} />
+                    <Route path="categories" element={<Suspense fallback={<AdminFallback />}><Categories /></Suspense>} />
                     <Route path="home-images" element={<Suspense fallback={<AdminFallback />}><HomeImages /></Suspense>} />
                     <Route path="announcement" element={<Suspense fallback={<AdminFallback />}><AnnouncementAdmin /></Suspense>} />
                     <Route path="orders" element={<Orders />} />
@@ -132,6 +138,7 @@ export default function App() {
               </Routes>
             </CartProvider>
           </AdminAuthProvider>
+          </CategoryProvider>
         </ConfigProvider>
       </Provider>
     </BrowserRouter>

@@ -17,9 +17,7 @@ export default function SellerLogin() {
     setLoading(true);
     setError('');
     try {
-      const res = await api.sellerLogin(form.email, form.password);
-      localStorage.setItem('wearout_seller_token', res.token);
-      localStorage.setItem('wearout_seller', JSON.stringify(res.shopkeeper));
+      await api.sellerLogin(form.email, form.password);
       navigate('/seller', { replace: true });
     } catch (err) {
       setError(err?.response?.data?.message || 'Login failed');

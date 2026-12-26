@@ -7,29 +7,16 @@ import {
   MAX_GALLERY_IMAGES,
   MAX_IMAGES_PER_COLOR,
   MAX_TOTAL_IMAGES,
-  SIZE_LABELS,
-  SIZE_NUMBERS,
   getColorHex,
   getPresetColorHex,
   isLightHex,
   isValidHexColor,
 } from '../lib/productVariants';
 import { createColorRow } from '../lib/productForm';
+import { useCategories } from '../context/CategoryContext';
+import { findTopCategory, getSizePolicy, sortSizesForPolicy } from '../categories';
 
 const ACCEPTED_IMAGES = 'image/jpeg,image/png,image/webp,image/gif';
-
-const SIZE_RANK = new Map([
-  ...SIZE_LABELS.map((size, index) => [size, index]),
-  ...SIZE_NUMBERS.map((size, index) => [size, SIZE_LABELS.length + index]),
-]);
-
-function sortSizes(values) {
-  return [...values].sort((a, b) => {
-    const rankA = SIZE_RANK.has(a) ? SIZE_RANK.get(a) : 999;
-    const rankB = SIZE_RANK.has(b) ? SIZE_RANK.get(b) : 999;
-    return rankA - rankB;
-  });
-}
 
 function isFileImage(image) {
   return typeof image !== 'string';
@@ -73,6 +60,12 @@ function ImageThumb({ image, onRemove, blocked, label }) {
 
 export default function ProductVariantsEditor({ form, onPatch, onProcessingChange, disabled = false }) {
   const [busy, setBusy] = useState(false);
+  const { categories } = useCategories();
+  const topCategory = findTopCategory(categories, form.category);
+  const sizePolicy = getSizePolicy(form.category, form.subcategory, categories);
+  const letterSizes = sizePolicy.letterSizes;
+  const numberSizes = sizePolicy.numberSizes;
+  const allowedSizes = sizePolicy.allowedSizes;
   const colors = form.colors || [];
   const galleryImages = form.galleryImages || [];
   const galleryNewFiles = form.galleryNewFiles || [];
@@ -180,23 +173,28 @@ export default function ProductVariantsEditor({ form, onPatch, onProcessingChang
   };
 
   const toggleSize = (size) => {
-    const active = form.sizes.includes(size);
-    const next = active ? form.sizes.filter((item) => item !== size) : [...form.sizes, size];
-    onPatch({ sizes: sortSizes(next) });
+    const active = form.sizes.map(String).includes(String(size));
+    const next = active
+      ? form.sizes.filter((item) => String(item) !== String(size))
+      : [...form.sizes, String(size)];
+    onPatch({ sizes: sortSizesForPolicy(next, sizePolicy) });
   };
 
-  const legacySizes = form.sizes.filter(
-    (size) => !SIZE_LABELS.includes(size) && !SIZE_NUMBERS.includes(size)
-  );
+  const legacySizes = form.sizes.filter((size) => !allowedSizes.includes(String(size)));
 
   return (
     <div className="md:col-span-2 space-y-5">
       <section className="rounded-lg border border-slate-200 bg-slate-50/60 p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-ink">Available Sizes</h3>
+            <h3 className="text-sm font-semibold text-ink">
+              Available Sizes{topCategory ? ` - ${topCategory.label}` : ''}
+            </h3>
             <p className="mt-1 text-xs text-slate-500">
-              Click to select any mix of S, M, L, XL and numeric sizes from 10 to 60.
+              {sizePolicy.mode === 'letter' && 'Select any sizes from S, M, L, XL and XXL.'}
+              {sizePolicy.mode === 'numeric' && 'Select trouser sizes from 20 to 42.'}
+              {sizePolicy.mode === 'legacy' && 'Select any mix of letter sizes and numeric sizes from 10 to 60.'}
+              {sizePolicy.mode === 'custom' && 'Select from the sizes configured for this category.'}
             </p>
           </div>
           <span className="rounded-full bg-white px-2 py-1 text-[11px] text-slate-500 border border-slate-200">
@@ -204,13 +202,14 @@ export default function ProductVariantsEditor({ form, onPatch, onProcessingChang
           </span>
         </div>
 
+        {letterSizes.length > 0 && (
         <div className="mt-4">
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Letter sizes
           </p>
           <div className="flex flex-wrap gap-2">
-            {SIZE_LABELS.map((size) => {
-              const active = form.sizes.includes(size);
+            {letterSizes.map((size) => {
+              const active = form.sizes.map(String).includes(String(size));
               return (
                 <button
                   type="button"
@@ -230,6 +229,7 @@ export default function ProductVariantsEditor({ form, onPatch, onProcessingChang
             })}
           </div>
         </div>
+        )}
 
         {legacySizes.length > 0 && (
           <div className="mt-4">
@@ -253,13 +253,14 @@ export default function ProductVariantsEditor({ form, onPatch, onProcessingChang
           </div>
         )}
 
+        {numberSizes.length > 0 && (
         <div className="mt-4">
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Number sizes (10-60)
+            {sizePolicy.mode === 'numeric' ? 'Number sizes (20-42)' : 'Number sizes (10-60)'}
           </p>
           <div className="grid max-h-52 grid-cols-[repeat(10,minmax(0,1fr))] gap-1.5 overflow-y-auto pr-1 sm:grid-cols-[repeat(13,minmax(0,1fr))] lg:grid-cols-[repeat(17,minmax(0,1fr))]">
-            {SIZE_NUMBERS.map((size) => {
-              const active = form.sizes.includes(size);
+            {numberSizes.map((size) => {
+              const active = form.sizes.map(String).includes(String(size));
               return (
                 <button
                   type="button"
@@ -279,6 +280,7 @@ export default function ProductVariantsEditor({ form, onPatch, onProcessingChang
             })}
           </div>
         </div>
+        )}
 
         {form.sizes.length === 0 && (
           <p className="mt-3 text-xs font-medium text-red-600">Select at least one size.</p>

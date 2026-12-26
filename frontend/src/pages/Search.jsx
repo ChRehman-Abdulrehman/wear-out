@@ -8,28 +8,41 @@ import api from '../api';
 export default function Search() {
   const [params, setParams] = useSearchParams();
   const q = params.get('q') || '';
+  const [queryInput, setQueryInput] = useState(q);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setQueryInput(q);
+  }, [q]);
+
+  useEffect(() => {
+    const trimmed = queryInput.trim();
+    if (trimmed === q.trim()) return undefined;
+    const timer = window.setTimeout(() => {
+      const next = new URLSearchParams(params);
+      if (trimmed) next.set('q', trimmed);
+      else next.delete('q');
+      setParams(next, { replace: true });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [queryInput]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    let alive = true;
     if (!q.trim()) {
       setProducts([]);
       setLoading(false);
-      return;
+      return undefined;
     }
     setLoading(true);
     api
       .getProducts({ search: q.trim() })
-      .then((r) => setProducts(r.products || r))
-      .finally(() => setLoading(false));
+      .then((r) => { if (alive) setProducts(r.products || r); })
+      .catch(() => { if (alive) setProducts([]); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
   }, [q]);
-
-  const update = (val) => {
-    const next = new URLSearchParams(params);
-    if (val) next.set('q', val);
-    else next.delete('q');
-    setParams(next, { replace: true });
-  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
@@ -47,8 +60,9 @@ export default function Search() {
           autoFocus
           className="input-field"
           placeholder="Search products…"
-          value={q}
-          onChange={(e) => update(e.target.value)}
+          aria-label="Search products"
+          value={queryInput}
+          onChange={(e) => setQueryInput(e.target.value)}
         />
       </form>
 

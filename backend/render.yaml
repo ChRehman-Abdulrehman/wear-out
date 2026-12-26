@@ -3,8 +3,19 @@
 #   NODE_ENV=production
 #   MONGO_URI=<your MongoDB Atlas connection string>
 #   JWT_SECRET=<a long random string>
+#   SHOPKEEPER_JWT_SECRET=<a different long random string>
 #   ADMIN_EMAIL=admin@wearout.store
 #   ADMIN_PASSWORD=<strong password>
+#   FRONTEND_URL=https://wearout.shop,https://www.wearout.shop
+#   CLOUDINARY_CLOUD_NAME=<cloud name>
+#   CLOUDINARY_API_KEY=<api key>
+#   CLOUDINARY_API_SECRET=<api secret>
+#   STRIPE_SECRET_KEY=<optional; card payments disabled when empty>
+#   SENTRY_DSN=<optional>
+#   OTEL_EXPORTER_OTLP_ENDPOINT=<optional; OTLP/HTTP tracing collector>
+#   OTEL_EXPORTER_OTLP_HEADERS=<optional; collector auth headers>
+#   OTEL_SERVICE_NAME=wearout-backend
+#   REDIS_URL=<optional; shared cache, rate limits, queues, idempotency>
 #   CONTACT_WHATSAPP=923264506414
 #   CONTACT_EMAIL=digitalachievers792@gmail.com
 #   CONTACT_FACEBOOK=https://www.facebook.com/share/19MAQRqnwP/
@@ -28,9 +39,31 @@ services:
         sync: false
       - key: JWT_SECRET
         sync: false
+      - key: SHOPKEEPER_JWT_SECRET
+        sync: false
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_ENDPOINT
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_HEADERS
+        sync: false
+      - key: OTEL_SERVICE_NAME
+        value: wearout-backend
+      - key: REDIS_URL
         sync: false
       - key: CONTACT_WHATSAPP
         sync: false

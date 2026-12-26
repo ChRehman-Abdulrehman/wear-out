@@ -15,7 +15,10 @@ router.post('/admin/upload', protect, upload.single('image'), async (req, res) =
     if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
     const result = await uploadToCloudinary(req.file, {
       folder: 'wearout/site',
-      transformation: [{ width: 2000, crop: 'limit' }],
+      transformation: [
+        { width: 2000, crop: 'limit' },
+        { fetch_format: 'auto', quality: 'auto:good' },
+      ],
     });
     res.json({ url: result.secure_url, publicId: result.public_id });
   } catch (err) {

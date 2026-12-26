@@ -8,20 +8,22 @@ const {
 
 exports.getProducts = async (req, res) => {
   try {
-    const { category, featured, search, gender, page = 1, limit = 50 } = req.query;
+    const { category, subcategory, featured, search, gender, page = 1, limit = 50 } = req.query;
     const pageNum = Math.max(1, parseInt(page, 10) || 1);
     const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 50));
-    const cacheKey = `products:list:${category || 'all'}:${gender || 'all'}:${pageNum}:${limitNum}`;
+    const searchKey = search ? String(search).trim().toLowerCase().slice(0, 80) : '';
+    const cacheKey = `products:list:${category || 'all'}:${subcategory || 'all'}:${gender || 'all'}:${pageNum}:${limitNum}:${searchKey}`;
 
     const fetchProducts = async () => {
       const filter = {};
       if (category) filter.category = category;
+      if (subcategory) filter.subcategory = subcategory;
       if (featured === 'true') filter.featured = true;
       if (gender) filter.gender = gender;
       if (search) {
         const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const re = new RegExp(escaped, 'i');
-        filter.$or = [{ name: re }, { description: re }, { category: re }];
+        filter.$or = [{ name: re }, { description: re }, { category: re }, { subcategory: re }];
       }
       const skip = (pageNum - 1) * limitNum;
       const [products, total] = await Promise.all([

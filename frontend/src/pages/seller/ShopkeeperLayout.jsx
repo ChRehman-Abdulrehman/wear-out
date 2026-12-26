@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Outlet, NavLink, useNavigate, Link, useLocation } from 'react-router-dom';
+import api from '../../api';
+import { SELLER_LOGIN_PATH } from '../../authPaths';
 import SEO from '../../components/SEO';
 
 const links = [
@@ -16,15 +18,19 @@ export default function ShopkeeperLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem('wearout_seller_token');
-    const data = localStorage.getItem('wearout_seller');
-    if (!token || !data) { navigate('/', { replace: true }); return; }
-    setShop(JSON.parse(data));
+    let active = true;
+    api.sellerGetProfile()
+      .then((res) => {
+        if (active) setShop(res.shopkeeper);
+      })
+      .catch(() => {
+        if (active) navigate(SELLER_LOGIN_PATH, { replace: true });
+      });
+    return () => { active = false; };
   }, [navigate]);
 
-  const logout = () => {
-    localStorage.removeItem('wearout_seller_token');
-    localStorage.removeItem('wearout_seller');
+  const logout = async () => {
+    try { await api.sellerLogout(); } catch { /* clear locally regardless */ }
     navigate('/', { replace: true });
   };
 

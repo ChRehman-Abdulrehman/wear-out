@@ -26,7 +26,7 @@ export default function AdminLogin() {
         setCode('');
         return;
       }
-      login(res.token, res.email);
+      login(res.email);
       navigate('/admin', { replace: true });
     } catch (err) {
       setError(err?.response?.data?.message || 'Login failed');
@@ -41,7 +41,7 @@ export default function AdminLogin() {
     setError('');
     try {
       const res = await api.verifyAdmin2FA(challenge, code.replace(/\s+/g, ''));
-      login(res.token, res.email);
+      login(res.email);
       navigate('/admin', { replace: true });
     } catch (err) {
       setError(err?.response?.data?.message || 'Verification failed');

@@ -222,7 +222,7 @@ Seller (require `Authorization: Bearer <seller_token>`):
 ## 10. Admin Access
 
 1. Go to `/admin/login`.
-2. Log in with `admin@wearout.store` / `wearout123`.
+2. Log in with the admin email and password configured in `backend/.env` (`ADMIN_EMAIL` / `ADMIN_PASSWORD`). Never commit or share these credentials.
 3. Manage products, orders, reviews, couriers, shopkeepers, featured requests.
 
 ## 11. Seller Access

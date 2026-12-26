@@ -7,9 +7,13 @@
     "dev": "vite",
     "build": "vite build && node prerender.mjs",
     "preview": "vite preview --port 4173",
-    "test:social": "node --test tests/socialMeta.test.mjs"
+    "test": "node --test tests/socialMeta.test.mjs tests/studio.test.mjs",
+    "test:social": "node --test tests/socialMeta.test.mjs",
+    "test:studio": "node --test tests/studio.test.mjs"
   },
   "dependencies": {
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
     "@reduxjs/toolkit": "^2.13.0",
     "@sentry/react": "^11.4.0",
     "@sentry/tracing": "^7.120.4",
@@ -26,7 +30,9 @@
     "react-redux": "^9.3.0",
     "react-router-dom": "^6.26.0",
     "recharts": "^2.12.7",
-    "tailwind-merge": "^3.7.0"
+    "tailwind-merge": "^3.7.0",
+    "three": "^0.169.0",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",

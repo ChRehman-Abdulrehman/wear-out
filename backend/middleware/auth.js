@@ -1,10 +1,10 @@
 const jwt = require('jsonwebtoken');
 const Admin = require('../models/Admin');
+const { ADMIN_SESSION_COOKIE, getSessionToken } = require('../utils/cookies');
 
 const protect = async (req, res, next) => {
   try {
-    const header = req.headers.authorization || '';
-    const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+    const token = getSessionToken(req, ADMIN_SESSION_COOKIE);
     if (!token) return res.status(401).json({ message: 'Not authorized' });
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     if (decoded.role !== 'admin') {

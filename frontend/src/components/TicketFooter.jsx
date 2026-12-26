@@ -2,19 +2,9 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import TicketStubFooter from './ui/ticket-stub-footer';
 import { useConfig } from '../context/ConfigContext';
+import { useCategories } from '../context/CategoryContext';
+import { categoryUrl } from '../categories';
 import api from '../api';
-
-const SECTIONS = [
-  { label: 'Home', href: '/' },
-  { label: 'Hoodies', href: '/hoodies/' },
-  { label: 'Trousers', href: '/trousers/' },
-  { label: 'Caps', href: '/caps/' },
-  { label: 'Watches', href: '/watches/' },
-  { label: 'Accessories', href: '/accessories/' },
-  { label: 'Herbals', href: '/herbals/' },
-  { label: 'Shoes', href: '/shoes/' },
-  { label: 'Un Stitch', href: '/unstitch/' },
-];
 
 const LEGAL = [
   { label: `© ${new Date().getFullYear()} Wearout.shop — All rights reserved`, href: '/' },
@@ -23,6 +13,11 @@ const LEGAL = [
 
 export default function TicketFooter() {
   const config = useConfig();
+  const { categories } = useCategories();
+  const sections = [
+    { label: 'Home', href: '/' },
+    ...categories.map((top) => ({ label: top.label, href: categoryUrl(top) })),
+  ];
   const c = config?.contact || {};
   const [email, setEmail] = useState('');
   const [sub, setSub] = useState(false);
@@ -76,7 +71,7 @@ export default function TicketFooter() {
         brand="Wear Out"
         company="Wear Out"
         year={new Date().getFullYear()}
-        sections={SECTIONS}
+        sections={sections}
         defaultSection={0}
         eyebrow={['New streetwear drops weekly', 'Cash on delivery · Pan-Pakistan', 'Bulk orders for shopkeepers & resellers']}
         headline={['Bold fits.', 'Clean lines.']}

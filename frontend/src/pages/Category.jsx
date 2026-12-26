@@ -1,68 +1,133 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import SEO from '../components/SEO';
 import { ProductGridSkeleton } from '../components/Skeletons';
 import api from '../api';
-import { categoryBySlug, CATEGORIES } from '../categories';
+import { useCategories } from '../context/CategoryContext';
+import { categoryUrl, findTopCategory, resolveCategoryPath } from '../categories';
 import { pricing } from '../lib/pricing';
 import { getProductImages } from '../lib/img';
 import { CATEGORY_SEO, SITE_URL } from '../data/seoContent.mjs';
 
 export default function Category() {
   const { pathname } = useLocation();
-  const slug = pathname.replace(/^\/+/, '').replace(/\/+$/, '');
-  const cat = categoryBySlug(slug);
-  const label = cat ? cat.label : slug;
-  const value = cat ? cat.value : slug;
-  const seo = CATEGORY_SEO[slug];
+  const { categories, previousSlugs, loading: categoriesLoading } = useCategories();
+  const segments = pathname.split('/').filter(Boolean);
+  const [parentSlug, childSlug] = segments;
+
+  const { top, child } = useMemo(
+    () => resolveCategoryPath(categories, parentSlug, childSlug),
+    [categories, parentSlug, childSlug]
+  );
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [gender, setGender] = useState('');
 
+  const value = top?.value || '';
+  const subValue = child?.value || '';
+
   useEffect(() => {
+    if (!top) return undefined;
+    let active = true;
     setLoading(true);
     const params = { category: value };
+    if (child) params.subcategory = subValue;
     if (gender) params.gender = gender;
     api
       .getProducts(params)
-      .then((r) => setProducts(r.products || r))
-      .finally(() => setLoading(false));
-  }, [value, gender]);
+      .then((r) => {
+        if (active) setProducts(r.products || r || []);
+      })
+      .catch(() => {
+        if (active) setProducts([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [value, subValue, child, gender, top]);
 
-  const pageUrl = `${SITE_URL}/${slug}/`;
+  if (!top && !categoriesLoading) {
+    const redirect = previousSlugs[parentSlug];
+    if (redirect) return <Navigate to={redirect} replace />;
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-16">
+        <SEO title="Category Not Found | Wear Out" description="The category you were looking for is unavailable." url={pathname} robots="noindex, follow" />
+        <h1 className="font-display text-4xl text-[#2B2B2B] uppercase tracking-wider mb-3">Category not found</h1>
+        <p className="text-slate-500 mb-6">This collection may have moved or is no longer available.</p>
+        <Link to="/" className="btn-gold inline-block">Back to Home</Link>
+      </div>
+    );
+  }
+
+  if (!top) {
+    return <div className="max-w-7xl mx-auto px-4 py-12"><ProductGridSkeleton count={8} /></div>;
+  }
+
+  if (childSlug && !child) {
+    const redirect = previousSlugs[childSlug];
+    if (redirect) return <Navigate to={redirect} replace />;
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-16">
+        <SEO title="Collection Not Found | Wear Out" description="The collection you were looking for is unavailable." url={pathname} robots="noindex, follow" />
+        <h1 className="font-display text-4xl text-[#2B2B2B] uppercase tracking-wider mb-3">Collection not found</h1>
+        <p className="text-slate-500 mb-6">Browse all {top.label.toLowerCase()} instead.</p>
+        <Link to={categoryUrl(top)} className="btn-gold inline-block">View {top.label}</Link>
+      </div>
+    );
+  }
+
+  const label = child?.label || top.label;
+  const knownSeo = !child ? CATEGORY_SEO[top.slug] : null;
+  const pagePath = categoryUrl(top, child);
+  const pageUrl = `${SITE_URL}${pagePath}`;
+
+  const title = child
+    ? child.seoTitle || `${child.label} ${top.label} | Wear Out`
+    : knownSeo?.title || top.seoTitle || `${top.label} Collection - Streetwear Pakistan`;
+  const description = child
+    ? child.seoDescription || `Shop ${child.label.toLowerCase()} ${top.label.toLowerCase()} from Wear Out with cash on delivery across Pakistan.`
+    : knownSeo?.description || top.seoDescription || `Shop premium ${top.label.toLowerCase()} from Wear Out. Pakistan's boldest streetwear brand with cash on delivery.`;
+  const heading = child ? child.h1 || `${child.label} ${top.label}` : knownSeo?.h1 || top.h1 || label;
+  const intro = child
+    ? child.intro || `Shop ${child.label.toLowerCase()} from our ${top.label.toLowerCase()} collection.`
+    : knownSeo?.intro || top.intro || 'Premium staples from the Wear Out collection.';
+  const sections = !child ? knownSeo?.sections || [] : [];
+  const related = (knownSeo?.related || [])
+    .map((relatedSlug) => findTopCategory(categories, relatedSlug))
+    .filter(Boolean);
+
   const coverProduct = products.find((product) => getProductImages(product).length > 0);
   const coverImage = coverProduct ? getProductImages(coverProduct)[0] : '';
-  const related = (seo?.related || [])
-    .map((relatedSlug) => CATEGORIES.find((c) => c.slug === relatedSlug))
-    .filter(Boolean);
+
+  const breadcrumbItems = [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+    { '@type': 'ListItem', position: 2, name: top.label, item: `${SITE_URL}${categoryUrl(top)}` },
+  ];
+  if (child) {
+    breadcrumbItems.push({ '@type': 'ListItem', position: 3, name: child.label, item: pageUrl });
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
       <SEO
-        title={seo?.title || `${label} Collection - Streetwear Pakistan`}
-        description={
-          seo?.description ||
-          `Shop premium ${label.toLowerCase()} from Wear Out. Pakistan's boldest streetwear brand. Cash on delivery available. ${label} starting from Rs. 999.`
-        }
-        url={`/${slug}/`}
+        title={title}
+        description={description}
+        url={pagePath}
         image={coverImage}
         imageAlt={coverProduct ? `${coverProduct.name} - ${label} collection at Wear Out` : `${label} collection at Wear Out`}
         jsonLd={{
           '@context': 'https://schema.org',
           '@graph': [
-            {
-              '@type': 'BreadcrumbList',
-              itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-                { '@type': 'ListItem', position: 2, name: label, item: pageUrl },
-              ],
-            },
+            { '@type': 'BreadcrumbList', itemListElement: breadcrumbItems },
             {
               '@type': 'CollectionPage',
-              name: seo?.h1 || `${label} Collection - Wear Out`,
-              description: seo?.description || `Shop premium ${label.toLowerCase()} from Wear Out Pakistan.`,
+              name: heading,
+              description,
               url: pageUrl,
               mainEntity: {
                 '@type': 'ItemList',
@@ -87,24 +152,58 @@ export default function Category() {
       />
 
       <nav aria-label="Breadcrumb" className="text-xs uppercase tracking-wider text-slate-500 mb-4">
-        <Link to="/" className="hover:text-[#FF1F1F] transition-colors">
-          Home
-        </Link>
+        <Link to="/" className="hover:text-[#FF1F1F] transition-colors">Home</Link>
         <span className="mx-2 text-slate-400">/</span>
-        <span aria-current="page">{label}</span>
+        {child ? (
+          <>
+            <Link to={categoryUrl(top)} className="hover:text-[#FF1F1F] transition-colors">{top.label}</Link>
+            <span className="mx-2 text-slate-400">/</span>
+            <span aria-current="page">{child.label}</span>
+          </>
+        ) : (
+          <span aria-current="page">{top.label}</span>
+        )}
       </nav>
 
-      <h1 className="font-display text-4xl md:text-5xl text-metallic tracking-wider mb-2 uppercase">
-        {seo?.h1 || label}
-      </h1>
-      <p className="text-slate-500 mb-8">
-        {seo?.intro || 'Premium staples from the Wear Out collection.'}
-      </p>
+      <h1 className="font-display text-4xl md:text-5xl text-metallic tracking-wider mb-2 uppercase">{heading}</h1>
+      <p className="text-slate-500 mb-6 max-w-3xl">{intro}</p>
+
+      {top.children?.length > 0 && (
+        <div className="mb-8">
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-slate-500">Shop {top.label} by style</p>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to={categoryUrl(top)}
+              className={`border px-4 py-2 text-xs uppercase tracking-wider transition-colors ${
+                !child
+                  ? 'border-[#FF1F1F] bg-[#FF1F1F] text-white'
+                  : 'border-[#2B2B2B]/20 text-[#2B2B2B] hover:border-[#FF1F1F] hover:text-[#FF1F1F]'
+              }`}
+            >
+              All {top.label}
+            </Link>
+            {top.children.map((item) => (
+              <Link
+                key={item.slug}
+                to={categoryUrl(top, item)}
+                className={`border px-4 py-2 text-xs uppercase tracking-wider transition-colors ${
+                  child?.slug === item.slug
+                    ? 'border-[#FF1F1F] bg-[#FF1F1F] text-white'
+                    : 'border-[#2B2B2B]/20 text-[#2B2B2B] hover:border-[#FF1F1F] hover:text-[#FF1F1F]'
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       {value === 'Un Stitch' && (
         <div className="flex items-center gap-3 mb-6">
-          <label className="text-sm text-slate-600 font-medium">Filter by:</label>
+          <label htmlFor="category-gender" className="text-sm text-slate-600 font-medium">Filter by:</label>
           <select
+            id="category-gender"
             value={gender}
             onChange={(e) => setGender(e.target.value)}
             className="input-field w-auto min-w-[120px]"
@@ -120,7 +219,7 @@ export default function Category() {
       {loading ? (
         <ProductGridSkeleton count={8} />
       ) : products.length === 0 ? (
-        <p className="text-slate-400">No products in this category yet.</p>
+        <p className="text-slate-400">No products in this collection yet.</p>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {products.map((p) => (
@@ -129,39 +228,31 @@ export default function Category() {
         </div>
       )}
 
-      {seo && (
-        <section className="mt-16 max-w-4xl">
-          {seo.sections.map((section) => (
-            <div key={section.heading} className="mb-8">
-              <h2 className="font-display text-2xl text-[#2B2B2B] tracking-wide mb-3">
-                {section.heading}
-              </h2>
-              <p className="text-sm md:text-base leading-relaxed text-slate-600">
-                {section.text}
-              </p>
-            </div>
-          ))}
+      <section className="mt-16 max-w-4xl">
+        {sections.map((section) => (
+          <div key={section.heading} className="mb-8">
+            <h2 className="font-display text-2xl text-[#2B2B2B] tracking-wide mb-3">{section.heading}</h2>
+            <p className="text-sm md:text-base leading-relaxed text-slate-600">{section.text}</p>
+          </div>
+        ))}
 
-          {related.length > 0 && (
-            <div className="border-t border-[#E8E8E8] pt-6">
-              <h2 className="font-display text-2xl text-[#2B2B2B] tracking-wide mb-3">
-                Related categories
-              </h2>
-              <div className="flex flex-wrap gap-3">
-                {related.map((item) => (
-                  <Link
-                    key={item.slug}
-                    to={`/${item.slug}/`}
-                    className="border border-[#2B2B2B]/20 px-4 py-2 text-xs uppercase tracking-wider text-[#2B2B2B] hover:border-[#FF1F1F] hover:text-[#FF1F1F] transition-colors"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
+        {related.length > 0 && (
+          <div className="border-t border-[#E8E8E8] pt-6">
+            <h2 className="font-display text-2xl text-[#2B2B2B] tracking-wide mb-3">Related categories</h2>
+            <div className="flex flex-wrap gap-3">
+              {related.map((item) => (
+                <Link
+                  key={item.slug}
+                  to={categoryUrl(item)}
+                  className="border border-[#2B2B2B]/20 px-4 py-2 text-xs uppercase tracking-wider text-[#2B2B2B] hover:border-[#FF1F1F] hover:text-[#FF1F1F] transition-colors"
+                >
+                  {item.label}
+                </Link>
+              ))}
             </div>
-          )}
-        </section>
-      )}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

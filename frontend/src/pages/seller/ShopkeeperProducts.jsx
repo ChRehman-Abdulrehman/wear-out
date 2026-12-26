@@ -1,33 +1,49 @@
 import { useState, useEffect } from 'react';
 import api from '../../api';
-import { categoryLabel } from '../../categories';
+import {
+  categoryLabel,
+  findTopCategory,
+  subcategoryLabel,
+} from '../../categories';
+import { useCategories } from '../../context/CategoryContext';
 import { imgUrl } from '../../lib/img';
 import { pricing } from '../../lib/pricing';
 import ProductVariantsEditor from '../../components/ProductVariantsEditor';
 import {
   buildProductFormData,
+  categorySelectionPatch,
   createEmptyProductForm,
   productToForm,
   validateProductForm,
 } from '../../lib/productForm';
 
 export default function ShopkeeperProducts() {
+  const { categories } = useCategories();
   const [products, setProducts] = useState([]);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState(() => createEmptyProductForm());
+  const [form, setForm] = useState(() => createEmptyProductForm(categories));
   const [msg, setMsg] = useState('');
   const [saving, setSaving] = useState(false);
   const [processingImages, setProcessingImages] = useState(false);
-  const token = localStorage.getItem('wearout_seller_token');
 
-  const load = () => api.sellerGetProducts(token).then((r) => setProducts(r.products || r)).catch(() => {});
+  const load = () => api.sellerGetProducts().then((r) => setProducts(r.products || r)).catch(() => {});
   useEffect(() => { load(); }, []);
 
-  const openAdd = () => { setEditing(null); setForm(createEmptyProductForm()); setMsg(''); };
+  const selectedTop = findTopCategory(categories, form.category);
+
+  const openAdd = () => { setEditing(null); setForm(createEmptyProductForm(categories)); setMsg(''); };
   const openEdit = (p) => {
     setEditing(p._id);
-    setForm(productToForm(p));
+    setForm(productToForm(p, categories));
     setMsg('');
+  };
+
+  const onCategoryChange = (event) => {
+    setForm((prev) => ({ ...prev, ...categorySelectionPatch(categories, event.target.value, '') }));
+  };
+
+  const onSubcategoryChange = (event) => {
+    setForm((prev) => ({ ...prev, ...categorySelectionPatch(categories, prev.category, event.target.value) }));
   };
 
   const submit = async (e) => {
@@ -36,7 +52,9 @@ export default function ShopkeeperProducts() {
       setMsg('Error: Please wait for the selected images to finish optimizing');
       return;
     }
-    const validationError = validateProductForm(form);
+    const original = editing ? products.find((p) => p._id === editing) : null;
+    const allowParentOnly = Boolean(original && original.category === form.category && !original.subcategory);
+    const validationError = validateProductForm(form, categories, { allowParentOnly });
     if (validationError) {
       setMsg('Error: ' + validationError);
       return;
@@ -44,11 +62,11 @@ export default function ShopkeeperProducts() {
     const fd = buildProductFormData(form, { includeSale: false });
     setSaving(true);
     try {
-      if (editing) await api.sellerUpdateProduct(token, editing, fd);
-      else await api.sellerCreateProduct(token, fd);
+      if (editing) await api.sellerUpdateProduct(editing, fd);
+      else await api.sellerCreateProduct(fd);
       setMsg(editing ? 'Updated successfully' : 'Added successfully');
       setEditing(null);
-      setForm(createEmptyProductForm());
+      setForm(createEmptyProductForm(categories));
       await load();
     } catch (err) {
       setMsg('Error: ' + (err?.response?.data?.message || err?.response?.data?.error || 'save failed'));
@@ -59,13 +77,13 @@ export default function ShopkeeperProducts() {
 
   const remove = async (id) => {
     if (!confirm('Delete this product?')) return;
-    await api.sellerDeleteProduct(token, id);
+    await api.sellerDeleteProduct(id);
     await load();
   };
 
   const requestFeatured = async (id) => {
     try {
-      await api.sellerRequestFeatured(token, id);
+      await api.sellerRequestFeatured(id);
       setMsg('Featured request sent to admin');
       await load();
     } catch (err) {
@@ -85,19 +103,20 @@ export default function ShopkeeperProducts() {
         <form onSubmit={submit} className="admin-surface p-5 mb-6 grid md:grid-cols-2 gap-3">
           <input className="input-field" placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
           <input className="input-field" type="number" placeholder="Price" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required />
-          <select className="input-field" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-            <option value="Shirts">Hoodies</option>
-            <option>Trousers</option>
-            <optgroup label="Accessories">
-              <option>Accessories</option>
-              <option>Watches</option>
-              <option>Caps</option>
-              <option>Herbals</option>
-            </optgroup>
-            <option>Shoes</option>
-            <option>Un Stitch</option>
+          <select aria-label="Category" className="input-field" value={form.category} onChange={onCategoryChange}>
+            {categories.map((top) => (
+              <option key={top.slug} value={top.value}>{top.label}</option>
+            ))}
           </select>
-          <select className="input-field" value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}>
+          {selectedTop?.children?.length > 0 && (
+            <select aria-label="Subcategory" className="input-field" value={form.subcategory} onChange={onSubcategoryChange}>
+              <option value="">Select {selectedTop.label} subcategory</option>
+              {selectedTop.children.map((child) => (
+                <option key={child.slug} value={child.value}>{child.label}</option>
+              ))}
+            </select>
+          )}
+          <select aria-label="Gender" className="input-field" value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}>
             {['Unisex', 'Male', 'Female'].map((g) => (<option key={g}>{g}</option>))}
           </select>
           <textarea className="input-field md:col-span-2" placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
@@ -118,7 +137,7 @@ export default function ShopkeeperProducts() {
             <button type="submit" className="btn-gold" disabled={saving || processingImages}>
               {saving ? 'Saving...' : processingImages ? 'Optimizing images...' : 'Save'}
             </button>
-            <button type="button" className="btn-outline" disabled={saving || processingImages} onClick={() => { setEditing(null); setForm(createEmptyProductForm()); setMsg(''); }}>Cancel</button>
+            <button type="button" className="btn-outline" disabled={saving || processingImages} onClick={() => { setEditing(null); setForm(createEmptyProductForm(categories)); setMsg(''); }}>Cancel</button>
           </div>
         </form>
       )}
@@ -151,7 +170,10 @@ export default function ShopkeeperProducts() {
                     ) : <span className="text-slate-300">—</span>}
                   </td>
                   <td className="p-3 text-ink font-medium">{p.name}</td>
-                  <td className="p-3 text-slate-500">{categoryLabel(p.category)}</td>
+                  <td className="p-3 text-slate-500">
+                    {categoryLabel(p.category, categories)}
+                    {p.subcategory ? ` / ${subcategoryLabel(p.category, p.subcategory, categories)}` : ''}
+                  </td>
                   <td className="p-3 text-ink">
                     {(() => {
                       const pr = pricing(p);

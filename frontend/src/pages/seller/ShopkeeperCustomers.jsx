@@ -4,10 +4,9 @@ import api from '../../api';
 export default function ShopkeeperCustomers() {
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const token = localStorage.getItem('wearout_seller_token');
 
   useEffect(() => {
-    api.sellerGetCustomers(token).then(setCustomers).finally(() => setLoading(false));
+    api.sellerGetCustomers().then(setCustomers).finally(() => setLoading(false));
   }, []);
 
   if (loading) return <p className="text-slate-400">Loading customers…</p>;

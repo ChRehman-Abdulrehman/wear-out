@@ -3,12 +3,14 @@ const router = express.Router();
 const ctrl = require('../controllers/orderController');
 const { protect } = require('../middleware/auth');
 const { orderLimiter } = require('../middleware/rateLimiter');
+const { idempotency } = require('../middleware/idempotency');
 const { handleValidation } = require('../middleware/validate');
 const { body } = require('express-validator');
 
 router.post(
   '/',
   orderLimiter,
+  idempotency({ scope: 'orders' }),
   [
     body('customer.fullName').isString().trim().notEmpty(),
     body('customer.age').isInt({ min: 1, max: 120 }),

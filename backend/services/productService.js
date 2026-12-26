@@ -1,14 +1,20 @@
 const upload = require('../middleware/upload');
 const { uploadToCloudinary } = upload;
 const { invalidate } = require('./cache.service');
+const {
+  legacyAllowedSizes,
+  resolveCategory,
+  resolveSizePolicyForNodes,
+} = require('./category.service');
+const { DEFAULT_CATEGORIES } = require('../config/defaultCategories');
 
 // Product photos: keep full portrait aspect, resize + compress at upload
 const PRODUCT_UPLOAD = {
   folder: 'wearout/products',
-  transformation: [{ width: 1400, height: 1866, crop: 'limit', quality: 'auto:good' }],
+  transformation: [{ width: 1400, height: 1866, crop: 'limit', quality: 'auto:good', fetch_format: 'auto' }],
 };
 
-const ALLOWED_CATEGORIES = ['Shirts', 'Trousers', 'Caps', 'Watches', 'Accessories', 'Shoes', 'Un Stitch', 'Herbals'];
+const ALLOWED_CATEGORIES = DEFAULT_CATEGORIES.map((category) => category.value);
 const ALLOWED_GENDERS = ['Male', 'Female', 'Unisex'];
 const SIZE_LABELS = ['S', 'M', 'L', 'XL'];
 const DEFAULT_SIZES = [...SIZE_LABELS];
@@ -85,7 +91,16 @@ function parseIndexList(raw, label) {
   });
 }
 
-function normalizeSizes(raw, { existingSizes = [] } = {}) {
+function describeAllowedSizes(allowedSizes) {
+  const list = [...allowedSizes];
+  if (list.length <= 8) return list.join(', ');
+  const numbers = list.filter((size) => /^\d+$/.test(size)).map(Number).sort((a, b) => a - b);
+  const contiguous = numbers.length === list.length && numbers.every((num, index) => index === 0 || num === numbers[index - 1] + 1);
+  if (contiguous && numbers.length > 0) return `a number from ${numbers[0]} to ${numbers[numbers.length - 1]}`;
+  return list.slice(0, 8).join(', ') + '…';
+}
+
+function normalizeSizes(raw, { existingSizes = [], allowedSizes = null, categoryLabel = '' } = {}) {
   if (raw === undefined || raw === null) return undefined;
   let value = raw;
   if (typeof raw === 'string') {
@@ -100,6 +115,9 @@ function normalizeSizes(raw, { existingSizes = [] } = {}) {
   if (!Array.isArray(value)) throw new ProductValidationError('Sizes must be a list');
 
   const legacy = new Set((existingSizes || []).map((s) => String(s).trim()).filter(Boolean));
+  const allowed = Array.isArray(allowedSizes) && allowedSizes.length
+    ? new Set(allowedSizes.map((size) => String(size).trim()))
+    : null;
   const seen = new Set();
   const sizes = [];
   for (const item of value) {
@@ -107,16 +125,22 @@ function normalizeSizes(raw, { existingSizes = [] } = {}) {
     if (!rawSize) continue;
     let size = rawSize;
     if (/^[a-z]+$/i.test(rawSize)) size = rawSize.toUpperCase();
-    if (/^\d+$/.test(size)) {
-      const num = Number(size);
-      if (num >= MIN_NUMERIC_SIZE && num <= MAX_NUMERIC_SIZE) {
-        size = String(num);
-      }
-    }
-    const isAllowedLabel = SIZE_LABELS.includes(size);
-    const isAllowedNumber = /^\d+$/.test(size) && Number(size) >= MIN_NUMERIC_SIZE && Number(size) <= MAX_NUMERIC_SIZE;
+    if (/^\d+$/.test(size)) size = String(Number(size));
+
+    const isAllowedConfigured = allowed
+      ? allowed.has(size) || allowed.has(rawSize) || allowed.has(rawSize.toUpperCase())
+      : false;
+    const isAllowedLegacy = !allowed && (
+      SIZE_LABELS.includes(size) ||
+      (/^\d+$/.test(size) && Number(size) >= MIN_NUMERIC_SIZE && Number(size) <= MAX_NUMERIC_SIZE)
+    );
     const isLegacy = legacy.has(rawSize) || legacy.has(size);
-    if (!isAllowedLabel && !isAllowedNumber && !isLegacy) {
+    if (!isAllowedConfigured && !isAllowedLegacy && !isLegacy) {
+      if (allowed) {
+        throw new ProductValidationError(
+          `Size "${rawSize}" is not allowed${categoryLabel ? ` for ${categoryLabel}` : ''}. Choose ${describeAllowedSizes(allowed)}.`
+        );
+      }
       throw new ProductValidationError(
         `Size "${rawSize}" is not allowed. Choose S, M, L, XL or a number from ${MIN_NUMERIC_SIZE} to ${MAX_NUMERIC_SIZE}.`
       );
@@ -126,7 +150,8 @@ function normalizeSizes(raw, { existingSizes = [] } = {}) {
       sizes.push(size);
     }
   }
-  if (sizes.length > SIZE_LABELS.length + (MAX_NUMERIC_SIZE - MIN_NUMERIC_SIZE + 1)) {
+  const maxSizes = allowed ? allowed.size + legacy.size : SIZE_LABELS.length + (MAX_NUMERIC_SIZE - MIN_NUMERIC_SIZE + 1);
+  if (sizes.length > maxSizes) {
     throw new ProductValidationError('Too many sizes selected');
   }
   return sizes;
@@ -201,6 +226,16 @@ function parseOptionalDate(value, label) {
   return date;
 }
 
+function normalizeOptionalAssetUrl(value, label) {
+  if (value === undefined || value === null) return '';
+  const url = String(value).trim();
+  if (!url) return '';
+  if (!isValidImageRef(url)) {
+    throw new ProductValidationError(`${label} must be a valid http(s) URL or root-relative path`);
+  }
+  return url;
+}
+
 function collectExistingImageUrls(product) {
   const urls = new Set();
   if (!product) return urls;
@@ -273,22 +308,87 @@ async function prepareProductChanges({
     if (body.price === undefined || body.price === '') throw new ProductValidationError('Price is required');
     fields.price = parseNumber(body.price, 'Price', { min: 0, max: 100000 });
   }
-  if (body.category !== undefined || !isUpdate) {
-    const category = String(body.category ?? '').trim();
-    if (!ALLOWED_CATEGORIES.includes(category)) throw new ProductValidationError('Please choose a valid category');
-    fields.category = category;
+  const hasTaxonomyInput = body.category !== undefined || body.subcategory !== undefined;
+  let resolvedCategory = null;
+  let taxonomyChanged = false;
+  if (!isUpdate || hasTaxonomyInput) {
+    const rawCategory = body.category !== undefined
+      ? String(body.category ?? '').trim()
+      : String(product?.category || '').trim();
+    if (!rawCategory) throw new ProductValidationError('Please choose a valid category');
+
+    const rawSubcategory = body.subcategory !== undefined ? body.subcategory : product?.subcategory;
+    resolvedCategory = await resolveCategory({ category: rawCategory, subcategory: rawSubcategory });
+    if (!resolvedCategory) throw new ProductValidationError('Please choose a valid category');
+
+    const { top, child, children, subcategoryProvided } = resolvedCategory;
+    const categoryChanged = isUpdate && top.value !== product?.category;
+    if ((!isUpdate || categoryChanged) && top.isActive === false) {
+      throw new ProductValidationError(`${top.name} is not currently available`);
+    }
+    if (children.length > 0) {
+      const canKeepLegacyParentOnly = Boolean(
+        isUpdate &&
+        top.value === product?.category &&
+        !(product?.subcategory || '')
+      );
+      if (!child && !canKeepLegacyParentOnly) {
+        throw new ProductValidationError(`Please choose a valid ${top.name} subcategory`);
+      }
+      if (child) {
+        const childChanged = isUpdate && (product?.subcategory || '') !== child.value;
+        if ((!isUpdate || categoryChanged || childChanged) && child.isActive === false) {
+          throw new ProductValidationError(`${child.name} is not currently available`);
+        }
+      }
+    } else if (subcategoryProvided) {
+      throw new ProductValidationError(`"${String(body.subcategory).trim()}" is not a valid subcategory for ${top.name}`);
+    }
+
+    const nextSubcategory = child ? child.value : '';
+    taxonomyChanged = isUpdate && (
+      top.value !== product?.category || nextSubcategory !== (product?.subcategory || '')
+    );
+    fields.category = top.value;
+    fields.subcategory = nextSubcategory;
   }
+
   if (body.gender !== undefined || !isUpdate) {
     const gender = String(body.gender ?? 'Unisex').trim();
     if (!ALLOWED_GENDERS.includes(gender)) throw new ProductValidationError('Please choose a valid gender');
     fields.gender = gender;
   }
-  if (body.sizes !== undefined || !isUpdate) {
-    const sizes = body.sizes === undefined
-      ? [...DEFAULT_SIZES]
-      : normalizeSizes(body.sizes, { existingSizes: product?.sizes || [] });
-    if (!sizes.length) throw new ProductValidationError('Select at least one size');
-    fields.sizes = sizes;
+
+  if (body.sizes !== undefined || !isUpdate || hasTaxonomyInput) {
+    if (!resolvedCategory) {
+      resolvedCategory = await resolveCategory({
+        category: product?.category,
+        subcategory: product?.subcategory,
+      });
+    }
+    let policy;
+    if (resolvedCategory) {
+      if (resolvedCategory.children.length > 0 && !resolvedCategory.child) {
+        policy = { allowedSizes: legacyAllowedSizes(), defaultSizes: [...DEFAULT_SIZES] };
+      } else {
+        policy = resolveSizePolicyForNodes(resolvedCategory.top, resolvedCategory.child);
+      }
+    } else {
+      policy = { allowedSizes: legacyAllowedSizes(), defaultSizes: [...DEFAULT_SIZES] };
+    }
+
+    let rawSizes = body.sizes;
+    if (rawSizes === undefined && !isUpdate) rawSizes = policy.defaultSizes;
+    if (rawSizes === undefined && hasTaxonomyInput) rawSizes = product?.sizes || [];
+    if (rawSizes !== undefined) {
+      const sizes = normalizeSizes(rawSizes, {
+        existingSizes: taxonomyChanged ? [] : (product?.sizes || []),
+        allowedSizes: policy.allowedSizes,
+        categoryLabel: resolvedCategory?.child?.name || resolvedCategory?.top?.name || '',
+      });
+      if (!sizes.length) throw new ProductValidationError('Select at least one size');
+      fields.sizes = sizes;
+    }
   }
   if (body.stock !== undefined || !isUpdate) {
     fields.stock = parseNumber(body.stock === undefined ? 0 : body.stock, 'Stock count', { min: 0, max: 10000000 });
@@ -315,6 +415,12 @@ async function prepareProductChanges({
     }
     if (body.saleStart !== undefined || !isUpdate) fields.saleStart = parseOptionalDate(body.saleStart, 'Sale start');
     if (body.saleEnd !== undefined || !isUpdate) fields.saleEnd = parseOptionalDate(body.saleEnd, 'Sale end');
+    if (body.tryOnAssetUrl !== undefined || !isUpdate) {
+      fields.tryOnAssetUrl = normalizeOptionalAssetUrl(body.tryOnAssetUrl, 'Try-on asset URL');
+    }
+    if (body.tryOnBottomAssetUrl !== undefined || !isUpdate) {
+      fields.tryOnBottomAssetUrl = normalizeOptionalAssetUrl(body.tryOnBottomAssetUrl, 'Try-on bottom asset URL');
+    }
   }
 
   const variantMode =

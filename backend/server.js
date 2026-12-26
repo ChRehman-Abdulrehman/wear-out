@@ -1,13 +1,26 @@
 require('dotenv').config();
+const { validateEnv } = require('./config/env');
+
+try {
+  validateEnv();
+} catch (err) {
+  console.error(`❌ Environment validation failed: ${err.message}`);
+  process.exit(1);
+}
+
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
+const compression = require('compression');
 const mongoose = require('mongoose');
 
 const Sentry = require('@sentry/node');
 
-const { connectDB } = require('./config/db');
+const { connectDB, getConnectionStatus } = require('./config/db');
 const { ensureAdminExists } = require('./controllers/adminController');
+const { seedDefaultCategories } = require('./services/category.service');
+const telemetry = require('./services/telemetry.service');
+const { protect } = require('./middleware/auth');
 const Courier = require('./models/Courier');
 
 const app = express();
@@ -28,10 +41,16 @@ app.set('trust proxy', 1);
 // Security headers
 app.use(helmet());
 
+// Brotli/gzip response compression for API and static uploads
+app.use(compression({ threshold: 1024 }));
+
 // CORS configuration
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL ? process.env.FRONTEND_URL.split(',') : ['https://wearout.shop', 'https://www.wearout.shop'],
+    origin: (process.env.FRONTEND_URL || 'https://wearout.shop,https://www.wearout.shop')
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean),
     credentials: true,
     maxAge: 86400, // 24 hours preflight cache
   })
@@ -49,6 +68,7 @@ if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 app.use('/uploads', express.static(uploadsDir, { maxAge: '7d' }));
 
 // Routes
+app.use('/api/categories', require('./routes/categories'));
 app.use('/api/products', require('./routes/products'));
 app.use('/api/orders', require('./routes/orders'));
 app.use('/api/reviews', require('./routes/reviews'));
@@ -70,11 +90,15 @@ app.use('/api/settings', require('./routes/settings'));
 // Health check endpoint
 app.get('/api/health', async (req, res) => {
   try {
-    const dbStatus = global.getConnectionStatus || 'unknown';
-    res.json({ ok: true, db: dbStatus });
+    res.json({ ok: true, db: getConnectionStatus(), traceId: req.traceContext?.traceId });
   } catch (err) {
     res.status(500).json({ ok: false, message: 'Health check failed' });
   }
+});
+
+// Latency and tracing metrics (admin only)
+app.get('/api/health/metrics', protect, (req, res) => {
+  res.json({ ok: true, db: getConnectionStatus(), ...telemetry.getMetrics() });
 });
 
 // Sentry error handler - must be after routes
@@ -94,7 +118,7 @@ app.use((err, req, res, next) => {
   const message = process.env.NODE_ENV === 'production' && statusCode >= 500 ? 'Internal server error' : err.message || 'Unknown error';
 
   // Stack traces ONLY in explicit development — never leak otherwise
-const errorDetails = process.env.NODE_ENV === 'development' ? {
+  const errorDetails = process.env.NODE_ENV === 'development' ? {
     error: err.message,
     stack: err.stack,
   } : {};
@@ -131,6 +155,7 @@ const PORT = process.env.PORT || 5000;
 const start = async () => {
   try {
     await connectDB();
+    await seedDefaultCategories();
     await seedCouriers();
     try { await ensureAdminExists(); } catch (e) { console.error('⚠️ ensureAdminExists:', e.message); }
     app.listen(PORT, () => {

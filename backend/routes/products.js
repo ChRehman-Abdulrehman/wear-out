@@ -17,7 +17,8 @@ router.post(
   [
     body('name').isString().trim().notEmpty(),
     body('price').isFloat({ min: 0 }),
-    body('category').isIn(['Shirts', 'Trousers', 'Caps', 'Watches', 'Accessories', 'Shoes', 'Un Stitch', 'Herbals']),
+    body('category').isString().trim().notEmpty(),
+    body('subcategory').optional({ nullable: true }).isString().trim(),
     body('gender').optional().isIn(['Male', 'Female', 'Unisex']),
     body('rating').optional().isFloat({ min: 0, max: 5 }),
   ],

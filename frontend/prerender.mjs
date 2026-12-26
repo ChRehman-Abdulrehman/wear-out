@@ -2,7 +2,7 @@
 // see titles, meta, headings, links and structured data without executing JavaScript.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { CATEGORIES } from './src/categories.js';
+import { CATEGORIES, categoryUrl, findSubcategory, findTopCategory, normalizeCategoryTree } from './src/categories.js';
 import { CATEGORY_SEO, HOME_SEO, SITE_URL, productMetaTitle, productMetaDescription, productSupportCopy, blogMetaTitle } from './src/data/seoContent.mjs';
 import { FAQS } from './src/data/faqs.mjs';
 import { adaptBlogs } from './src/lib/blogCopy.mjs';
@@ -68,7 +68,6 @@ async function fetchAllProducts() {
 
 const pageUrl = (path) => `${SITE}${path === '/' ? '/' : path}`;
 const productUrl = (id) => `${SITE}/product/${id}/`;
-const categoryPath = (slug) => `/${slug}/`;
 const productImage = (product) => flattenProductImages(product)[0] || product?.image || '';
 
 function productListSchema(products) {
@@ -86,52 +85,84 @@ function productListSchema(products) {
   }));
 }
 
-function buildCategoryPage(cat, products) {
-  const seo = CATEGORY_SEO[cat.slug];
-  if (!seo) return null;
+function buildCategoryPage({ top, child = null, products, categories }) {
+  const seo = child ? null : CATEGORY_SEO[top.slug];
+  const label = child?.label || top.label;
+  const path = categoryUrl(top, child);
 
-  const list = products.filter((p) => p.category === cat.value && p.status !== 'draft');
-  const related = (seo.related || [])
-    .map((slug) => CATEGORIES.find((c) => c.slug === slug))
+  const list = products.filter(
+    (p) => p.category === top.value && (!child || p.subcategory === child.value) && p.status !== 'draft'
+  );
+  const related = (seo?.related || [])
+    .map((slug) => categories.find((c) => c.slug === slug))
     .filter(Boolean);
-  const url = pageUrl(categoryPath(cat.slug));
+  const url = pageUrl(path);
   const cover = list.find((p) => productImage(p));
   const image = cover ? productImage(cover) : '';
 
+  const title = child
+    ? child.seoTitle || `${child.label} ${top.label} | Wear Out`
+    : seo?.title || top.seoTitle || `${top.label} Collection | Wear Out`;
+  const desc = child
+    ? child.seoDescription || `Shop ${child.label.toLowerCase()} ${top.label.toLowerCase()} from Wear Out with cash on delivery across Pakistan.`
+    : seo?.description || top.seoDescription || `Shop premium ${top.label.toLowerCase()} from Wear Out with cash on delivery across Pakistan.`;
+  const h1 = child ? child.h1 || `${child.label} ${top.label}` : seo?.h1 || top.h1 || label;
+  const intro = child
+    ? child.intro || `Shop ${child.label.toLowerCase()} from our ${top.label.toLowerCase()} collection.`
+    : seo?.intro || top.intro || 'Premium staples from the Wear Out collection.';
+  const sections = seo?.sections || [];
+
+  const subLinks = (top.children || []).length > 0
+    ? `<h2>Shop ${esc(top.label)} by style</h2><ul>${top.children
+        .map((item) => `<li><a href="${categoryUrl(top, item)}">${esc(item.label)}</a></li>`)
+        .join('')}</ul>`
+    : '';
+  const relatedLinks = related.length > 0
+    ? `<h2>Related categories</h2><ul>${related.map((r) => `<li><a href="${categoryUrl(r)}">${esc(r.label)}</a></li>`).join('')}</ul>`
+    : '';
+  const crumbs = [
+    `<a href="/">Home</a>`,
+    child ? `<a href="${categoryUrl(top)}">${esc(top.label)}</a>` : `<span>${esc(top.label)}</span>`,
+  ];
+  if (child) crumbs.push(`<span>${esc(child.label)}</span>`);
+
   const body = `
-    <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>${esc(cat.label)}</span></nav>
-    <p>${esc(seo.intro)}</p>
-    ${seo.sections.map((section) => `<h2>${esc(section.heading)}</h2><p>${esc(section.text)}</p>`).join('\n')}
-    ${list.length > 0 ? `<h2>Shop ${esc(cat.label)}</h2><ul>${list.slice(0, 20).map((p) => `<li><a href="/product/${esc(p._id)}/">${esc(p.name)}</a></li>`).join('')}</ul>` : ''}
-    ${related.length > 0 ? `<h2>Related categories</h2><ul>${related.map((r) => `<li><a href="${categoryPath(r.slug)}">${esc(r.label)}</a></li>`).join('')}</ul>` : ''}`;
+    <nav aria-label="Breadcrumb">${crumbs.join(' / ')}</nav>
+    <p>${esc(intro)}</p>
+    ${subLinks}
+    ${sections.map((section) => `<h2>${esc(section.heading)}</h2><p>${esc(section.text)}</p>`).join('\n')}
+    ${list.length > 0 ? `<h2>Shop ${esc(label)}</h2><ul>${list.slice(0, 20).map((p) => `<li><a href="/product/${esc(p._id)}/">${esc(p.name)}</a></li>`).join('')}</ul>` : ''}
+    ${relatedLinks}`;
+
+  const breadcrumbItems = [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: pageUrl('/') },
+    { '@type': 'ListItem', position: 2, name: top.label, item: pageUrl(categoryUrl(top)) },
+  ];
+  if (child) {
+    breadcrumbItems.push({ '@type': 'ListItem', position: 3, name: child.label, item: url });
+  }
 
   return {
-    path: categoryPath(cat.slug),
-    title: seo.title,
-    desc: seo.description,
-    h1: seo.h1,
+    path,
+    title,
+    desc,
+    h1,
     body,
     type: 'category',
     image,
-    imageAlt: cover ? `${cover.name} - ${cat.label} collection at Wear Out` : `${cat.label} collection at Wear Out`,
+    imageAlt: cover ? `${cover.name} - ${label} collection at Wear Out` : `${label} collection at Wear Out`,
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: pageUrl('/') },
-            { '@type': 'ListItem', position: 2, name: cat.label, item: url },
-          ],
-        },
+        { '@type': 'BreadcrumbList', itemListElement: breadcrumbItems },
         {
           '@type': 'CollectionPage',
-          name: seo.h1,
-          description: seo.description,
+          name: h1,
+          description: desc,
           url,
           mainEntity: {
             '@type': 'ItemList',
-            name: `${cat.label} Products`,
+            name: `${label} Products`,
             numberOfItems: list.length,
             itemListElement: productListSchema(list),
           },
@@ -141,8 +172,10 @@ function buildCategoryPage(cat, products) {
   };
 }
 
-function buildProductPage(product) {
-  const cat = CATEGORIES.find((c) => c.value === product.category);
+function buildProductPage(product, categories) {
+  const cat = findTopCategory(categories, product.category);
+  const sub = cat && product.subcategory ? findSubcategory(cat, product.subcategory) : null;
+  const productCategoryPath = cat ? categoryUrl(cat, sub) : '';
   const pr = pricing(product);
   const url = pageUrl(`/product/${product._id}/`);
   const description = product.description || `Shop ${product.name} from Wear Out Pakistan with cash on delivery.`;
@@ -150,8 +183,11 @@ function buildProductPage(product) {
   const image = productImage(product);
   const schemaImage = image ? normalizeSocialImage(image).url : undefined;
 
+  const categoryCrumbs = cat
+    ? ` / <a href="${categoryUrl(cat)}">${esc(cat.label)}</a>${sub ? ` / <a href="${productCategoryPath}">${esc(sub.label)}</a>` : ''}`
+    : '';
   const body = `
-    <nav aria-label="Breadcrumb"><a href="/">Home</a>${cat ? ` / <a href="${categoryPath(cat.slug)}">${esc(cat.label)}</a>` : ''} / <span>${esc(product.name)}</span></nav>
+    <nav aria-label="Breadcrumb"><a href="/">Home</a>${categoryCrumbs} / <span>${esc(product.name)}</span></nav>
     <p>${esc(description)}</p>
     ${supportCopy ? `<p>${esc(supportCopy)}</p>` : ''}
     <p>Price: Rs ${esc(pr.current)} - cash on delivery across Pakistan.</p>${SITE_LINKS}`;
@@ -184,12 +220,24 @@ function buildProductPage(product) {
   };
 }
 
-function buildPages(blogs, products) {
+function buildPages(blogs, products, categories = CATEGORIES) {
   const faqBody = `<p>Delivery, COD, sizing, returns and bulk orders — everything answered about shopping at Wear Out Pakistan.</p>
     <h2>Common questions</h2>
     ${FAQS.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('\n')}
     ${SITE_LINKS}`;
   const coverBlog = blogs.find((b) => b.image);
+
+  const homeCategoryList = categories
+    .map((top) => `<li><a href="${categoryUrl(top)}">${esc(top.label)}</a>${
+      top.children?.length
+        ? ` — ${top.children.map((child) => `<a href="${categoryUrl(top, child)}">${esc(child.label)}</a>`).join(', ')}`
+        : ''
+    }</li>`)
+    .join('');
+  const categoryPages = categories.flatMap((top) => [
+    buildCategoryPage({ top, child: null, products, categories }),
+    ...(top.children || []).map((child) => buildCategoryPage({ top, child, products, categories })),
+  ]);
 
   const staticPages = [
     {
@@ -199,7 +247,7 @@ function buildPages(blogs, products) {
       h1: HOME_SEO.h1,
       body: `<p>${esc(HOME_SEO.intro)}</p>
         <h2>Shop Streetwear Categories</h2>
-        <ul>${CATEGORIES.map((c) => `<li><a href="${categoryPath(c.slug)}">${esc(c.label)}</a></li>`).join('')}</ul>
+        <ul>${homeCategoryList}</ul>
         <h2>Why Wear Out?</h2>
         <ul><li>Cash on delivery across Pakistan</li><li>Easy exchange support</li><li>Streetwear fits for everyday outfits</li><li>Bulk and reseller pricing for shopkeepers</li></ul>`,
       type: 'home',
@@ -316,7 +364,7 @@ function buildPages(blogs, products) {
       image: coverBlog?.image || '',
       imageAlt: coverBlog?.title || 'Wear Out streetwear blog',
     },
-    ...CATEGORIES.map((cat) => buildCategoryPage(cat, products)).filter(Boolean),
+    ...categoryPages,
     ...blogs.map((b) => ({
       path: `/blog/${b.slug}/`,
       title: blogMetaTitle(b.title),
@@ -327,7 +375,7 @@ function buildPages(blogs, products) {
       image: b.image || '',
       imageAlt: b.title,
     })),
-    ...products.map((p) => buildProductPage(p)),
+    ...products.map((p) => buildProductPage(p, categories)),
   ];
 
   return staticPages;
@@ -335,7 +383,6 @@ function buildPages(blogs, products) {
 
 function buildSitemap(pages) {
   const skip = new Set(['/home/', '/home-page/', '/hero/', '/wishlist/', '/track/', '/search/', '/cart/', '/checkout/']);
-  const categoryPaths = new Set(CATEGORIES.map((c) => categoryPath(c.slug)));
   const today = new Date().toISOString().slice(0, 10);
   const urls = pages
     .filter((p) => !skip.has(p.path))
@@ -343,7 +390,7 @@ function buildSitemap(pages) {
       const loc = pageUrl(p.path);
       const priority = p.path === '/'
         ? '1.0'
-        : categoryPaths.has(p.path)
+        : p.type === 'category'
           ? '0.9'
           : p.type === 'product'
             ? '0.8'
@@ -446,6 +493,9 @@ async function run() {
   const blogList = (blogRes?.blogs || blogRes || []).filter((b) => b.published !== false);
   const blogs = adaptBlogs(await Promise.all(blogList.map(fetchFullBlog)));
   const products = await fetchAllProducts();
+  const categoryRes = await fetchJson('/categories');
+  const categories = normalizeCategoryTree(categoryRes?.categories);
+  const categoryPageCount = categories.reduce((sum, top) => sum + 1 + (top.children?.length || 0), 0);
 
   if (products.length === 0) {
     console.log('[prerender] warning: API returned no products; product pages/sitemap entries will be missing');
@@ -454,7 +504,7 @@ async function run() {
     console.log('[prerender] warning: API returned no blogs; blog entries will be missing');
   }
 
-  const pages = buildPages(blogs, products);
+  const pages = buildPages(blogs, products, categories);
   let count = 0;
   for (const page of pages) {
     const dir = page.path === '/' ? DIST : join(DIST, page.path.replace(/^\//, ''));
@@ -466,7 +516,7 @@ async function run() {
   const sitemap = buildSitemap(pages);
   writeFileSync(join(DIST, 'sitemap.xml'), sitemap);
 
-  console.log(`[prerender] generated ${count} SEO pages (${blogs.length} blogs, ${products.length} products)`);
+  console.log(`[prerender] generated ${count} SEO pages (${categoryPageCount} category pages, ${blogs.length} blogs, ${products.length} products)`);
   console.log(`[prerender] sitemap.xml written (${(sitemap.match(/<url>/g) || []).length} entries)`);
 }
 

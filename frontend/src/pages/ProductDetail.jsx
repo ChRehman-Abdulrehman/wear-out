@@ -20,7 +20,8 @@ import WhatsAppOrderButton from '../components/WhatsAppOrderButton';
 import { getProductImages } from '../lib/img';
 import { getColorHex, getExtraGalleryImages, getProductColors, isLightHex } from '../lib/productVariants';
 import { pricing } from '../lib/pricing';
-import { categoryLabel, CATEGORIES } from '../categories';
+import { categoryUrl, findSubcategory, findTopCategory } from '../categories';
+import { useCategories } from '../context/CategoryContext';
 import { trackView } from '../lib/recent';
 
 const SHOE_SIZE_TABLE = [
@@ -39,6 +40,7 @@ export default function ProductDetail() {
   const navigate = useNavigate();
   const { addItem } = useCart();
   const config = useConfig();
+  const { categories } = useCategories();
   const [product, setProduct] = useState(null);
   const [size, setSize] = useState('');
   const [color, setColor] = useState('');
@@ -73,7 +75,8 @@ export default function ProductDetail() {
   }
   const isShoes = product.category === 'Shoes';
   const pr = pricing(product);
-  const category = CATEGORIES.find((c) => c.value === product.category);
+  const category = findTopCategory(categories, product.category);
+  const subcategory = category && product.subcategory ? findSubcategory(category, product.subcategory) : null;
   const supportCopy = productSupportCopy(product.name, product.category);
 
   const SHOE_SIZES = ['8', '9', '10', '11', '12'];
@@ -149,8 +152,16 @@ export default function ProductDetail() {
         {category && (
           <>
             <span className="mx-2 text-slate-400">/</span>
-            <Link to={`/${category.slug}/`} className="hover:text-[#FF1F1F] transition-colors">
-              {categoryLabel(product.category)}
+            <Link to={categoryUrl(category)} className="hover:text-[#FF1F1F] transition-colors">
+              {category.label}
+            </Link>
+          </>
+        )}
+        {subcategory && (
+          <>
+            <span className="mx-2 text-slate-400">/</span>
+            <Link to={categoryUrl(category, subcategory)} className="hover:text-[#FF1F1F] transition-colors">
+              {subcategory.label}
             </Link>
           </>
         )}
@@ -169,7 +180,7 @@ export default function ProductDetail() {
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs uppercase tracking-widest text-gold border border-gold/40 px-2 py-1 rounded">
-              {categoryLabel(product.category)}
+              {category?.label || product.category}{subcategory ? ` / ${subcategory.label}` : ''}
             </span>
             <WishlistButton productId={product._id} />
             {product.inStock ? (

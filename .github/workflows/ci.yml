@@ -6,12 +6,32 @@ on:
   pull_request:
     branches: [main, develop]
 
+permissions:
+  contents: read
+
 jobs:
-  backend-lint-test:
-    name: Backend Lint & Test
+  backend-test:
+    name: Backend Test
     runs-on: ubuntu-latest
     env:
       NODE_OPTIONS: --max-old-space-size=512
+      NODE_ENV: test
+      MONGO_URI: mongodb://127.0.0.1:27017/wearout_ci
+      JWT_SECRET: ci-only-admin-jwt-secret-not-for-production
+      SHOPKEEPER_JWT_SECRET: ci-only-seller-jwt-secret-not-for-production
+      ADMIN_EMAIL: ci-admin@wearout.test
+      ADMIN_PASSWORD: ci-admin-password-123
+      FRONTEND_URL: https://wearout.shop
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,21 +41,47 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
 
       - name: Install backend dependencies
         working-directory: backend
         run: npm ci
 
-      - name: Run backend lint
+      - name: Run backend unit tests
         working-directory: backend
-        run: npm run lint || true
+        run: npm run test:unit
 
-      - name: Run backend tests
+      - name: Start backend server
+        working-directory: backend
+        run: |
+          nohup node server.js > server.log 2>&1 &
+          echo $! > server.pid
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://localhost:5000/api/health >/dev/null; then
+              echo "Backend is healthy"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Backend failed to start:"
+          cat server.log
+          exit 1
+
+      - name: Run backend smoke tests
         working-directory: backend
         run: npm test
 
-  frontend-lint-build:
-    name: Frontend Lint & Build
+      - name: Upload backend logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-server-log
+          path: backend/server.log
+          if-no-files-found: ignore
+          retention-days: 3
+
+  frontend-test-build:
+    name: Frontend Test & Build
     runs-on: ubuntu-latest
     env:
       NODE_OPTIONS: --max-old-space-size=512
@@ -48,23 +94,31 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
 
-      - name: Run frontend lint
+      - name: Run frontend tests
         working-directory: frontend
-        run: npm run lint || true
+        run: npm run test:social
 
       - name: Run frontend build
         working-directory: frontend
         run: npm run build
 
+      - name: Upload frontend build
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 1
+
   # Deploy backend to Render only on main branch
   deploy-backend:
     name: Deploy Backend to Render
-    needs: [backend-lint-test, frontend-lint-build]
+    needs: [backend-test, frontend-test-build]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
     environment:
@@ -83,7 +137,7 @@ jobs:
   # Deploy frontend to Netlify only on main branch
   deploy-frontend:
     name: Deploy Frontend to Netlify
-    needs: [frontend-lint-build]
+    needs: [frontend-test-build]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
     environment:
@@ -92,6 +146,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Download frontend build
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
 
       - name: Netlify Deploy
         uses: nwtg8/actions-netlify@v3

@@ -47,6 +47,15 @@ const sellerLoginLimiter = rateLimit({
   message: { message: 'Too many login attempts, please try again later.' },
 });
 
+// Public forms / lookup endpoints: max 30 per 15 min per IP
+const publicFormLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many requests. Please wait a few minutes and try again.' },
+});
+
 // Blog Google Docs import: max 5 per 15 min per IP
 const blogImportLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -62,5 +71,6 @@ module.exports = {
   authLimiter,
   adminLoginLimiter,
   sellerLoginLimiter,
+  publicFormLimiter,
   blogImportLimiter,
 };

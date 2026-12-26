@@ -1,0 +1,38 @@
+name: Database backup
+
+on:
+  schedule:
+    - cron: '15 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check backup secret
+        env:
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+        run: |
+          if [ -z "$MONGO_URI" ]; then
+            echo "MONGO_URI secret is not configured."
+            exit 1
+          fi
+      - name: Dump MongoDB (gzip archive)
+        env:
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+        run: |
+          mkdir -p backups
+          STAMP="$(date -u +%Y%m%d-%H%M%S)"
+          docker run --rm -e MONGO_URI -v "$PWD/backups:/backup" mongo:7 \
+            sh -c 'mongodump --uri="$MONGO_URI" --archive=/backup/wearout-$0.archive.gz --gzip' "$STAMP"
+          ls -lh backups
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wearout-mongo-backup-${{ github.run_id }}
+          path: backups/*.archive.gz
+          retention-days: 30
+          if-no-files-found: error

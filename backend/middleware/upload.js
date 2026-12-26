@@ -1,6 +1,9 @@
 const multer = require('multer');
 const cloudinary = require('cloudinary').v2;
 const { Readable } = require('stream');
+const { CircuitBreaker } = require('../utils/circuitBreaker');
+
+const uploadBreaker = new CircuitBreaker('cloudinary', { failureThreshold: 5, cooldownMs: 30000 });
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -26,9 +29,13 @@ const upload = multer({
 function uploadToCloudinary(file, options = {}) {
   const opts = {
     folder: options.folder || 'wearout/blogs',
-    transformation: options.transformation || [{ width: 1200, height: 630, crop: 'limit' }],
+    timeout: options.timeout || 15000,
+    transformation: options.transformation || [
+      { width: 1200, height: 630, crop: 'limit' },
+      { fetch_format: 'auto', quality: 'auto:good' },
+    ],
   };
-  return new Promise((resolve, reject) => {
+  return uploadBreaker.run(() => new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
       opts,
       (error, result) => {
@@ -37,7 +44,7 @@ function uploadToCloudinary(file, options = {}) {
       }
     );
     Readable.from(file.buffer).pipe(stream);
-  });
+  }));
 }
 
 module.exports = upload;

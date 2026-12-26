@@ -1,5 +1,9 @@
 const Shopkeeper = require('../models/Shopkeeper');
 const { shopkeeperSign } = require('../middleware/shopkeeperAuth');
+const {
+  setSellerSessionCookie,
+  clearSellerSessionCookie,
+} = require('../utils/cookies');
 
 exports.signup = async (req, res) => {
   try {
@@ -7,11 +11,12 @@ exports.signup = async (req, res) => {
     if (!shopName || !ownerName || !phone || !email || !password)
       return res.status(400).json({ message: 'Shop name, owner name, phone, email and password are required' });
 
-    const exists = await Shopkeeper.findOne({ email });
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const exists = await Shopkeeper.findOne({ email: normalizedEmail });
     if (exists) return res.status(400).json({ message: 'Email already registered' });
 
     const shopkeeper = await Shopkeeper.create({
-      shopName, ownerName, phone, email, password,
+      shopName, ownerName, phone, email: normalizedEmail, password,
       city: city || '', address: address || '', cnic: cnic || '',
     });
 
@@ -26,7 +31,8 @@ exports.signup = async (req, res) => {
 
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const { password } = req.body;
     if (!email || !password)
       return res.status(400).json({ message: 'Email and password required' });
 
@@ -43,11 +49,16 @@ exports.login = async (req, res) => {
     if (shopkeeper.status === 'suspended')
       return res.status(403).json({ message: 'Your account has been suspended' });
 
-    const token = shopkeeperSign(shopkeeper);
-    res.json({ token, shopkeeper: { id: shopkeeper._id, shopName: shopkeeper.shopName, ownerName: shopkeeper.ownerName, email: shopkeeper.email, status: shopkeeper.status } });
+    setSellerSessionCookie(res, shopkeeperSign(shopkeeper));
+    res.json({ shopkeeper: { id: shopkeeper._id, shopName: shopkeeper.shopName, ownerName: shopkeeper.ownerName, email: shopkeeper.email, status: shopkeeper.status } });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }
+};
+
+exports.logout = (req, res) => {
+  clearSellerSessionCookie(res);
+  res.json({ message: 'Logged out' });
 };
 
 exports.getProfile = async (req, res) => {

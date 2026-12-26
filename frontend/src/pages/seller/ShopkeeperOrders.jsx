@@ -7,16 +7,15 @@ const STATUSES = ['Order Placed', 'Processing', 'On Delivery', 'Completed', 'Ret
 export default function ShopkeeperOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const token = localStorage.getItem('wearout_seller_token');
 
   const load = () => {
     setLoading(true);
-    api.sellerGetOrders(token).then((r) => setOrders(r.orders || r)).finally(() => setLoading(false));
+    api.sellerGetOrders().then((r) => setOrders(r.orders || r)).finally(() => setLoading(false));
   };
   useEffect(() => { load(); }, []);
 
   const updateStatus = async (id, status) => {
-    await api.sellerUpdateOrderStatus(token, id, status);
+    await api.sellerUpdateOrderStatus(id, status);
     await load();
   };
 

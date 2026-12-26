@@ -1,14 +1,23 @@
-const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const Admin = require('../models/Admin');
 const twoFactor = require('../services/twoFactor');
+const { hashPassword, verifyPassword } = require('../services/password.service');
+const {
+  setAdminSessionCookie,
+  clearAdminSessionCookie,
+} = require('../utils/cookies');
 
 // Ensure a single admin exists, seeded from env on first boot.
 exports.ensureAdminExists = async () => {
   const count = await Admin.countDocuments();
   if (count === 0) {
-    const hash = await bcrypt.hash(process.env.ADMIN_PASSWORD, 12);
-    await Admin.create({ email: process.env.ADMIN_EMAIL, passwordHash: hash });
+    const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const password = process.env.ADMIN_PASSWORD;
+    if (!email || !password) {
+      throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD are required to seed the first admin');
+    }
+    const passwordHash = await hashPassword(password);
+    await Admin.create({ email, passwordHash });
     console.log('Seeded default admin from environment.');
   }
 };
@@ -18,11 +27,19 @@ const signAdminToken = (admin) =>
 
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const { password } = req.body;
     const admin = await Admin.findOne({ email }).select('+twoFactorSecret');
     if (!admin) return res.status(401).json({ message: 'Invalid credentials' });
-    const match = await bcrypt.compare(password, admin.passwordHash);
-    if (!match) return res.status(401).json({ message: 'Invalid credentials' });
+
+    const { valid, needsRehash } = await verifyPassword(password, admin.passwordHash);
+    if (!valid) return res.status(401).json({ message: 'Invalid credentials' });
+
+    if (needsRehash) {
+      admin.passwordHash = await hashPassword(password);
+      await admin.save();
+    }
+
     if (admin.twoFactorEnabled) {
       if (!admin.twoFactorSecret) {
         return res.status(500).json({ message: 'Two-factor authentication is misconfigured. Contact administrator.' });
@@ -30,7 +47,9 @@ exports.login = async (req, res) => {
       const tempToken = jwt.sign({ id: admin._id, role: 'admin_2fa' }, process.env.JWT_SECRET, { expiresIn: '5m' });
       return res.json({ requires2FA: true, tempToken });
     }
-    res.json({ token: signAdminToken(admin), email: admin.email });
+
+    setAdminSessionCookie(res, signAdminToken(admin));
+    res.json({ email: admin.email });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }
@@ -55,10 +74,16 @@ exports.loginVerify2FA = async (req, res) => {
     if (!twoFactor.verifyCode(code, admin.twoFactorSecret)) {
       return res.status(401).json({ message: 'Invalid verification code' });
     }
-    res.json({ token: signAdminToken(admin), email: admin.email });
+    setAdminSessionCookie(res, signAdminToken(admin));
+    res.json({ email: admin.email });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }
+};
+
+exports.logout = (req, res) => {
+  clearAdminSessionCookie(res);
+  res.json({ message: 'Logged out' });
 };
 
 exports.me = async (req, res) => {
@@ -123,8 +148,8 @@ exports.disable2FA = async (req, res) => {
     if (!admin.twoFactorEnabled) {
       return res.status(400).json({ message: 'Two-factor authentication is not enabled.' });
     }
-    const match = await bcrypt.compare(req.body.password, admin.passwordHash);
-    if (!match) return res.status(401).json({ message: 'Invalid password' });
+    const { valid } = await verifyPassword(req.body.password, admin.passwordHash);
+    if (!valid) return res.status(401).json({ message: 'Invalid password' });
     if (!twoFactor.verifyCode(req.body.code, admin.twoFactorSecret)) {
       return res.status(400).json({ message: 'Invalid verification code' });
     }

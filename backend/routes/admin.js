@@ -24,6 +24,7 @@ router.post(
   ctrl.loginVerify2FA
 );
 
+router.post('/logout', ctrl.logout);
 router.get('/config', ctrl.getPublicConfig);
 router.get('/me', protect, ctrl.me);
 

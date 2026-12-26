@@ -1,41 +1,33 @@
 import axios from 'axios';
+import { ADMIN_LOGIN_PATH, SELLER_LOGIN_PATH } from './authPaths';
+import { compressImageFile } from './lib/imageCompression';
 
 const base = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '');
 const BASE = base ? `${base}/api` : '/api';
-const client = axios.create({ baseURL: BASE });
-const sellerClient = axios.create({ baseURL: BASE });
+const client = axios.create({ baseURL: BASE, withCredentials: true, timeout: 20000 });
+const sellerClient = axios.create({ baseURL: BASE, withCredentials: true, timeout: 20000 });
 
-client.interceptors.request.use((config) => {
-  const token = localStorage.getItem('wearout_admin_token');
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
+// Remove legacy localStorage tokens from older builds; sessions now live in
+// httpOnly cookies and are never readable by page JavaScript.
+['wearout_admin_token', 'wearout_admin_email', 'wearout_seller_token', 'wearout_seller'].forEach((key) => {
+  try { localStorage.removeItem(key); } catch { /* storage unavailable */ }
 });
 
 client.interceptors.response.use(
   (res) => res,
   (err) => {
     if (err.response?.status === 401 && window.location.pathname.startsWith('/admin')) {
-      localStorage.removeItem('wearout_admin_token');
-      localStorage.removeItem('wearout_admin_email');
-      window.location.replace('/');
+      window.location.replace(ADMIN_LOGIN_PATH);
     }
     return Promise.reject(err);
   }
 );
 
-sellerClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('wearout_seller_token');
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
-});
-
 sellerClient.interceptors.response.use(
   (res) => res,
   (err) => {
     if (err.response?.status === 401 && window.location.pathname.startsWith('/seller')) {
-      localStorage.removeItem('wearout_seller_token');
-      localStorage.removeItem('wearout_seller');
-      window.location.replace('/');
+      window.location.replace(SELLER_LOGIN_PATH);
     }
     return Promise.reject(err);
   }
@@ -46,12 +38,25 @@ export const api = {
   getConfig: () => client.get('/admin/config').then((r) => r.data),
   getPublicSettings: () => client.get('/settings').then((r) => r.data),
 
+  // categories
+  getCategories: () => client.get('/categories').then((r) => r.data),
+  adminGetCategories: () => client.get('/categories/admin/all').then((r) => r.data),
+  adminCreateCategory: (data) => client.post('/categories', data).then((r) => r.data),
+  adminUpdateCategory: (id, data) => client.put(`/categories/${id}`, data).then((r) => r.data),
+  adminDeleteCategory: (id) => client.delete(`/categories/${id}`).then((r) => r.data),
+  adminReorderCategories: (ids) => client.put('/categories/reorder', { ids }).then((r) => r.data),
+
   // products
   getProducts: (params = {}) => client.get('/products', { params }).then((r) => r.data),
   getProduct: (id) => client.get(`/products/${id}`).then((r) => r.data),
 
   // orders
-  createOrder: (payload) => client.post('/orders', payload).then((r) => r.data),
+  createOrder: (payload, idempotencyKey) => client.post(
+    '/orders',
+    payload,
+    idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined
+  ).then((r) => r.data),
+  getHealthMetrics: () => client.get('/health/metrics').then((r) => r.data),
   getOrder: (id) => client.get(`/orders/${id}`).then((r) => r.data),
 
   // coupons
@@ -81,9 +86,10 @@ export const api = {
   getSettings: () => client.get('/settings').then((r) => r.data),
   adminGetSettings: () => client.get('/settings/admin').then((r) => r.data),
   adminSaveSettings: (data) => client.put('/settings/admin', data).then((r) => r.data),
-  adminUploadSiteImage: (file) => {
+  adminUploadSiteImage: async (file) => {
+    const optimized = await compressImageFile(file);
     const fd = new FormData();
-    fd.append('image', file);
+    fd.append('image', optimized);
     return client.post('/settings/admin/upload', fd, {
       headers: { 'Content-Type': 'multipart/form-data' },
     }).then((r) => r.data);
@@ -97,6 +103,7 @@ export const api = {
   // admin auth
   login: (email, password) => client.post('/admin/login', { email, password }).then((r) => r.data),
   verifyAdmin2FA: (tempToken, code) => client.post('/admin/login/2fa', { tempToken, code }).then((r) => r.data),
+  adminLogout: () => client.post('/admin/logout').then((r) => r.data),
   me: () => client.get('/admin/me').then((r) => r.data),
   admin2FAStatus: () => client.get('/admin/2fa/status').then((r) => r.data),
   admin2FASetup: () => client.post('/admin/2fa/setup').then((r) => r.data),
@@ -143,25 +150,26 @@ export const api = {
   // seller auth
   sellerSignup: (data) => client.post('/seller/signup', data).then((r) => r.data),
   sellerLogin: (email, password) => client.post('/seller/login', { email, password }).then((r) => r.data),
-  sellerGetProfile: (token) => sellerClient.get('/seller/me', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.data),
+  sellerLogout: () => sellerClient.post('/seller/logout').then((r) => r.data),
+  sellerGetProfile: () => sellerClient.get('/seller/me').then((r) => r.data),
 
   // seller products
-  sellerGetProducts: (token) => sellerClient.get('/seller/products', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.data),
-  sellerCreateProduct: (token, formData) =>
-    sellerClient.post('/seller/products', formData, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.data),
-  sellerUpdateProduct: (token, id, formData) =>
-    sellerClient.put(`/seller/products/${id}`, formData, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.data),
-  sellerDeleteProduct: (token, id) => sellerClient.delete(`/seller/products/${id}`, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.data),
-  sellerRequestFeatured: (token, id) => sellerClient.put(`/seller/products/${id}/request-featured`, {}, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.data),
+  sellerGetProducts: (params = {}) => sellerClient.get('/seller/products', { params }).then((r) => r.data),
+  sellerCreateProduct: (formData) =>
+    sellerClient.post('/seller/products', formData).then((r) => r.data),
+  sellerUpdateProduct: (id, formData) =>
+    sellerClient.put(`/seller/products/${id}`, formData).then((r) => r.data),
+  sellerDeleteProduct: (id) => sellerClient.delete(`/seller/products/${id}`).then((r) => r.data),
+  sellerRequestFeatured: (id) => sellerClient.put(`/seller/products/${id}/request-featured`, {}).then((r) => r.data),
 
   // seller orders
-  sellerGetOrders: (token) => sellerClient.get('/seller/orders', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.data),
-  sellerUpdateOrderStatus: (token, id, status) =>
-    sellerClient.put(`/seller/orders/${id}/status`, { status }, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.data),
+  sellerGetOrders: (params = {}) => sellerClient.get('/seller/orders', { params }).then((r) => r.data),
+  sellerUpdateOrderStatus: (id, status) =>
+    sellerClient.put(`/seller/orders/${id}/status`, { status }).then((r) => r.data),
 
   // seller analytics
-  sellerGetDashboard: (token) => sellerClient.get('/seller/analytics', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.data),
-  sellerGetCustomers: (token) => sellerClient.get('/seller/customers', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.data),
+  sellerGetDashboard: () => sellerClient.get('/seller/analytics').then((r) => r.data),
+  sellerGetCustomers: () => sellerClient.get('/seller/customers').then((r) => r.data),
 
   // blog (public)
   getBlogs: (params = {}) => client.get('/blog', { params }).then((r) => r.data),
@@ -173,9 +181,10 @@ export const api = {
   adminCreateBlog: (data) => client.post('/blog/admin', data).then((r) => r.data),
   adminUpdateBlog: (id, data) => client.put(`/blog/admin/${id}`, data).then((r) => r.data),
   adminDeleteBlog: (id) => client.delete(`/blog/admin/${id}`).then((r) => r.data),
-  adminUploadBlogImage: (file) => {
+  adminUploadBlogImage: async (file) => {
+    const optimized = await compressImageFile(file);
     const fd = new FormData();
-    fd.append('image', file);
+    fd.append('image', optimized);
     return client.post('/blog/admin/upload', fd, {
       headers: { 'Content-Type': 'multipart/form-data' },
     }).then((r) => r.data);

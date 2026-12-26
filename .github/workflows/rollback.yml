@@ -1,0 +1,36 @@
+name: Rollback Render deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_id:
+        description: 'Optional Render deploy id (blank = previous successful deploy)'
+        required: false
+        default: ''
+      confirm:
+        description: 'Type rollback to confirm'
+        required: true
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm rollback
+        if: ${{ inputs.confirm != 'rollback' }}
+        run: |
+          echo "Confirmation failed: type rollback to continue."
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Request rollback
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
+          ROLLBACK_DEPLOY_ID: ${{ inputs.deploy_id }}
+        run: node scripts/render-rollback.mjs

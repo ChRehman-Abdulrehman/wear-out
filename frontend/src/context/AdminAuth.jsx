@@ -1,27 +1,43 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import api from '../api';
 
 const AdminAuthContext = createContext(null);
 
 export function AdminAuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem('wearout_admin_token') || null);
-  const [email, setEmail] = useState(() => localStorage.getItem('wearout_admin_email') || null);
+  const [email, setEmail] = useState(null);
+  const [checking, setChecking] = useState(true);
 
-  const login = (tok, mail) => {
-    localStorage.setItem('wearout_admin_token', tok);
-    localStorage.setItem('wearout_admin_email', mail);
-    setToken(tok);
-    setEmail(mail);
-  };
+  useEffect(() => {
+    let active = true;
+    api.me()
+      .then((res) => {
+        if (active) setEmail(res.email || null);
+      })
+      .catch(() => {
+        if (active) setEmail(null);
+      })
+      .finally(() => {
+        if (active) setChecking(false);
+      });
+    return () => { active = false; };
+  }, []);
 
-  const logout = () => {
-    localStorage.removeItem('wearout_admin_token');
-    localStorage.removeItem('wearout_admin_email');
-    setToken(null);
+  const login = useCallback((mail) => {
+    setEmail(mail || null);
+    setChecking(false);
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      await api.adminLogout();
+    } catch {
+      // The cookie is cleared server-side; local state is still reset.
+    }
     setEmail(null);
-  };
+  }, []);
 
   return (
-    <AdminAuthContext.Provider value={{ token, email, isAuthenticated: !!token, login, logout }}>
+    <AdminAuthContext.Provider value={{ email, isAuthenticated: Boolean(email), checking, login, logout }}>
       {children}
     </AdminAuthContext.Provider>
   );

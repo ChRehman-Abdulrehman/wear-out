@@ -6,27 +6,29 @@ export default function ShopkeeperDashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('wearout_seller_token');
-    const shop = JSON.parse(localStorage.getItem('wearout_seller') || '{}');
-    if (!token) return;
-
+    let active = true;
     Promise.all([
-      api.sellerGetProducts(token),
-      api.sellerGetOrders(token),
-    ]).then(([products, orders]) => {
-      const myOrders = Array.isArray(orders) ? orders : [];
-      const revenue = myOrders
+      api.sellerGetProducts(),
+      api.sellerGetOrders(),
+    ]).then(([productsRes, ordersRes]) => {
+      if (!active) return;
+      const products = Array.isArray(productsRes) ? productsRes : (productsRes.products || []);
+      const orders = Array.isArray(ordersRes) ? ordersRes : (ordersRes.orders || []);
+      const revenue = orders
         .filter((o) => o.status === 'Completed')
-        .reduce((sum, o) => sum + (o.total || 0), 0);
+        .reduce((sum, o) => sum + (Number(o.totalAmount ?? o.total) || 0), 0);
       setStats({
-        products: Array.isArray(products) ? products.length : 0,
-        orders: myOrders.length,
+        products: products.length,
+        orders: orders.length,
         revenue,
       });
-    }).finally(() => setLoading(false));
+    }).catch(() => {}).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
   }, []);
 
-  if (loading) return <p className="text-slate-400">Loading dashboard…</p>;
+  if (loading) return <p className="text-slate-400">Loading dashboard.</p>;
 
   return (
     <div>

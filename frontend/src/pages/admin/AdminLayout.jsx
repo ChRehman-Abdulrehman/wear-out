@@ -6,6 +6,7 @@ import SEO from '../../components/SEO';
 const links = [
   { to: '/admin', label: 'Dashboard', end: true },
   { to: '/admin/products', label: 'Products' },
+  { to: '/admin/categories', label: 'Categories' },
   { to: '/admin/home-images', label: 'Home Images' },
   { to: '/admin/announcement', label: 'Announcement' },
   { to: '/admin/orders', label: 'Orders' },
@@ -27,8 +28,8 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/', { replace: true });
   };
 

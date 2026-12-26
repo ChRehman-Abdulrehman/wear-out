@@ -1,5 +1,5 @@
 const winston = require('winston');
-const mongoose = require('mongoose');
+const telemetry = require('./telemetry.service');
 
 // Configure Winston logger for production-grade logging
 const logger = winston.createLogger({
@@ -32,17 +32,27 @@ if (process.env.NODE_ENV !== 'production') {
 // Request logger middleware
 const requestLogger = (req, res, next) => {
   const start = Date.now();
-  const correlationId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const trace = telemetry.startTrace(req, res);
+  const correlationId = trace.traceId;
 
   req.correlationId = correlationId;
-  req.logger = logger.child({ correlationId, path: req.path, method: req.method });
+  req.traceContext = trace;
+  req.logger = logger.child({
+    correlationId,
+    traceId: trace.traceId,
+    spanId: trace.spanId,
+    path: req.path,
+    method: req.method,
+  });
 
   req.logger.info('🟢 Request started');
 
   res.on('finish', () => {
     const duration = Date.now() - start;
+    telemetry.finishTrace(req, res, trace, duration);
     req.logger.info(
-      `🔴 Request finished: ${req.method} ${req.path} -> ${res.statusCode} in ${duration}ms`
+      `🔴 Request finished: ${req.method} ${req.path} -> ${res.statusCode} in ${duration}ms`,
+      { durationMs: duration, statusCode: res.statusCode }
     );
   });
 
@@ -56,6 +66,8 @@ const errorLogger = (err, req, res, next) => {
     error: err.message,
     stack: err.stack,
     correlationId,
+    traceId: req.traceContext?.traceId,
+    spanId: req.traceContext?.spanId,
     path: req.path,
     method: req.method,
     ip: req.ip,

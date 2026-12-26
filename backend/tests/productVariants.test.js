@@ -16,7 +16,8 @@ function baseBody(overrides = {}) {
     description: 'Fleece hoodie',
     price: '3500',
     category: 'Shirts',
-    sizes: 'S,M,L,10,60',
+    subcategory: 'fleece',
+    sizes: 'S,M,L,XL,XXL',
     gender: 'Unisex',
     stock: '0',
     inStock: 'true',
@@ -108,7 +109,9 @@ test('creates a colored product with color photos, gallery photos and flattened 
   });
 
   assert.equal(uploadFiles.calls.length, 1);
-  assert.deepEqual(fields.sizes, ['S', 'M', 'L', '10', '60']);
+  assert.deepEqual(fields.sizes, ['S', 'M', 'L', 'XL', 'XXL']);
+  assert.equal(fields.category, 'Shirts');
+  assert.equal(fields.subcategory, 'fleece');
   assert.equal(fields.price, 3500);
   assert.equal(fields.stock, 0);
   assert.equal(fields.inStock, true);

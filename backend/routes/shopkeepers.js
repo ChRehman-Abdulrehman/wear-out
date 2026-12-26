@@ -29,6 +29,8 @@ router.post(
   ctrl.login
 );
 
+router.post('/logout', ctrl.logout);
+
 // Shopkeeper protected
 router.get('/me', shopkeeperProtect, ctrl.getProfile);
 

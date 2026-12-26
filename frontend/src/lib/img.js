@@ -1,6 +1,6 @@
-import { flattenProductImages } from './productVariants';
+import { flattenProductImages } from './productVariants.js';
 
-export const API_BASE = import.meta.env.VITE_API_BASE || '';
+export const API_BASE = import.meta.env?.VITE_API_BASE || '';
 
 // Optimized delivery URL for product/blog images
 export function imgUrl(image, width = 800) {

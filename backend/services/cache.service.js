@@ -4,6 +4,7 @@ let redisClient = null;
 let redisAvailable = false;
 
 function getRedis() {
+  if (process.env.CACHE_DISABLED === 'true') return null;
   if (!redisClient && redisAvailable !== 'disabled') {
     const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
     redisClient = new Redis(redisUrl, {
@@ -64,6 +65,35 @@ async function invalidate(pattern) {
   } catch (err) {}
 }
 
+// Raw JSON helpers used by shared idempotency and coordination features.
+async function getJson(key) {
+  const redis = getRedis();
+  if (!redis || redisAvailable !== true) return null;
+  try {
+    const cached = await Promise.race([
+      redis.get(key),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('redis-timeout')), 500)),
+    ]);
+    return cached !== null ? JSON.parse(cached) : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+async function setJson(key, value, ttlSeconds) {
+  const redis = getRedis();
+  if (!redis || redisAvailable !== true) return false;
+  try {
+    await Promise.race([
+      redis.setex(key, ttlSeconds, JSON.stringify(value)),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('redis-timeout')), 500)),
+    ]);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
 // Close Redis connection on app shutdown
 async function closeRedis() {
   if (redisClient) {
@@ -72,4 +102,4 @@ async function closeRedis() {
   }
 }
 
-module.exports = { getOrSet, invalidate, closeRedis };
+module.exports = { getOrSet, getJson, setJson, invalidate, closeRedis };
