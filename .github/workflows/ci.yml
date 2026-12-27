@@ -181,49 +181,32 @@ jobs:
           echo "::error::Render deploy did not go live in time"
           exit 1
 
+      - name: Setup Node.js for migration
+        if: contains(github.event.head_commit.message, '[migrate-trousers]')
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
       - name: Move Cotton Pants products to Trousers page
         if: contains(github.event.head_commit.message, '[migrate-trousers]')
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
           RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
         run: |
-          create_code=$(curl -sS -o /tmp/render-job-create.json -w "%{http_code}" -X POST "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/jobs" \
-            -H "Authorization: Bearer ${RENDER_API_KEY}" \
-            -H "Content-Type: application/json" \
-            -d '{"startCommand":"node scripts/move-cotton-pants-to-trousers.js --apply"}')
-          response=$(cat /tmp/render-job-create.json)
-          if [ "$create_code" != "201" ] && [ "$create_code" != "200" ]; then
-            echo "::error::Render job creation failed (HTTP ${create_code}): ${response}"
+          cd backend
+          npm ci --omit=dev --no-audit --no-fund
+          env_vars=$(curl --fail-with-body -sS "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/env-vars?limit=100" \
+            -H "Authorization: Bearer ${RENDER_API_KEY}")
+          mongo_uri=$(printf '%s' "$env_vars" | jq -r '.[] | .envVar? | select(.key? == "MONGO_URI") | .value?' | head -n 1)
+          if [ -z "$mongo_uri" ] || [ "$mongo_uri" = "null" ]; then
+            echo "::error::MONGO_URI is not configured on Render"
             exit 1
           fi
-          job_id=$(printf '%s' "$response" | jq -r '.id // empty')
-          if [ -z "$job_id" ]; then
-            echo "::error::Render did not return a job id: ${response}"
-            exit 1
-          fi
-          echo "Render migration job started: ${job_id}"
-          for attempt in $(seq 1 30); do
-            sleep 5
-            detail=$(curl --fail-with-body -sS "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/jobs/${job_id}" \
-              -H "Authorization: Bearer ${RENDER_API_KEY}")
-            status=$(printf '%s' "$detail" | jq -r '.status // empty')
-            echo "Render migration job ${job_id}: ${status} (attempt ${attempt})"
-            case "$status" in
-              succeeded) exit 0 ;;
-              failed|canceled)
-                echo "::error::Render migration job ended with status ${status}"
-                owner_id=$(curl -fsS "https://api.render.com/v1/owners" -H "Authorization: Bearer ${RENDER_API_KEY}" | jq -r '.[0].owner.id // empty' || true)
-                if [ -n "$owner_id" ]; then
-                  curl -fsS "https://api.render.com/v1/logs?ownerId=${owner_id}&resource=${RENDER_SERVICE_ID}&limit=60&direction=backward" \
-                    -H "Authorization: Bearer ${RENDER_API_KEY}" \
-                    | jq -r '.logs[]? | "\(.timestamp) \(.message)"' || true
-                fi
-                exit 1
-                ;;
-            esac
-          done
-          echo "::error::Render migration job did not finish in time"
-          exit 1
+          echo "::add-mask::${mongo_uri}"
+          MONGO_URI="$mongo_uri" node scripts/move-cotton-pants-to-trousers.js --apply
+          sleep 65
 
   # Deploy frontend to Netlify only on main branch
   deploy-frontend:
