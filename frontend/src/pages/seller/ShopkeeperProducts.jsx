@@ -52,9 +52,7 @@ export default function ShopkeeperProducts() {
       setMsg('Error: Please wait for the selected images to finish optimizing');
       return;
     }
-    const original = editing ? products.find((p) => p._id === editing) : null;
-    const allowParentOnly = Boolean(original && original.category === form.category && !original.subcategory);
-    const validationError = validateProductForm(form, categories, { allowParentOnly });
+    const validationError = validateProductForm(form, categories);
     if (validationError) {
       setMsg('Error: ' + validationError);
       return;
@@ -110,7 +108,7 @@ export default function ShopkeeperProducts() {
           </select>
           {selectedTop?.children?.length > 0 && (
             <select aria-label="Subcategory" className="input-field" value={form.subcategory} onChange={onSubcategoryChange}>
-              <option value="">Select {selectedTop.label} subcategory</option>
+              <option value="">{selectedTop.label} (main page - no subcategory)</option>
               {selectedTop.children.map((child) => (
                 <option key={child.slug} value={child.value}>{child.label}</option>
               ))}

@@ -22,6 +22,7 @@ function DropdownChevron({ open }) {
 function NavDropdown({
   id,
   label,
+  to,
   links,
   children,
   align = 'left',
@@ -35,7 +36,7 @@ function NavDropdown({
   const isOpen = openMenu === id;
   return (
     <div
-      className="relative"
+      className="relative flex items-center"
       data-nav-item
       onMouseEnter={() => setOpenMenu(id)}
       onMouseLeave={() => setOpenMenu(null)}
@@ -44,9 +45,20 @@ function NavDropdown({
         if (!event.currentTarget.contains(event.relatedTarget)) setOpenMenu(null);
       }}
     >
+      {to && (
+        <NavLink
+          to={to}
+          end
+          className={({ isActive }) => `${dropdownBtn} ${isActive ? 'bg-[#FF1F1F] text-white font-semibold' : ''}`}
+          onClick={() => { setOpenMenu(null); setOpen(false); }}
+        >
+          {label}
+        </NavLink>
+      )}
       <button
         type="button"
-        className={dropdownBtn}
+        className={`${dropdownBtn} ${to ? '!px-1.5 -ml-1' : ''}`}
+        aria-label={to ? `Show ${label} menu` : undefined}
         aria-expanded={isOpen}
         aria-haspopup="true"
         aria-controls={`nav-menu-${id}`}
@@ -63,7 +75,7 @@ function NavDropdown({
           }
         }}
       >
-        {label}
+        {!to && label}
         <DropdownChevron open={isOpen} />
       </button>
       <div
@@ -154,6 +166,7 @@ export default function Navbar() {
                 key={cat.slug}
                 id={cat.slug}
                 label={cat.label}
+                to={categoryUrl(cat)}
                 widthClass="min-w-[190px]"
               >
                 <NavLink
@@ -299,16 +312,26 @@ export default function Navbar() {
               }
               return (
                 <div key={cat.slug}>
-                  <button
-                    type="button"
-                    className={`${linkClass({ isActive: false })} w-full justify-between`}
-                    aria-expanded={isExpanded}
-                    aria-controls={`mobile-${cat.slug}`}
-                    onClick={() => setMobileGroup(isExpanded ? null : cat.slug)}
-                  >
-                    {cat.label}
-                    <DropdownChevron open={isExpanded} />
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <NavLink
+                      to={categoryUrl(cat)}
+                      end
+                      className={linkClass}
+                      onClick={() => { setOpen(false); setMobileGroup(null); }}
+                    >
+                      {cat.label}
+                    </NavLink>
+                    <button
+                      type="button"
+                      className={`${linkClass({ isActive: false })} !px-2`}
+                      aria-label={`Show ${cat.label} subcategories`}
+                      aria-expanded={isExpanded}
+                      aria-controls={`mobile-${cat.slug}`}
+                      onClick={() => setMobileGroup(isExpanded ? null : cat.slug)}
+                    >
+                      <DropdownChevron open={isExpanded} />
+                    </button>
+                  </div>
                   {isExpanded && (
                     <div id={`mobile-${cat.slug}`} className="pl-3 border-l border-white/10 ml-3 my-1 flex flex-col gap-1">
                       <NavLink to={categoryUrl(cat)} end className={linkClass} onClick={() => setOpen(false)}>

@@ -132,16 +132,13 @@ export function productToForm(product, categories = CATEGORIES) {
   };
 }
 
-export function validateProductForm(form, categories = CATEGORIES, { allowParentOnly = false } = {}) {
+export function validateProductForm(form, categories = CATEGORIES) {
   if (!form.name?.trim()) return 'Product name is required';
   if (form.price === '' || form.price === null || form.price === undefined) return 'Price is required';
   if (Number(form.price) < 0 || !Number.isFinite(Number(form.price))) return 'Enter a valid price';
 
   const top = findTopCategory(categories, form.category);
   if (!top) return 'Select a valid category';
-  if (top.children?.length > 0 && !form.subcategory && !allowParentOnly) {
-    return `Select a ${top.label} subcategory`;
-  }
   if (form.subcategory) {
     const child = findSubcategory(top, form.subcategory);
     if (!child) return `Select a valid ${top.label} subcategory`;
@@ -150,10 +147,6 @@ export function validateProductForm(form, categories = CATEGORIES, { allowParent
   if (!Array.isArray(form.sizes) || form.sizes.length === 0) return 'Select at least one size';
   const policy = getSizePolicy(top, form.subcategory, categories);
   const allowed = new Set(policy.allowedSizes);
-  if (!form.subcategory && top.children?.length > 0) {
-    for (const size of SIZE_LABELS) allowed.add(size);
-    for (let n = 10; n <= 60; n += 1) allowed.add(String(n));
-  }
   const invalid = form.sizes.find((size) => !allowed.has(String(size)));
   if (invalid) return `Size "${invalid}" is not available for ${top.label}. Select a valid ${top.label} size.`;
 

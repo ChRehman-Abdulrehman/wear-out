@@ -181,6 +181,45 @@ jobs:
           echo "::error::Render deploy did not go live in time"
           exit 1
 
+      - name: Move Cotton Pants products to Trousers page
+        if: contains(github.event.head_commit.message, '[migrate-trousers]')
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
+        run: |
+          response=$(curl --fail-with-body -sS -X POST "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/jobs" \
+            -H "Authorization: Bearer ${RENDER_API_KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{"startCommand":"node scripts/move-cotton-pants-to-trousers.js --apply"}')
+          job_id=$(printf '%s' "$response" | jq -r '.id // empty')
+          if [ -z "$job_id" ]; then
+            echo "::error::Render did not return a job id"
+            exit 1
+          fi
+          echo "Render migration job started: ${job_id}"
+          for attempt in $(seq 1 30); do
+            sleep 5
+            detail=$(curl --fail-with-body -sS "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/jobs/${job_id}" \
+              -H "Authorization: Bearer ${RENDER_API_KEY}")
+            status=$(printf '%s' "$detail" | jq -r '.status // empty')
+            echo "Render migration job ${job_id}: ${status} (attempt ${attempt})"
+            case "$status" in
+              succeeded) exit 0 ;;
+              failed|canceled)
+                echo "::error::Render migration job ended with status ${status}"
+                owner_id=$(curl -fsS "https://api.render.com/v1/owners" -H "Authorization: Bearer ${RENDER_API_KEY}" | jq -r '.[0].owner.id // empty' || true)
+                if [ -n "$owner_id" ]; then
+                  curl -fsS "https://api.render.com/v1/logs?ownerId=${owner_id}&resource=${RENDER_SERVICE_ID}&limit=60&direction=backward" \
+                    -H "Authorization: Bearer ${RENDER_API_KEY}" \
+                    | jq -r '.logs[]? | "\(.timestamp) \(.message)"' || true
+                fi
+                exit 1
+                ;;
+            esac
+          done
+          echo "::error::Render migration job did not finish in time"
+          exit 1
+
   # Deploy frontend to Netlify only on main branch
   deploy-frontend:
     name: Deploy Frontend to Netlify

@@ -559,6 +559,38 @@ test('seller mode ignores admin-only fields and required values are validated', 
   );
 });
 
+test('products can be created directly on a parent category with its size policy', async () => {
+  const fields = await prepareProductChanges({
+    body: baseBody({
+      name: 'Wide Leg Trouser',
+      category: 'Trousers',
+      subcategory: '',
+      sizes: '28,30,32',
+    }),
+    uploadFiles: fakeUploader(),
+  });
+  assert.equal(fields.category, 'Trousers');
+  assert.equal(fields.subcategory, '');
+  assert.deepEqual(fields.sizes, ['28', '30', '32']);
+
+  await rejectsWith(
+    () =>
+      prepareProductChanges({
+        body: baseBody({ category: 'Trousers', subcategory: '', sizes: 'S,M' }),
+        uploadFiles: fakeUploader(),
+      }),
+    /not allowed for Trousers/
+  );
+  await rejectsWith(
+    () =>
+      prepareProductChanges({
+        body: baseBody({ category: 'Trousers', subcategory: 'not-a-real-child' }),
+        uploadFiles: fakeUploader(),
+      }),
+    /valid Trousers subcategory/
+  );
+});
+
 test('admin mode accepts sale fields and active sale dates', async () => {
   const fields = await prepareProductChanges({
     body: baseBody({

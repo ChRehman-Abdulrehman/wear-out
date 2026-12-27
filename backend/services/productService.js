@@ -326,23 +326,16 @@ async function prepareProductChanges({
     if ((!isUpdate || categoryChanged) && top.isActive === false) {
       throw new ProductValidationError(`${top.name} is not currently available`);
     }
-    if (children.length > 0) {
-      const canKeepLegacyParentOnly = Boolean(
-        isUpdate &&
-        top.value === product?.category &&
-        !(product?.subcategory || '')
-      );
-      if (!child && !canKeepLegacyParentOnly) {
-        throw new ProductValidationError(`Please choose a valid ${top.name} subcategory`);
-      }
-      if (child) {
-        const childChanged = isUpdate && (product?.subcategory || '') !== child.value;
-        if ((!isUpdate || categoryChanged || childChanged) && child.isActive === false) {
-          throw new ProductValidationError(`${child.name} is not currently available`);
-        }
+    if (child) {
+      const childChanged = isUpdate && (product?.subcategory || '') !== child.value;
+      if ((!isUpdate || categoryChanged || childChanged) && child.isActive === false) {
+        throw new ProductValidationError(`${child.name} is not currently available`);
       }
     } else if (subcategoryProvided) {
-      throw new ProductValidationError(`"${String(body.subcategory).trim()}" is not a valid subcategory for ${top.name}`);
+      if (children.length === 0) {
+        throw new ProductValidationError(`"${String(rawSubcategory).trim()}" is not a valid subcategory for ${top.name}`);
+      }
+      throw new ProductValidationError(`Please choose a valid ${top.name} subcategory`);
     }
 
     const nextSubcategory = child ? child.value : '';
@@ -368,11 +361,15 @@ async function prepareProductChanges({
     }
     let policy;
     if (resolvedCategory) {
-      if (resolvedCategory.children.length > 0 && !resolvedCategory.child) {
-        policy = { allowedSizes: legacyAllowedSizes(), defaultSizes: [...DEFAULT_SIZES] };
-      } else {
-        policy = resolveSizePolicyForNodes(resolvedCategory.top, resolvedCategory.child);
-      }
+      const keepLegacyParentPolicy = Boolean(
+        isUpdate &&
+        !taxonomyChanged &&
+        resolvedCategory.children.length > 0 &&
+        !resolvedCategory.child
+      );
+      policy = keepLegacyParentPolicy
+        ? { allowedSizes: legacyAllowedSizes(), defaultSizes: [...DEFAULT_SIZES] }
+        : resolveSizePolicyForNodes(resolvedCategory.top, resolvedCategory.child);
     } else {
       policy = { allowedSizes: legacyAllowedSizes(), defaultSizes: [...DEFAULT_SIZES] };
     }
