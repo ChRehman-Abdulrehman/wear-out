@@ -74,26 +74,26 @@
   force = true
 
 [[redirects]]
-  from = "/shirts"
-  to = "/hoodies/"
+  from = "/hoodies"
+  to = "/winter-wear/"
   status = 301
   force = true
 
 [[redirects]]
-  from = "/shirts/"
-  to = "/hoodies/"
+  from = "/hoodies/"
+  to = "/winter-wear/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/blog/oversized-shirts-pakistan-style-guide"
-  to = "/hoodies/"
+  to = "/winter-wear/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/blog/oversized-shirts-pakistan-style-guide/"
-  to = "/hoodies/"
+  to = "/winter-wear/"
   status = 301
   force = true
 
