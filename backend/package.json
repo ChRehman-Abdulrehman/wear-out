@@ -13,7 +13,9 @@
     "test:importer": "node --test tests/googleDocsImport.test.js",
     "test:products": "node --test tests/productVariants.test.js",
     "migrate:trousers": "node scripts/move-cotton-pants-to-trousers.js --apply",
-    "migrate:trousers:dry": "node scripts/move-cotton-pants-to-trousers.js"
+    "migrate:trousers:dry": "node scripts/move-cotton-pants-to-trousers.js",
+    "migrate:taxonomy": "node scripts/sync-taxonomy-hierarchy.js --apply",
+    "migrate:taxonomy:dry": "node scripts/sync-taxonomy-hierarchy.js"
   },
   "dependencies": {
     "@sentry/node": "^11.4.0",

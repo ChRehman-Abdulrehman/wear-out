@@ -308,7 +308,8 @@ async function prepareProductChanges({
     if (body.price === undefined || body.price === '') throw new ProductValidationError('Price is required');
     fields.price = parseNumber(body.price, 'Price', { min: 0, max: 100000 });
   }
-  const hasTaxonomyInput = body.category !== undefined || body.subcategory !== undefined;
+  const hasTaxonomyInput =
+    body.category !== undefined || body.subcategory !== undefined || body.subSubcategory !== undefined;
   let resolvedCategory = null;
   let taxonomyChanged = false;
   if (!isUpdate || hasTaxonomyInput) {
@@ -318,10 +319,23 @@ async function prepareProductChanges({
     if (!rawCategory) throw new ProductValidationError('Please choose a valid category');
 
     const rawSubcategory = body.subcategory !== undefined ? body.subcategory : product?.subcategory;
-    resolvedCategory = await resolveCategory({ category: rawCategory, subcategory: rawSubcategory });
+    const rawSubSubcategory = body.subSubcategory !== undefined ? body.subSubcategory : product?.subSubcategory;
+    resolvedCategory = await resolveCategory({
+      category: rawCategory,
+      subcategory: rawSubcategory,
+      subSubcategory: rawSubSubcategory,
+    });
     if (!resolvedCategory) throw new ProductValidationError('Please choose a valid category');
 
-    const { top, child, children, subcategoryProvided } = resolvedCategory;
+    const {
+      top,
+      child,
+      grandchild,
+      children,
+      grandchildren,
+      subcategoryProvided,
+      subSubcategoryProvided,
+    } = resolvedCategory;
     const categoryChanged = isUpdate && top.value !== product?.category;
     if ((!isUpdate || categoryChanged) && top.isActive === false) {
       throw new ProductValidationError(`${top.name} is not currently available`);
@@ -333,17 +347,40 @@ async function prepareProductChanges({
       }
     } else if (subcategoryProvided) {
       if (children.length === 0) {
-        throw new ProductValidationError(`"${String(rawSubcategory).trim()}" is not a valid subcategory for ${top.name}`);
+        throw new ProductValidationError(`"${String(rawSubcategory).trim()}" is not a valid subcategory for ${top.value}`);
       }
-      throw new ProductValidationError(`Please choose a valid ${top.name} subcategory`);
+      throw new ProductValidationError(`Please choose a valid ${top.value} subcategory`);
+    } else if (subSubcategoryProvided) {
+      throw new ProductValidationError(`Please choose a ${top.value} subcategory before choosing a sub-subcategory`);
+    }
+
+    if (child) {
+      if (grandchild) {
+        const grandchildChanged = isUpdate && (product?.subSubcategory || '') !== grandchild.value;
+        const childChanged = isUpdate && (product?.subcategory || '') !== child.value;
+        if ((!isUpdate || categoryChanged || childChanged || grandchildChanged) && grandchild.isActive === false) {
+          throw new ProductValidationError(`${grandchild.name} is not currently available`);
+        }
+      } else if (subSubcategoryProvided) {
+        if (grandchildren.length === 0) {
+          throw new ProductValidationError(
+            `"${String(rawSubSubcategory).trim()}" is not a valid sub-subcategory for ${child.name}`
+          );
+        }
+        throw new ProductValidationError(`Please choose a valid ${child.name} sub-subcategory`);
+      }
     }
 
     const nextSubcategory = child ? child.value : '';
+    const nextSubSubcategory = grandchild ? grandchild.value : '';
     taxonomyChanged = isUpdate && (
-      top.value !== product?.category || nextSubcategory !== (product?.subcategory || '')
+      top.value !== product?.category ||
+      nextSubcategory !== (product?.subcategory || '') ||
+      nextSubSubcategory !== (product?.subSubcategory || '')
     );
     fields.category = top.value;
     fields.subcategory = nextSubcategory;
+    fields.subSubcategory = nextSubSubcategory;
   }
 
   if (body.gender !== undefined || !isUpdate) {
@@ -357,19 +394,22 @@ async function prepareProductChanges({
       resolvedCategory = await resolveCategory({
         category: product?.category,
         subcategory: product?.subcategory,
+        subSubcategory: product?.subSubcategory,
       });
     }
     let policy;
     if (resolvedCategory) {
+      const missingChildLevel = !resolvedCategory.child && resolvedCategory.children.length > 0;
+      const missingGrandchildLevel =
+        Boolean(resolvedCategory.child) &&
+        !resolvedCategory.grandchild &&
+        resolvedCategory.grandchildren.length > 0;
       const keepLegacyParentPolicy = Boolean(
-        isUpdate &&
-        !taxonomyChanged &&
-        resolvedCategory.children.length > 0 &&
-        !resolvedCategory.child
+        isUpdate && !taxonomyChanged && (missingChildLevel || missingGrandchildLevel)
       );
       policy = keepLegacyParentPolicy
         ? { allowedSizes: legacyAllowedSizes(), defaultSizes: [...DEFAULT_SIZES] }
-        : resolveSizePolicyForNodes(resolvedCategory.top, resolvedCategory.child);
+        : resolveSizePolicyForNodes(resolvedCategory.top, resolvedCategory.child, resolvedCategory.grandchild);
     } else {
       policy = { allowedSizes: legacyAllowedSizes(), defaultSizes: [...DEFAULT_SIZES] };
     }
@@ -381,7 +421,11 @@ async function prepareProductChanges({
       const sizes = normalizeSizes(rawSizes, {
         existingSizes: taxonomyChanged ? [] : (product?.sizes || []),
         allowedSizes: policy.allowedSizes,
-        categoryLabel: resolvedCategory?.child?.name || resolvedCategory?.top?.name || '',
+        categoryLabel:
+          resolvedCategory?.grandchild?.name ||
+          resolvedCategory?.child?.name ||
+          resolvedCategory?.top?.value ||
+          '',
       });
       if (!sizes.length) throw new ProductValidationError('Select at least one size');
       fields.sizes = sizes;
@@ -575,8 +619,8 @@ function sendProductError(res, err) {
 async function invalidateProductCaches(productId) {
   await Promise.allSettled([
     invalidate('products:list:*'),
-    invalidate('products:featured'),
-    invalidate(`product:${productId}`),
+    invalidate('products:featured*'),
+    invalidate(`product:v2:${productId}`),
   ]);
 }
 

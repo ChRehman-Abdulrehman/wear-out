@@ -24,10 +24,10 @@ export default function Hero({ image }) {
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <Link
-            to="/hoodies/"
+            to="/shirts/"
             className="px-8 py-3 bg-[#FF1F1F] border border-[#FF1F1F] text-white text-[10px] uppercase tracking-widest font-medium hover:bg-[#CC0000] hover:border-[#CC0000] transition-colors duration-200"
           >
-            Shop Hoodies
+            Shop Shirts
           </Link>
           <Link
             to="/shoes/"

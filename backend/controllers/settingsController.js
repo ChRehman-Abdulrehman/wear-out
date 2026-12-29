@@ -2,7 +2,7 @@ const Settings = require('../models/Settings');
 
 const PUBLIC_KEYS = ['deliveryCharge', 'freeShippingThreshold', 'saleBanner', 'homeImages', 'announcement', 'sideAnnouncement'];
 
-const HOME_IMAGE_KEYS = ['hero', 'newArrivals', 'shoes', 'shirts', 'unstitch', 'trousers', 'accessories'];
+const HOME_IMAGE_KEYS = ['hero', 'newArrivals', 'shoes', 'shirts', 'winterWear', 'unstitch', 'trousers', 'accessories'];
 
 function sanitizeSideAnnouncement(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null;

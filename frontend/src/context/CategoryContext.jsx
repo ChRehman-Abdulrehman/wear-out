@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import api from '../api';
-import { CATEGORIES, normalizeCategoryPayload } from '../categories';
+import { CATEGORIES, DEFAULT_PREVIOUS_SLUGS, normalizeCategoryPayload } from '../categories';
 
 const CategoryContext = createContext({
   categories: CATEGORIES,
-  previousSlugs: {},
+  previousSlugs: DEFAULT_PREVIOUS_SLUGS,
   loading: false,
   refresh: async () => {},
 });
@@ -12,7 +12,7 @@ const CategoryContext = createContext({
 export function CategoryProvider({ children }) {
   const [state, setState] = useState({
     categories: CATEGORIES,
-    previousSlugs: {},
+    previousSlugs: DEFAULT_PREVIOUS_SLUGS,
     loading: true,
   });
 
@@ -20,11 +20,15 @@ export function CategoryProvider({ children }) {
     try {
       const data = await api.getCategories();
       const payload = normalizeCategoryPayload(data);
-      setState({ ...payload, loading: false });
-      return payload;
+      const merged = {
+        ...payload,
+        previousSlugs: { ...DEFAULT_PREVIOUS_SLUGS, ...payload.previousSlugs },
+      };
+      setState({ ...merged, loading: false });
+      return merged;
     } catch {
-      setState((prev) => ({ ...prev, loading: false }));
-      return { categories: CATEGORIES, previousSlugs: {} };
+      setState((prev) => ({ ...prev, loading: false, previousSlugs: DEFAULT_PREVIOUS_SLUGS }));
+      return { categories: CATEGORIES, previousSlugs: DEFAULT_PREVIOUS_SLUGS };
     }
   }, []);
 

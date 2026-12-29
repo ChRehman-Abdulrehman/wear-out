@@ -6,7 +6,13 @@ import {
   SIZE_LABELS,
 } from './productVariants';
 import { MAX_UPLOAD_BYTES } from './imageCompression';
-import { CATEGORIES, findSubcategory, findTopCategory, getSizePolicy } from '../categories';
+import {
+  CATEGORIES,
+  findSubcategory,
+  findSubSubcategory,
+  findTopCategory,
+  getSizePolicy,
+} from '../categories';
 
 let colorKeySeed = 0;
 
@@ -27,26 +33,28 @@ export function createColorRow(partial = {}) {
 }
 
 export function defaultCategorySelection(categories = CATEGORIES) {
-  const hoodies = findTopCategory(categories, 'Shirts');
-  const top = hoodies || categories[0] || null;
+  const shirts = findTopCategory(categories, 'Shirts');
+  const top = shirts || categories[0] || null;
   return {
     category: top?.value || 'Shirts',
     subcategory: top?.children?.length ? top.children[0].value : '',
+    subSubcategory: '',
   };
 }
 
 export function createEmptyProductForm(categories = CATEGORIES) {
   const selection = defaultCategorySelection(categories);
-  const policy = getSizePolicy(selection.category, selection.subcategory, categories);
+  const policy = getSizePolicy(selection.category, selection.subcategory, categories, selection.subSubcategory);
   return {
     name: '',
     description: '',
     price: '',
     salePrice: '',
-    saleStart: '',
-    saleEnd: '',
+    hasSaleEnd: false,
+    saleEndDate: '',
     category: selection.category,
     subcategory: selection.subcategory,
+    subSubcategory: selection.subSubcategory,
     sizes: [...policy.defaultSizes],
     inStock: true,
     stock: 0,
@@ -61,25 +69,75 @@ export function createEmptyProductForm(categories = CATEGORIES) {
   };
 }
 
-export function categorySelectionPatch(categories, categoryValue, subcategoryValue = '') {
+export function categorySelectionPatch(categories, categoryValue, subcategoryValue = '', subSubcategoryValue = '') {
   const top = findTopCategory(categories, categoryValue);
-  if (!top) return { category: categoryValue, subcategory: '', sizes: [...SIZE_LABELS] };
+  if (!top) {
+    return { category: categoryValue, subcategory: '', subSubcategory: '', sizes: [...SIZE_LABELS] };
+  }
   const child = subcategoryValue ? findSubcategory(top, subcategoryValue) : null;
-  const resolvedSub = top.children?.length ? child?.value || '' : '';
-  const policy = getSizePolicy(top, resolvedSub, categories);
+  const resolvedSub = child ? child.value : '';
+  const subSubcategory =
+    child && subSubcategoryValue ? findSubSubcategory(child, subSubcategoryValue)?.value || '' : '';
+  const policy = getSizePolicy(top, resolvedSub, categories, subSubcategory);
   return {
     category: top.value,
     subcategory: resolvedSub,
+    subSubcategory,
     sizes: [...policy.defaultSizes],
   };
 }
 
-export function toDateTimeLocal(value) {
+export function toDateInput(value) {
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   const pad = (n) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export function todayDateInput(now = new Date()) {
+  return toDateInput(now);
+}
+
+export function endOfDayISO(dateValue) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateValue || '').trim());
+  if (!match) return '';
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(year, month - 1, day, 23, 59, 59, 999);
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return '';
+  }
+  return date.toISOString();
+}
+
+export function discountSummary(form) {
+  const regular = Number(form?.price);
+  const rawSale = form?.salePrice;
+  const hasSaleInput = rawSale !== '' && rawSale !== null && rawSale !== undefined && Number(rawSale) > 0;
+  const sale = Number(rawSale);
+  const valid =
+    Boolean(hasSaleInput) &&
+    Number.isFinite(regular) &&
+    Number.isFinite(sale) &&
+    regular > 0 &&
+    sale > 0 &&
+    sale < regular;
+  if (!valid) return { active: false, saves: 0, percent: 0, message: '' };
+  const saves = Math.round((regular - sale) * 100) / 100;
+  const percent = Math.round((saves / regular) * 100);
+  return {
+    active: true,
+    saves,
+    percent,
+    message: `Customer saves Rs ${saves.toLocaleString('en-PK')} · ${percent}% off`,
+  };
 }
 
 export function productToForm(product, categories = CATEGORIES) {
@@ -98,17 +156,25 @@ export function productToForm(product, categories = CATEGORIES) {
 
   const top = findTopCategory(categories, product.category || '');
   const child = top && product.subcategory ? findSubcategory(top, product.subcategory) : null;
-  const policy = getSizePolicy(product.category || 'Shirts', child?.value || '', categories);
+  const grandchild =
+    child && product.subSubcategory ? findSubSubcategory(child, product.subSubcategory) : null;
+  const policy = getSizePolicy(
+    top || product.category || 'Shirts',
+    child?.value || '',
+    categories,
+    grandchild?.value || ''
+  );
 
   return {
     name: product.name || '',
     description: product.description || '',
     price: product.price ?? '',
-    salePrice: product.salePrice || '',
-    saleStart: toDateTimeLocal(product.saleStart),
-    saleEnd: toDateTimeLocal(product.saleEnd),
+    salePrice: product.salePrice ? product.salePrice : '',
+    hasSaleEnd: Boolean(product.saleEnd),
+    saleEndDate: product.saleEnd ? toDateInput(product.saleEnd) : '',
     category: top?.value || product.category || 'Shirts',
     subcategory: child?.value || '',
+    subSubcategory: grandchild?.value || '',
     sizes:
       Array.isArray(product.sizes) && product.sizes.length > 0
         ? product.sizes.map(String)
@@ -137,15 +203,30 @@ export function validateProductForm(form, categories = CATEGORIES) {
   if (form.price === '' || form.price === null || form.price === undefined) return 'Price is required';
   if (Number(form.price) < 0 || !Number.isFinite(Number(form.price))) return 'Enter a valid price';
 
+  const rawSale = form.salePrice;
+  if (rawSale !== '' && rawSale !== null && rawSale !== undefined) {
+    const sale = Number(rawSale);
+    if (!Number.isFinite(sale) || sale < 0) return 'Enter a valid discounted price';
+    if (sale > 0 && sale >= Number(form.price)) {
+      return 'Discounted price must be lower than the regular price';
+    }
+  }
+  if (form.hasSaleEnd) {
+    if (!endOfDayISO(form.saleEndDate)) return 'Choose a valid last day for the discount';
+  }
+
   const top = findTopCategory(categories, form.category);
   if (!top) return 'Select a valid category';
-  if (form.subcategory) {
-    const child = findSubcategory(top, form.subcategory);
-    if (!child) return `Select a valid ${top.label} subcategory`;
+  const child = form.subcategory ? findSubcategory(top, form.subcategory) : null;
+  if (form.subcategory && !child) return `Select a valid ${top.label} subcategory`;
+  if (form.subSubcategory) {
+    if (!child) return `Select a ${top.label} subcategory before choosing a sub-subcategory`;
+    const grandchild = findSubSubcategory(child, form.subSubcategory);
+    if (!grandchild) return `Select a valid ${child.label} sub-subcategory`;
   }
 
   if (!Array.isArray(form.sizes) || form.sizes.length === 0) return 'Select at least one size';
-  const policy = getSizePolicy(top, form.subcategory, categories);
+  const policy = getSizePolicy(top, child?.value || '', categories, form.subSubcategory || '');
   const allowed = new Set(policy.allowedSizes);
   const invalid = form.sizes.find((size) => !allowed.has(String(size)));
   if (invalid) return `Size "${invalid}" is not available for ${top.label}. Select a valid ${top.label} size.`;
@@ -194,6 +275,7 @@ export function buildProductFormData(form, { includeSale = false } = {}) {
   fd.append('price', form.price);
   fd.append('category', form.category);
   fd.append('subcategory', form.subcategory || '');
+  fd.append('subSubcategory', form.subSubcategory || '');
   fd.append('sizes', (form.sizes || []).join(','));
   fd.append('gender', form.gender);
   fd.append('inStock', form.inStock ? 'true' : 'false');
@@ -201,9 +283,9 @@ export function buildProductFormData(form, { includeSale = false } = {}) {
   fd.append('tryOnAssetUrl', form.tryOnAssetUrl || '');
   fd.append('tryOnBottomAssetUrl', form.tryOnBottomAssetUrl || '');
   if (includeSale) {
-    fd.append('salePrice', form.salePrice === '' ? 0 : form.salePrice);
-    fd.append('saleStart', form.saleStart || '');
-    fd.append('saleEnd', form.saleEnd || '');
+    fd.append('salePrice', form.salePrice === '' || form.salePrice === null || form.salePrice === undefined ? 0 : form.salePrice);
+    fd.append('saleStart', '');
+    fd.append('saleEnd', form.hasSaleEnd && form.saleEndDate ? endOfDayISO(form.saleEndDate) : '');
     fd.append('featured', form.featured ? 'true' : 'false');
     fd.append('rating', form.rating ?? 0);
   }

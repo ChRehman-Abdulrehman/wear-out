@@ -2,7 +2,14 @@
 // see titles, meta, headings, links and structured data without executing JavaScript.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { CATEGORIES, categoryUrl, findSubcategory, findTopCategory, normalizeCategoryTree } from './src/categories.js';
+import {
+  CATEGORIES,
+  categoryUrl,
+  findSubcategory,
+  findSubSubcategory,
+  findTopCategory,
+  normalizeCategoryTree,
+} from './src/categories.js';
 import { CATEGORY_SEO, HOME_SEO, SITE_URL, productMetaTitle, productMetaDescription, productSupportCopy, blogMetaTitle } from './src/data/seoContent.mjs';
 import { FAQS } from './src/data/faqs.mjs';
 import { adaptBlogs } from './src/lib/blogCopy.mjs';
@@ -21,7 +28,7 @@ const SITE = SITE_URL;
 
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const SITE_LINKS = `<nav aria-label="Explore Wear Out"><a href="/">Home</a> | <a href="/hoodies/">Hoodies</a> | <a href="/trousers/">Trousers</a> | <a href="/caps/">Caps</a> | <a href="/shoes/">Shoes</a> | <a href="/watches/">Watches</a> | <a href="/accessories/">Accessories</a> | <a href="/unstitch/">Un Stitch</a> | <a href="/herbals/">Herbals</a> | <a href="/about/">About</a> | <a href="/blog/">Blog</a> | <a href="/contact/">Contact</a> | <a href="/faq/">FAQ</a></nav>`;
+const SITE_LINKS = `<nav aria-label="Explore Wear Out"><a href="/">Home</a> | <a href="/shirts/">Shirts</a> | <a href="/trousers/">Pants / Trousers</a> | <a href="/winter-wear/">Winter Wear</a> | <a href="/shoes/">Shoes</a> | <a href="/caps/">Caps</a> | <a href="/watches/">Watches</a> | <a href="/accessories/">Accessories</a> | <a href="/unstitch/">Un Stitch</a> | <a href="/herbals/">Herbals</a> | <a href="/bulk-orders/">Bulk Orders</a> | <a href="/about/">About</a> | <a href="/blog/">Blog</a> | <a href="/contact/">Contact</a> | <a href="/faq/">FAQ</a></nav>`;
 
 async function api(path) {
   for (const base of API_CANDIDATES) {
@@ -66,6 +73,22 @@ async function fetchAllProducts() {
   return all;
 }
 
+function hasCurrentTaxonomy(tree) {
+  const find = (items, slug) => (items || []).find((item) => item.slug === slug);
+  const hasPath = (topSlug, childSlug, subSlug) => {
+    const top = find(tree, topSlug);
+    const child = top && find(top.children, childSlug);
+    return Boolean(child && (!subSlug || find(child.children, subSlug)));
+  };
+  return (
+    hasPath('shirts', 't-shirts', 'graphic-tees') &&
+    hasPath('trousers', 'jeans', 'slim-fit') &&
+    hasPath('winter-wear', 'jackets', 'puffer-jackets') &&
+    hasPath('shoes') &&
+    !find(tree, 'hoodies')
+  );
+}
+
 const pageUrl = (path) => `${SITE}${path === '/' ? '/' : path}`;
 const productUrl = (id) => `${SITE}/product/${id}/`;
 const productImage = (product) => flattenProductImages(product)[0] || product?.image || '';
@@ -85,13 +108,17 @@ function productListSchema(products) {
   }));
 }
 
-function buildCategoryPage({ top, child = null, products, categories }) {
+function buildCategoryPage({ top, child = null, subSubcategory = null, products, categories }) {
   const seo = child ? null : CATEGORY_SEO[top.slug];
-  const label = child?.label || top.label;
-  const path = categoryUrl(top, child);
+  const label = subSubcategory?.label || child?.label || top.label;
+  const path = categoryUrl(top, child, subSubcategory);
 
   const list = products.filter(
-    (p) => p.category === top.value && (!child || p.subcategory === child.value) && p.status !== 'draft'
+    (p) =>
+      p.category === top.value &&
+      (!child || p.subcategory === child.value) &&
+      (!subSubcategory || p.subSubcategory === subSubcategory.value) &&
+      p.status !== 'draft'
   );
   const related = (seo?.related || [])
     .map((slug) => categories.find((c) => c.slug === slug))
@@ -100,36 +127,60 @@ function buildCategoryPage({ top, child = null, products, categories }) {
   const cover = list.find((p) => productImage(p));
   const image = cover ? productImage(cover) : '';
 
-  const title = child
-    ? child.seoTitle || `${child.label} ${top.label} | Wear Out`
-    : seo?.title || top.seoTitle || `${top.label} Collection | Wear Out`;
-  const desc = child
-    ? child.seoDescription || `Shop ${child.label.toLowerCase()} ${top.label.toLowerCase()} from Wear Out with cash on delivery across Pakistan.`
-    : seo?.description || top.seoDescription || `Shop premium ${top.label.toLowerCase()} from Wear Out with cash on delivery across Pakistan.`;
-  const h1 = child ? child.h1 || `${child.label} ${top.label}` : seo?.h1 || top.h1 || label;
-  const intro = child
-    ? child.intro || `Shop ${child.label.toLowerCase()} from our ${top.label.toLowerCase()} collection.`
-    : seo?.intro || top.intro || 'Premium staples from the Wear Out collection.';
+  const title = subSubcategory
+    ? subSubcategory.seoTitle || `${subSubcategory.label} ${child.label} | Wear Out`
+    : child
+      ? child.seoTitle || `${child.label} ${top.label} | Wear Out`
+      : seo?.title || top.seoTitle || `${top.label} Collection | Wear Out`;
+  const desc = subSubcategory
+    ? subSubcategory.seoDescription ||
+      `Shop ${subSubcategory.label.toLowerCase()} ${child.label.toLowerCase()} from Wear Out with cash on delivery across Pakistan.`
+    : child
+      ? child.seoDescription || `Shop ${child.label.toLowerCase()} ${top.label.toLowerCase()} from Wear Out with cash on delivery across Pakistan.`
+      : seo?.description || top.seoDescription || `Shop premium ${top.label.toLowerCase()} from Wear Out with cash on delivery across Pakistan.`;
+  const h1 = subSubcategory
+    ? subSubcategory.h1 || `${subSubcategory.label} ${child.label}`
+    : child
+      ? child.h1 || `${child.label} ${top.label}`
+      : seo?.h1 || top.h1 || label;
+  const intro = subSubcategory
+    ? subSubcategory.intro || `Shop ${subSubcategory.label.toLowerCase()} from our ${child.label.toLowerCase()} collection.`
+    : child
+      ? child.intro || `Shop ${child.label.toLowerCase()} from our ${top.label.toLowerCase()} collection.`
+      : seo?.intro || top.intro || 'Premium staples from the Wear Out collection.';
   const sections = seo?.sections || [];
 
-  const subLinks = (top.children || []).length > 0
+  const childLinks = (top.children || []).length > 0
     ? `<h2>Shop ${esc(top.label)} by style</h2><ul>${top.children
         .map((item) => `<li><a href="${categoryUrl(top, item)}">${esc(item.label)}</a></li>`)
+        .join('')}</ul>`
+    : '';
+  const grandchildLinks = child?.children?.length > 0
+    ? `<h2>Shop ${esc(child.label)} by style</h2><ul>${child.children
+        .map((item) => `<li><a href="${categoryUrl(top, child, item)}">${esc(item.label)}</a></li>`)
         .join('')}</ul>`
     : '';
   const relatedLinks = related.length > 0
     ? `<h2>Related categories</h2><ul>${related.map((r) => `<li><a href="${categoryUrl(r)}">${esc(r.label)}</a></li>`).join('')}</ul>`
     : '';
-  const crumbs = [
-    `<a href="/">Home</a>`,
-    child ? `<a href="${categoryUrl(top)}">${esc(top.label)}</a>` : `<span>${esc(top.label)}</span>`,
-  ];
-  if (child) crumbs.push(`<span>${esc(child.label)}</span>`);
+  const crumbs = [`<a href="/">Home</a>`];
+  if (!child) {
+    crumbs.push(`<span>${esc(top.label)}</span>`);
+  } else {
+    crumbs.push(`<a href="${categoryUrl(top)}">${esc(top.label)}</a>`);
+    if (!subSubcategory) {
+      crumbs.push(`<span>${esc(child.label)}</span>`);
+    } else {
+      crumbs.push(`<a href="${categoryUrl(top, child)}">${esc(child.label)}</a>`);
+      crumbs.push(`<span>${esc(subSubcategory.label)}</span>`);
+    }
+  }
 
   const body = `
     <nav aria-label="Breadcrumb">${crumbs.join(' / ')}</nav>
     <p>${esc(intro)}</p>
-    ${subLinks}
+    ${childLinks}
+    ${grandchildLinks}
     ${sections.map((section) => `<h2>${esc(section.heading)}</h2><p>${esc(section.text)}</p>`).join('\n')}
     ${list.length > 0 ? `<h2>Shop ${esc(label)}</h2><ul>${list.slice(0, 20).map((p) => `<li><a href="/product/${esc(p._id)}/">${esc(p.name)}</a></li>`).join('')}</ul>` : ''}
     ${relatedLinks}`;
@@ -139,7 +190,10 @@ function buildCategoryPage({ top, child = null, products, categories }) {
     { '@type': 'ListItem', position: 2, name: top.label, item: pageUrl(categoryUrl(top)) },
   ];
   if (child) {
-    breadcrumbItems.push({ '@type': 'ListItem', position: 3, name: child.label, item: url });
+    breadcrumbItems.push({ '@type': 'ListItem', position: 3, name: child.label, item: pageUrl(categoryUrl(top, child)) });
+  }
+  if (subSubcategory) {
+    breadcrumbItems.push({ '@type': 'ListItem', position: 4, name: subSubcategory.label, item: url });
   }
 
   return {
@@ -175,7 +229,7 @@ function buildCategoryPage({ top, child = null, products, categories }) {
 function buildProductPage(product, categories) {
   const cat = findTopCategory(categories, product.category);
   const sub = cat && product.subcategory ? findSubcategory(cat, product.subcategory) : null;
-  const productCategoryPath = cat ? categoryUrl(cat, sub) : '';
+  const grand = sub && product.subSubcategory ? findSubSubcategory(sub, product.subSubcategory) : null;
   const pr = pricing(product);
   const url = pageUrl(`/product/${product._id}/`);
   const description = product.description || `Shop ${product.name} from Wear Out Pakistan with cash on delivery.`;
@@ -184,7 +238,9 @@ function buildProductPage(product, categories) {
   const schemaImage = image ? normalizeSocialImage(image).url : undefined;
 
   const categoryCrumbs = cat
-    ? ` / <a href="${categoryUrl(cat)}">${esc(cat.label)}</a>${sub ? ` / <a href="${productCategoryPath}">${esc(sub.label)}</a>` : ''}`
+    ? ` / <a href="${categoryUrl(cat)}">${esc(cat.label)}</a>${sub ? ` / <a href="${categoryUrl(cat, sub)}">${esc(sub.label)}</a>` : ''}${
+        grand ? ` / <a href="${categoryUrl(cat, sub, grand)}">${esc(grand.label)}</a>` : ''
+      }`
     : '';
   const body = `
     <nav aria-label="Breadcrumb"><a href="/">Home</a>${categoryCrumbs} / <span>${esc(product.name)}</span></nav>
@@ -236,7 +292,12 @@ function buildPages(blogs, products, categories = CATEGORIES) {
     .join('');
   const categoryPages = categories.flatMap((top) => [
     buildCategoryPage({ top, child: null, products, categories }),
-    ...(top.children || []).map((child) => buildCategoryPage({ top, child, products, categories })),
+    ...(top.children || []).flatMap((child) => [
+      buildCategoryPage({ top, child, products, categories }),
+      ...(child.children || []).map((subSubcategory) =>
+        buildCategoryPage({ top, child, subSubcategory, products, categories })
+      ),
+    ]),
   ]);
 
   const staticPages = [
@@ -256,7 +317,7 @@ function buildPages(blogs, products, categories = CATEGORIES) {
     {
       path: '/home-page/',
       title: 'Wear Out - Streetwear Hero',
-      desc: 'Streetwear that speaks. Bold fits, clean lines. Shop premium hoodies, trousers, caps, watches, accessories, shoes & unstitched fabric.',
+      desc: 'Streetwear that speaks. Bold fits, clean lines. Shop premium shirts, pants, winter wear, shoes, caps, watches, accessories & unstitched fabric.',
       h1: 'WEAR OUT',
       body: `<p>Streetwear that speaks. Bold fits, clean lines.</p>${SITE_LINKS}`,
       type: 'home',
@@ -265,7 +326,7 @@ function buildPages(blogs, products, categories = CATEGORIES) {
     {
       path: '/hero/',
       title: 'Wear Out - Streetwear Hero',
-      desc: 'Streetwear that speaks. Bold fits, clean lines. Shop premium hoodies, trousers, caps, watches, accessories, shoes & unstitched fabric.',
+      desc: 'Streetwear that speaks. Bold fits, clean lines. Shop premium shirts, pants, winter wear, shoes, caps, watches, accessories & unstitched fabric.',
       h1: 'WEAR OUT',
       body: `<p>Streetwear that speaks. Bold fits, clean lines.</p>${SITE_LINKS}`,
       type: 'home',
@@ -313,7 +374,7 @@ function buildPages(blogs, products, categories = CATEGORIES) {
       title: 'Search | Wear Out',
       desc: 'Search Wear Out - premium streetwear in Pakistan.',
       h1: 'SEARCH',
-      body: `<p>Search Wear Out for hoodies, trousers, shoes, caps, watches and accessories.</p>${SITE_LINKS}`,
+      body: `<p>Search Wear Out for shirts, pants, winter wear, shoes, caps, watches and accessories.</p>${SITE_LINKS}`,
       robots: 'noindex, follow',
     },
     {
@@ -350,7 +411,7 @@ function buildPages(blogs, products, categories = CATEGORIES) {
     {
       path: '/wishlist/',
       title: 'My Wishlist — Wear Out Pakistan | Saved Streetwear',
-      desc: 'Save your favourite Wear Out streetwear pieces in one place. Keep track of hoodies, trousers, sneakers, caps and accessories before you order with cash on delivery.',
+      desc: 'Save your favourite Wear Out streetwear pieces in one place. Keep track of shirts, pants, winter wear, sneakers, caps and accessories before you order with cash on delivery.',
       h1: 'WISHLIST',
       body: `<p>Save the fits you love and come back when you are ready — COD available on every order.</p>${SITE_LINKS}`,
       robots: 'noindex, follow',
@@ -358,7 +419,7 @@ function buildPages(blogs, products, categories = CATEGORIES) {
     {
       path: '/blog/',
       title: 'Streetwear Blog Pakistan — Style Guides & Tips | Wear Out',
-      desc: 'Read streetwear style guides, outfit ideas and buying tips for Pakistan from the Wear Out blog. Explore practical advice for hoodies, trousers, shoes and more.',
+      desc: 'Read streetwear style guides, outfit ideas and buying tips for Pakistan from the Wear Out blog. Explore practical advice for shirts, pants, winter wear, shoes and more.',
       h1: 'BLOG',
       body: `<p>Style guides, outfit ideas and smart shopping tips for Pakistani streetwear.</p><ul>${blogs.slice(0, 12).map((b) => `<li><a href="/blog/${esc(b.slug)}/">${esc(b.title)}</a></li>`).join('')}</ul>${SITE_LINKS}`,
       image: coverBlog?.image || '',
@@ -494,8 +555,18 @@ async function run() {
   const blogs = adaptBlogs(await Promise.all(blogList.map(fetchFullBlog)));
   const products = await fetchAllProducts();
   const categoryRes = await fetchJson('/categories');
-  const categories = normalizeCategoryTree(categoryRes?.categories);
-  const categoryPageCount = categories.reduce((sum, top) => sum + 1 + (top.children?.length || 0), 0);
+  const fetchedCategories = normalizeCategoryTree(categoryRes?.categories);
+  const categories = hasCurrentTaxonomy(fetchedCategories) ? fetchedCategories : CATEGORIES;
+  if (!hasCurrentTaxonomy(fetchedCategories)) {
+    console.log('[prerender] API taxonomy is not updated yet; using bundled 3-level category tree');
+  }
+  const categoryPageCount = categories.reduce(
+    (sum, top) =>
+      sum +
+      1 +
+      (top.children || []).reduce((childSum, child) => childSum + 1 + (child.children?.length || 0), 0),
+    0
+  );
 
   if (products.length === 0) {
     console.log('[prerender] warning: API returned no products; product pages/sitemap entries will be missing');

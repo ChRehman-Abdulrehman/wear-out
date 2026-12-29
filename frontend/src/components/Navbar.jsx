@@ -1,4 +1,4 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useRef, useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../lib/wishlist';
@@ -19,6 +19,27 @@ function DropdownChevron({ open }) {
   );
 }
 
+function DropdownLink({ to, label, nested = false, onNavigate }) {
+  return (
+    <NavLink
+      to={to}
+      end={nested}
+      onClick={onNavigate}
+      className={({ isActive }) =>
+        `block whitespace-nowrap py-1.5 text-sm transition-colors focus:outline-none ${
+          nested ? 'pl-3 pr-3 text-[13px]' : 'px-3'
+        } ${
+          isActive
+            ? 'bg-white/10 text-white font-semibold'
+            : 'text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white focus:bg-white/10 focus:text-white'
+        }`
+      }
+    >
+      {label}
+    </NavLink>
+  );
+}
+
 function NavDropdown({
   id,
   label,
@@ -26,12 +47,14 @@ function NavDropdown({
   links,
   children,
   align = 'left',
-  widthClass = 'min-w-[140px]',
+  widthClass = 'min-w-[150px]',
   openMenu,
   setOpenMenu,
   setOpen,
   menuRefs,
   dropdownBtn,
+  onNavigate,
+  panelClass = '',
 }) {
   const isOpen = openMenu === id;
   return (
@@ -48,16 +71,15 @@ function NavDropdown({
       {to && (
         <NavLink
           to={to}
-          end
           className={({ isActive }) => `${dropdownBtn} ${isActive ? 'bg-[#FF1F1F] text-white font-semibold' : ''}`}
-          onClick={() => { setOpenMenu(null); setOpen(false); }}
+          onClick={onNavigate}
         >
           {label}
         </NavLink>
       )}
       <button
         type="button"
-        className={`${dropdownBtn} ${to ? '!px-1.5 -ml-1' : ''}`}
+        className={`${dropdownBtn} ${to ? '!px-1.5 -ml-1' : ''} ${isOpen ? 'bg-white/10 text-white' : ''}`}
         aria-label={to ? `Show ${label} menu` : undefined}
         aria-expanded={isOpen}
         aria-haspopup="true"
@@ -89,16 +111,11 @@ function NavDropdown({
           }
         }}
       >
-        <div className={`bg-[#2B2B2B] border border-white/10 rounded-md shadow-lg py-1 ${widthClass}`}>
+        <div
+          className={`bg-[#2B2B2B] border border-white/10 rounded-md shadow-lg py-1 max-h-[min(75vh,560px)] overflow-y-auto ${widthClass} ${panelClass}`}
+        >
           {children || links.map((link) => (
-            <Link
-              key={`${link.to}-${link.label}`}
-              to={link.to}
-              onClick={() => { setOpenMenu(null); setOpen(false); }}
-              className="block whitespace-nowrap px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white focus:bg-white/10 focus:text-white focus:outline-none"
-            >
-              {link.label}
-            </Link>
+            <DropdownLink key={`${link.to}-${link.label}`} to={link.to} label={link.label} onNavigate={onNavigate} />
           ))}
         </div>
       </div>
@@ -117,6 +134,7 @@ export default function Navbar() {
   const [query, setQuery] = useState('');
   const menuRefs = useRef({});
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const onSearch = (e) => {
     e.preventDefault();
@@ -133,7 +151,16 @@ export default function Navbar() {
   const accessoryCategories = categories.filter(
     (cat) => cat.navGroup === 'accessories'
   );
-  const clothCategories = primaryCategories.filter((cat) => cat.children?.length > 0);
+  const accessoryLinks = [
+    ...accessoryCategories.map((cat) => ({ to: categoryUrl(cat), label: cat.label })),
+    { to: '/bulk-orders/', label: 'Bulk Orders' },
+  ];
+
+  const isPrefixActive = (to) => {
+    const base = String(to || '').replace(/\/+$/, '');
+    const current = String(pathname || '').replace(/\/+$/, '');
+    return current === base || current.startsWith(`${base}/`);
+  };
 
   const linkClass = ({ isActive }) =>
     `px-3 py-1.5 text-xs uppercase tracking-wide rounded-md transition-all duration-200 whitespace-nowrap h-[31px] flex items-center ${
@@ -145,18 +172,25 @@ export default function Navbar() {
   const dropdownBtn =
     'px-3 py-1.5 text-xs uppercase tracking-wide rounded-md transition-all duration-200 whitespace-nowrap h-[31px] flex items-center text-[#E8E8E8]/75 hover:text-white hover:bg-white/10';
 
-  const dropdownProps = { openMenu, setOpenMenu, setOpen, menuRefs, dropdownBtn };
+  const dropdownProps = {
+    openMenu,
+    setOpenMenu,
+    setOpen,
+    menuRefs,
+    dropdownBtn,
+    onNavigate: () => { setOpenMenu(null); setOpen(false); },
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-[#2B2B2B]/95 backdrop-blur border-b border-[#FF1F1F]/25">
-      <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-16 nav-shell">
+      <div className="max-w-[1440px] mx-auto px-4 flex items-center justify-between h-16 nav-shell">
         <Link to="/" className="flex items-center gap-2" aria-label="Wear Out home">
           <img src="/assets/logo.webp" alt="Wearout - Premium Streetwear in Pakistan" className="h-11 w-auto" fetchpriority="high" />
         </Link>
 
-        <nav className="hidden md:flex items-center gap-1.5" aria-label="Main navigation">
+        <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
           <NavLink to="/" end className={linkClass}>
-            Home Page
+            Home
           </NavLink>
 
           {primaryCategories.map((cat) =>
@@ -167,24 +201,41 @@ export default function Navbar() {
                 id={cat.slug}
                 label={cat.label}
                 to={categoryUrl(cat)}
-                widthClass="min-w-[190px]"
+                widthClass="min-w-[230px]"
               >
                 <NavLink
                   to={categoryUrl(cat)}
-                  onClick={() => { setOpenMenu(null); setOpen(false); }}
-                  className="block px-3 py-1.5 text-sm text-white/95 hover:bg-white/10 focus:bg-white/10 focus:outline-none border-b border-white/10 mb-1"
+                  end
+                  onClick={dropdownProps.onNavigate}
+                  className={({ isActive }) =>
+                    `block px-3 py-1.5 text-sm hover:bg-white/10 focus:bg-white/10 focus:outline-none border-b border-white/10 mb-1 ${
+                      isActive ? 'text-white font-semibold bg-white/10' : 'text-white/95'
+                    }`
+                  }
                 >
                   All {cat.label}
                 </NavLink>
                 {cat.children.map((child) => (
-                  <NavLink
-                    key={child.slug}
-                    to={categoryUrl(cat, child)}
-                    onClick={() => { setOpenMenu(null); setOpen(false); }}
-                    className="block px-3 py-1.5 text-sm text-[#E8E8E8]/85 hover:bg-white/10 hover:text-white focus:bg-white/10 focus:text-white focus:outline-none"
-                  >
-                    {child.label}
-                  </NavLink>
+                  <div key={child.slug}>
+                    <DropdownLink
+                      to={categoryUrl(cat, child)}
+                      label={child.label}
+                      onNavigate={dropdownProps.onNavigate}
+                    />
+                    {child.children?.length > 0 && (
+                      <div className="ml-4 border-l border-white/10 pl-1">
+                        {child.children.map((grandchild) => (
+                          <DropdownLink
+                            key={grandchild.slug}
+                            to={categoryUrl(cat, child, grandchild)}
+                            label={grandchild.label}
+                            nested
+                            onNavigate={dropdownProps.onNavigate}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 ))}
               </NavDropdown>
             ) : (
@@ -194,12 +245,13 @@ export default function Navbar() {
             )
           )}
 
-          {accessoryCategories.length > 0 && (
+          {accessoryLinks.length > 0 && (
             <NavDropdown
               {...dropdownProps}
               id="accessories"
               label="Accessories"
-              links={accessoryCategories.map((cat) => ({ to: categoryUrl(cat), label: cat.label }))}
+              widthClass="min-w-[190px]"
+              links={accessoryLinks}
             />
           )}
 
@@ -215,20 +267,16 @@ export default function Navbar() {
               { to: '/returns/', label: 'Return & Exchange' },
             ]}
           />
-
-          <NavLink to="/bulk-orders/" className={linkClass}>
-            Bulk Orders
-          </NavLink>
         </nav>
 
-        <form onSubmit={onSearch} className="hidden md:flex items-center ml-4" role="search">
+        <form onSubmit={onSearch} className="hidden xl:flex items-center ml-3" role="search">
           <label htmlFor="nav-search" className="sr-only">Search products</label>
           <input
             id="nav-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search products…"
-            className="w-40 lg:w-56 rounded-md border border-white/20 bg-white/5 text-[#E8E8E8] placeholder:text-[#E8E8E8]/40 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#FF1F1F]/60 focus:border-[#FF1F1F]"
+            className="w-40 2xl:w-56 rounded-md border border-white/20 bg-white/5 text-[#E8E8E8] placeholder:text-[#E8E8E8]/40 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#FF1F1F]/60 focus:border-[#FF1F1F]"
           />
         </form>
 
@@ -262,7 +310,7 @@ export default function Navbar() {
           )}
           <button
             type="button"
-            className="md:hidden text-[#E8E8E8]"
+            className="lg:hidden text-[#E8E8E8]"
             onClick={() => setOpen((o) => !o)}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
@@ -284,7 +332,7 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <div id="mobile-menu" className="md:hidden bg-[#2B2B2B] border-t border-white/10 px-4 py-3 max-h-[calc(100vh-4rem)] overflow-y-auto">
+        <div id="mobile-menu" className="lg:hidden bg-[#2B2B2B] border-t border-white/10 px-4 py-3 max-h-[calc(100vh-4rem)] overflow-y-auto">
           <form onSubmit={onSearch} className="mb-3" role="search">
             <label htmlFor="mobile-search" className="sr-only">Search products</label>
             <input
@@ -297,7 +345,7 @@ export default function Navbar() {
           </form>
           <div className="flex flex-col gap-1">
             <NavLink to="/" end className={linkClass} onClick={() => setOpen(false)}>
-              Home Page
+              Home
             </NavLink>
 
             {primaryCategories.map((cat) => {
@@ -315,7 +363,6 @@ export default function Navbar() {
                   <div className="flex items-center gap-1">
                     <NavLink
                       to={categoryUrl(cat)}
-                      end
                       className={linkClass}
                       onClick={() => { setOpen(false); setMobileGroup(null); }}
                     >
@@ -338,9 +385,26 @@ export default function Navbar() {
                         All {cat.label}
                       </NavLink>
                       {cat.children.map((child) => (
-                        <NavLink key={child.slug} to={categoryUrl(cat, child)} className={linkClass} onClick={() => setOpen(false)}>
-                          {child.label}
-                        </NavLink>
+                        <div key={child.slug}>
+                          <NavLink to={categoryUrl(cat, child)} className={linkClass} onClick={() => setOpen(false)}>
+                            {child.label}
+                          </NavLink>
+                          {child.children?.length > 0 && (
+                            <div className="pl-3 border-l border-white/10 ml-3 my-1 flex flex-col gap-1">
+                              {child.children.map((grandchild) => (
+                                <NavLink
+                                  key={grandchild.slug}
+                                  to={categoryUrl(cat, child, grandchild)}
+                                  end
+                                  className={linkClass}
+                                  onClick={() => setOpen(false)}
+                                >
+                                  {grandchild.label}
+                                </NavLink>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       ))}
                     </div>
                   )}
@@ -348,11 +412,11 @@ export default function Navbar() {
               );
             })}
 
-            {accessoryCategories.length > 0 && (
+            {accessoryLinks.length > 0 && (
               <div>
                 <button
                   type="button"
-                  className={`${linkClass({ isActive: false })} w-full justify-between`}
+                  className={`${linkClass({ isActive: false })} w-full justify-between ${isPrefixActive('/accessories') || isPrefixActive('/bulk-orders') ? 'bg-[#FF1F1F] text-white font-semibold' : ''}`}
                   aria-expanded={mobileGroup === 'accessories'}
                   aria-controls="mobile-accessories"
                   onClick={() => setMobileGroup(mobileGroup === 'accessories' ? null : 'accessories')}
@@ -362,9 +426,9 @@ export default function Navbar() {
                 </button>
                 {mobileGroup === 'accessories' && (
                   <div id="mobile-accessories" className="pl-3 border-l border-white/10 ml-3 my-1 flex flex-col gap-1">
-                    {accessoryCategories.map((cat) => (
-                      <NavLink key={cat.slug} to={categoryUrl(cat)} className={linkClass} onClick={() => setOpen(false)}>
-                        {cat.label}
+                    {accessoryLinks.map((link) => (
+                      <NavLink key={link.to} to={link.to} className={linkClass} onClick={() => setOpen(false)}>
+                        {link.label}
                       </NavLink>
                     ))}
                   </div>
@@ -372,9 +436,6 @@ export default function Navbar() {
               </div>
             )}
 
-            <NavLink to="/bulk-orders/" className={linkClass} onClick={() => setOpen(false)}>
-              Bulk Orders
-            </NavLink>
             <div className="mt-1 border-t border-white/10 pt-1">
               <p className="px-2 py-1 text-[11px] uppercase tracking-widest text-white/40">About</p>
               <NavLink to="/about/" className={linkClass} onClick={() => setOpen(false)}>About</NavLink>

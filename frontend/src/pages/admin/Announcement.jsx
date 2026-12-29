@@ -3,7 +3,8 @@ import api from '../../api';
 
 const PAGES = [
   { value: '/', label: 'Home page only' },
-  { value: '/hoodies', label: 'Hoodies' },
+  { value: '/shirts', label: 'Shirts' },
+  { value: '/winter-wear', label: 'Winter Wear' },
   { value: '/herbals', label: 'Herbals' },
   { value: '/trousers', label: 'Trousers' },
   { value: '/caps', label: 'Caps' },

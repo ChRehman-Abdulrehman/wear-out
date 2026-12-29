@@ -62,7 +62,7 @@ export default function ProductVariantsEditor({ form, onPatch, onProcessingChang
   const [busy, setBusy] = useState(false);
   const { categories } = useCategories();
   const topCategory = findTopCategory(categories, form.category);
-  const sizePolicy = getSizePolicy(form.category, form.subcategory, categories);
+  const sizePolicy = getSizePolicy(form.category, form.subcategory, categories, form.subSubcategory);
   const letterSizes = sizePolicy.letterSizes;
   const numberSizes = sizePolicy.numberSizes;
   const allowedSizes = sizePolicy.allowedSizes;
@@ -192,7 +192,7 @@ export default function ProductVariantsEditor({ form, onPatch, onProcessingChang
             </h3>
             <p className="mt-1 text-xs text-slate-500">
               {sizePolicy.mode === 'letter' && 'Select any sizes from S, M, L, XL and XXL.'}
-              {sizePolicy.mode === 'numeric' && 'Select trouser sizes from 20 to 42.'}
+              {sizePolicy.mode === 'numeric' && 'Select Pants / Trousers sizes from 20 to 42.'}
               {sizePolicy.mode === 'legacy' && 'Select any mix of letter sizes and numeric sizes from 10 to 60.'}
               {sizePolicy.mode === 'custom' && 'Select from the sizes configured for this category.'}
             </p>

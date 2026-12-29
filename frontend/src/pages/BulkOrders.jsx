@@ -32,7 +32,7 @@ export default function BulkOrders() {
           </div>
           <div className="flex items-start gap-3">
             <span className="text-gold text-xl mt-0.5">✓</span>
-            <p>Custom assortments — mix and match categories (Hoodies, Trousers, Caps, Unstitched, and more).</p>
+            <p>Custom assortments — mix and match categories (Shirts, Pants & Trousers, Winter Wear, Caps, Unstitched, and more).</p>
           </div>
           <div className="flex items-start gap-3">
             <span className="text-gold text-xl mt-0.5">✓</span>

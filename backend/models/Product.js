@@ -25,6 +25,7 @@ const productSchema = new mongoose.Schema(
     },
     category: { type: String, required: true, trim: true },
     subcategory: { type: String, default: '', trim: true },
+    subSubcategory: { type: String, default: '', trim: true },
     tryOnAssetUrl: { type: String, default: '', trim: true, maxlength: 500 },
     tryOnBottomAssetUrl: { type: String, default: '', trim: true, maxlength: 500 },
     rating: { type: Number, default: 0, min: 0, max: 5 },
@@ -49,11 +50,11 @@ const productSchema = new mongoose.Schema(
 );
 
 // Composite indexes for most common query patterns
-productSchema.index({ category: 1, subcategory: 1, gender: 1, featured: 1, status: 1, createdAt: -1 });
+productSchema.index({ category: 1, subcategory: 1, subSubcategory: 1, gender: 1, featured: 1, status: 1, createdAt: -1 });
 productSchema.index({ shopkeeper: 1, status: 1, featured: 1 });
 
 // Text search index (single text index — MongoDB allows one per collection)
-productSchema.index({ name: 'text', description: 'text', category: 'text', subcategory: 'text' });
+productSchema.index({ name: 'text', description: 'text', category: 'text', subcategory: 'text', subSubcategory: 'text' });
 
 // Virtual for safe JSON output (exclude internal fields)
 productSchema.virtual('safeImage').get(function () {
@@ -77,12 +78,13 @@ productSchema.statics.getFeaturedProducts = async function (limit = 20, cacheKey
 
 // Static method for search with filters
 productSchema.statics.searchProducts = async function (filters = {}) {
-  const { category, subcategory, gender, priceMin, priceMax, search, page = 1, limit = 50 } = filters;
+  const { category, subcategory, subSubcategory, gender, priceMin, priceMax, search, page = 1, limit = 50 } = filters;
   const skip = (page - 1) * limit;
 
   const filter = {};
   if (category) filter.category = category;
   if (subcategory) filter.subcategory = subcategory;
+  if (subSubcategory) filter.subSubcategory = subSubcategory;
   if (gender) filter.gender = gender;
   if (priceMin !== undefined || priceMax !== undefined) {
     filter.price = {};

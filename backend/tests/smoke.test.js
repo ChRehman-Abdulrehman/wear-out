@@ -28,13 +28,38 @@ async function main() {
   r = await fetch(`${BASE}/products`, { method: 'POST' });
   ok(r.status === 401, 'create product blocked without token');
 
-  // public taxonomy includes hoodie and trouser subcategories
+  // public taxonomy includes the three-level shirt, trouser, winter and shoe categories
   r = await fetch(`${BASE}/categories`);
   const taxonomy = await r.json();
-  const hoodies = (taxonomy.categories || []).find((cat) => cat.slug === 'hoodies');
+  const shirts = (taxonomy.categories || []).find((cat) => cat.slug === 'shirts');
   const trousers = (taxonomy.categories || []).find((cat) => cat.slug === 'trousers');
-  ok(r.status === 200 && Array.isArray(hoodies?.children) && hoodies.children.some((c) => c.slug === 'fleece'), 'hoodie subcategories listed');
-  ok(Array.isArray(trousers?.children) && trousers.children.some((c) => c.slug === 'jeans'), 'trouser subcategories listed');
+  const winterWear = (taxonomy.categories || []).find((cat) => cat.slug === 'winter-wear');
+  const tShirts = shirts?.children?.find((c) => c.slug === 't-shirts');
+  const jeans = trousers?.children?.find((c) => c.slug === 'jeans');
+  const jackets = winterWear?.children?.find((c) => c.slug === 'jackets');
+  ok(
+    r.status === 200 &&
+      Array.isArray(shirts?.children) &&
+      shirts.children.some((c) => c.slug === 'casual-shirts') &&
+      Array.isArray(tShirts?.children) &&
+      tShirts.children.some((c) => c.slug === 'crew-neck'),
+    'shirt categories and nested subcategories listed'
+  );
+  ok(
+    Array.isArray(trousers?.children) &&
+      trousers.children.some((c) => c.slug === 'chinos') &&
+      Array.isArray(jeans?.children) &&
+      jeans.children.some((c) => c.slug === 'slim-fit'),
+    'trouser categories and nested subcategories listed'
+  );
+  ok(
+    Array.isArray(winterWear?.children) &&
+      winterWear.children.some((c) => c.slug === 'hoodies') &&
+      Array.isArray(jackets?.children) &&
+      jackets.children.some((c) => c.slug === 'puffer-jackets'),
+    'winter wear categories and nested subcategories listed'
+  );
+  ok(taxonomy.previousSlugs?.hoodies === '/winter-wear/', 'legacy hoodies slug redirects to winter wear');
 
   // login — session is delivered as an httpOnly cookie, never a response token
   r = await fetch(`${BASE}/admin/login`, {
@@ -61,7 +86,8 @@ async function main() {
       name: `Test Shirt ${suffix}`,
       price: 1500,
       category: 'Shirts',
-      subcategory: 'fleece',
+      subcategory: 't-shirts',
+      subSubcategory: 'crew-neck',
       sizes: ['S', 'M', 'L'],
       description: 'demo',
     }),
@@ -70,7 +96,7 @@ async function main() {
   const product = await r.json();
 
   // get products
-  r = await fetch(`${BASE}/products?category=Shirts`);
+  r = await fetch(`${BASE}/products?category=Shirts&subcategory=t-shirts&subSubcategory=crew-neck`);
   const prods = await r.json();
   ok(Array.isArray(prods.products) && prods.products.some((p) => p._id === product._id), 'product listed');
 

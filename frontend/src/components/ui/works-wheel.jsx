@@ -15,7 +15,7 @@ export default function WorksWheel({
   title = 'Featured Collection',
   tagline = 'Fresh fits. Wear your confidence.',
   actionLabel = 'Shop all',
-  actionTo = '/hoodies',
+  actionTo = '/shirts',
   hero = false,
   dark = false,
   hideHeader = false,

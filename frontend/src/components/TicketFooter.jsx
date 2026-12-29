@@ -76,7 +76,7 @@ export default function TicketFooter() {
         eyebrow={['New streetwear drops weekly', 'Cash on delivery · Pan-Pakistan', 'Bulk orders for shopkeepers & resellers']}
         headline={['Bold fits.', 'Clean lines.']}
         description="Premium streetwear built to make a statement — COD available across Pakistan, fast dispatch and easy exchange & return."
-        cta={{ label: 'Shop the Collection', href: '/hoodies/' }}
+        cta={{ label: 'Shop the Collection', href: '/shirts/' }}
         linkGroups={[
           {
             title: 'Pages',
@@ -99,7 +99,7 @@ export default function TicketFooter() {
         count={12480}
         countLabel="Orders Delivered"
         rate={0.4}
-        blurb="Shop premium hoodies, trousers, caps, watches, accessories, shoes and unstitched fabric. Cash on delivery everywhere in Pakistan, with bulk & reseller pricing for shopkeepers."
+        blurb="Shop premium shirts, pants, winter wear, shoes, caps, watches, accessories and unstitched fabric. Cash on delivery everywhere in Pakistan, with bulk & reseller pricing for shopkeepers."
         legal={LEGAL}
         background="#2B2B2B"
         ink="#E8E8E8"

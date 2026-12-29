@@ -2,25 +2,40 @@ import { useState } from 'react';
 
 const CHARTS = {
   Shirts: {
-    title: 'Hoodies — Size Guide',
-    note: 'Oversized fit. If you like a regular fit, size down.',
+    title: 'Shirts — Size Guide',
+    note: 'Regular fit. If you prefer a relaxed fit, size up.',
+    rows: [
+      ['Size', 'Chest (in)', 'Length (in)'],
+      ['S', '38', '27'],
+      ['M', '40', '28'],
+      ['L', '42', '29'],
+      ['XL', '44', '30'],
+      ['XXL', '46', '31'],
+    ],
+  },
+  'Winter Wear': {
+    title: 'Winter Wear — Size Guide',
+    note: 'Hoodies, sweatshirts and jackets run relaxed. Size down for a regular fit.',
     rows: [
       ['Size', 'Chest (in)', 'Length (in)'],
       ['S', '40', '27'],
       ['M', '42', '28'],
       ['L', '44', '29'],
       ['XL', '46', '30'],
+      ['XXL', '48', '31'],
     ],
   },
   Trousers: {
-    title: 'Trousers — Size Guide',
-    note: 'Cargo / relaxed fit. Waist in inches.',
+    title: 'Pants / Trousers — Size Guide',
+    note: 'Sizes are waist measurements in inches. Relaxed fits run roomier than formal pants.',
     rows: [
       ['Size', 'Waist (in)', 'Length (in)'],
-      ['S', '28–30', '40'],
-      ['M', '31–33', '41'],
-      ['L', '34–36', '42'],
-      ['XL', '37–39', '43'],
+      ['28', '28', '40'],
+      ['30', '30', '40.5'],
+      ['32', '32', '41'],
+      ['34', '34', '41.5'],
+      ['36', '36', '42'],
+      ['38', '38', '42.5'],
     ],
   },
   Shoes: {

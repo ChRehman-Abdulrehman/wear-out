@@ -32,6 +32,7 @@ export default function Home() {
   };
 
   const shirts = byCat('Shirts');
+  const winterWear = byCat('Winter Wear');
   const shoes = byCat('Shoes');
   const unstitch = byCat('Un Stitch');
   const trousers = byCat('Trousers');
@@ -43,11 +44,35 @@ export default function Home() {
       label: 'New',
       title: 'New Arrivals',
       buttons: [
-        { label: 'Shop Hoodies', to: '/hoodies/' },
-        { label: 'Shop Shoes', to: '/shoes/' },
+        { label: 'Shop Shirts', to: '/shirts/' },
+        { label: 'Shop Winter Wear', to: '/winter-wear/' },
       ],
       products: inStock.slice(0, 12),
-      viewAllHref: '/hoodies/',
+      viewAllHref: '/shirts/',
+    },
+    {
+      image: homeImages.shirts || cover(shirts),
+      label: 'Essentials',
+      title: 'Shirts',
+      buttons: [{ label: 'Shop Shirts', to: '/shirts/' }],
+      products: shirts.slice(0, 12),
+      viewAllHref: '/shirts/',
+    },
+    {
+      image: homeImages.winterWear || cover(winterWear),
+      label: 'Layering',
+      title: 'Winter Wear',
+      buttons: [{ label: 'Shop Winter Wear', to: '/winter-wear/' }],
+      products: winterWear.slice(0, 12),
+      viewAllHref: '/winter-wear/',
+    },
+    {
+      image: homeImages.trousers || cover(trousers),
+      label: 'Denim & Cargo',
+      title: 'Pants & Trousers',
+      buttons: [{ label: 'Shop Pants & Trousers', to: '/trousers/' }],
+      products: trousers.slice(0, 12),
+      viewAllHref: '/trousers/',
     },
     {
       image: homeImages.shoes || cover(shoes),
@@ -58,28 +83,12 @@ export default function Home() {
       viewAllHref: '/shoes/',
     },
     {
-      image: homeImages.shirts || cover(shirts),
-      label: 'Essentials',
-      title: 'Hoodies',
-      buttons: [{ label: 'Shop Hoodies', to: '/hoodies/' }],
-      products: shirts.slice(0, 12),
-      viewAllHref: '/hoodies/',
-    },
-    {
       image: homeImages.unstitch || cover(unstitch),
       label: 'Fabric',
       title: 'Un Stitch',
       buttons: [{ label: 'Shop Un Stitch', to: '/unstitch/' }],
       products: unstitch.slice(0, 12),
       viewAllHref: '/unstitch/',
-    },
-    {
-      image: homeImages.trousers || cover(trousers),
-      label: 'Denim & Cargo',
-      title: 'Trousers',
-      buttons: [{ label: 'Shop Trousers', to: '/trousers/' }],
-      products: trousers.slice(0, 12),
-      viewAllHref: '/trousers/',
     },
   ].filter((s) => s.products.length > 0);
 

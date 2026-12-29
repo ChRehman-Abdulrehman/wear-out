@@ -15,7 +15,7 @@ export default function BlogDetail() {
 
   useEffect(() => {
     if (isRetiredBlog(slug)) {
-      window.location.replace('/hoodies/');
+      window.location.replace('/winter-wear/');
       return;
     }
     setLoading(true);

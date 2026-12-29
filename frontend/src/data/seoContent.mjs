@@ -55,9 +55,10 @@ export function blogMetaTitle(title) {
 }
 
 const PRODUCT_META_TAILS = {
-  Shirts: 'Shop hoodies, sweatshirts and track jackets in Pakistan with COD.',
+  Shirts: 'Shop casual, formal, polo and printed shirts in Pakistan with COD.',
+  'Winter Wear': 'Shop hoodies, sweatshirts, jackets and winter layers in Pakistan with COD.',
   Shoes: "Shop men's shoes, loafers and slip-on sneakers in Pakistan with COD.",
-  Trousers: 'Shop cargo pants and trousers in Pakistan with cash on delivery.',
+  Trousers: 'Shop jeans, chinos, cargo pants and trousers in Pakistan with cash on delivery.',
   Caps: 'Shop snapback and streetwear caps in Pakistan with cash on delivery.',
   Watches: 'Shop streetwear watches in Pakistan with cash on delivery.',
   Accessories: 'Shop streetwear accessories in Pakistan with cash on delivery.',
@@ -102,7 +103,8 @@ export function productMetaDescription(name, price, _description, category) {
 }
 
 const PRODUCT_SUPPORT_COPY = {
-  Shirts: 'Explore hoodies, half-zip sweatshirts and track jackets for men in Pakistan.',
+  Shirts: 'Explore casual, formal, polo and printed shirts for men in Pakistan.',
+  'Winter Wear': 'Explore hoodies, sweatshirts, jackets, coats and tracksuits for men in Pakistan.',
   Shoes: "Explore men's shoes, suede penny loafers and knit slip-on sneakers in Pakistan.",
 };
 
@@ -116,66 +118,93 @@ export function productSupportCopy(name, category) {
 export const HOME_SEO = {
   title: 'Premium Streetwear in Pakistan | Wear Out',
   description:
-    'Shop premium streetwear in Pakistan at Wear Out. Explore hoodies, trousers, caps, shoes, watches, accessories and unstitched fabric with cash on delivery.',
+    'Shop premium streetwear in Pakistan at Wear Out. Explore shirts, pants, winter wear, shoes, caps, watches, accessories and unstitched fabric with COD.',
   h1: 'Premium Streetwear in Pakistan: Wear Your Confidence',
   intro:
-    `Wear Out is a Pakistani streetwear brand for people who want their everyday outfits to feel intentional. Our collection brings together hoodies, cargo trousers, caps, sneakers, watches, accessories and unstitched fabric in a bold, modern direction. Whether you are building a relaxed weekend look or updating your daily rotation, you can shop by category and explore the latest pieces in one place. Every product page shows the available sizes, colours and stock so you can choose with confidence. Orders can be placed with cash on delivery across Pakistan, and our team is available on WhatsApp for sizing, product and order support. You can shop by category, compare available pieces and build a complete look without leaving the site. Wear Out focuses on clean streetwear styling, straightforward shopping and dependable service. Explore the collection, find the pieces that match your mood, and wear your confidence every day.`,
+    `Wear Out is a Pakistani streetwear brand for people who want their everyday outfits to feel intentional. Our collection brings together shirts, pants and trousers, winter wear, shoes, caps, watches, accessories and unstitched fabric in a bold, modern direction. Whether you are building a relaxed weekend look or updating your daily rotation, you can shop by category and explore the latest pieces in one place. Every product page shows the available sizes, colours and stock so you can choose with confidence. Orders can be placed with cash on delivery across Pakistan, and our team is available on WhatsApp for sizing, product and order support. You can shop by category, compare available pieces and build a complete look without leaving the site. Wear Out focuses on clean streetwear styling, straightforward shopping and dependable service. Explore the collection, find the pieces that match your mood, and wear your confidence every day.`,
 };
 
 export const CATEGORY_SEO = {
-  hoodies: {
-    title: 'Hoodies & Sweatshirts for Men in Pakistan | Wear Out',
+  shirts: {
+    title: 'Shirts for Men in Pakistan | Casual, Formal & Polo | Wear Out',
     description:
-      'Shop hoodies for men in Pakistan at Wear Out, including half-zip sweatshirts and track jackets. Check prices, sizes and cash on delivery across Pakistan.',
-    h1: 'Hoodies & Sweatshirts for Men in Pakistan',
+      'Shop shirts for men in Pakistan at Wear Out, including casual, formal, polo, printed and denim shirts. Check prices, sizes and cash on delivery across Pakistan.',
+    h1: 'Shirts for Men in Pakistan',
     intro:
-      'Shop hoodies for men in Pakistan at Wear Out, including half-zip sweatshirts, zip-up styles and track jackets built for everyday streetwear.',
+      'Shop shirts for men in Pakistan at Wear Out, from casual and formal button-downs to polos, printed tees and denim shirts.',
     sections: [
       {
-        heading: 'Hoodies for men in Pakistan',
-        text: `Wear Out brings together hoodies for men in Pakistan with half-zip sweatshirts and track jackets in clean, wearable shapes. These layers are chosen for Pakistani weather and everyday streetwear outfits: easy to throw on, comfortable through a long day and simple to style with the rest of your wardrobe. Browse each product to compare the current price, available sizes, colours and stock before ordering.`,
+        heading: 'Shirts for men in Pakistan',
+        text: `Wear Out brings together shirts for men in Pakistan in clean, wearable shapes for work, weekends and everything in between. Choose from casual shirts, formal shirts, polo shirts, T-shirts, checkered flannel, denim and Oxford styles. Each product page shows the current price, available sizes, colours and stock so you can compare options before ordering.`,
       },
       {
-        heading: 'Half-zip sweatshirts, zip-up hoodies and track jackets',
-        text: `Choose the layer that matches your routine. A half-zip sweatshirt gives you a smart-casual streetwear look, a zip-up hoodie is easy to layer over a t-shirt, and a track jacket adds a cleaner retro finish. Check the product page for fit notes and size information before choosing; if you are between sizes, our WhatsApp support team can help you compare options.`,
+        heading: 'Casual, formal and printed shirts',
+        text: `A crisp Oxford or formal shirt keeps things sharp for the office or an evening out, while a relaxed casual or flannel shirt works for everyday plans. Printed tees and oversized tees give you an easy streetwear option, and polo shirts sit neatly in between. Check the fit notes and size chart on each product page before choosing; if you are between sizes, our WhatsApp support team can help you compare.`,
       },
       {
-        heading: 'Hoodie and track jacket outfit ideas',
-        text: `Pair a hoodie for men with cargo trousers or relaxed jeans and sneakers for a casual day look, or wear a half-zip sweatshirt with trousers and loafers for a sharper finish. Keep colours balanced by matching your layer with a simple shoe or accessory. For cooler evenings, a track jacket over a plain tee adds another useful layer without making the outfit feel heavy.`,
+        heading: 'How to style your shirt',
+        text: `Pair a casual shirt with jeans or chinos and sneakers for a clean daily look, or wear a formal shirt with trousers and loafers when the occasion calls for it. Layer an overshirt over a plain tee for cooler evenings, and keep colours balanced with a simple watch or cap. For a relaxed weekend outfit, an oversized tee with baggy jeans or joggers and sneakers is an easy win.`,
       },
       {
-        heading: 'Hoodie price in Pakistan and cash on delivery',
-        text: `Every product page shows the current hoodie price in Pakistan, available sizes and stock so you can choose with confidence. Place your order with cash on delivery across Pakistan, or contact our support team on WhatsApp for sizing and order help. Review our return and exchange page for the latest process details before ordering.`,
+        heading: 'Shirt price in Pakistan and cash on delivery',
+        text: `Every product page shows the current shirt price in Pakistan, available sizes and stock so you can choose with confidence. Place your order with cash on delivery across Pakistan, or contact our support team on WhatsApp for sizing and order help. Review our return and exchange page for the latest process details before ordering.`,
       },
     ],
-    related: ['shoes'],
+    related: ['trousers', 'winter-wear', 'shoes'],
   },
-  trousers: {
-    title: 'Cargo Pants & Trousers Online Pakistan | Wear Out',
+  'winter-wear': {
+    title: 'Winter Wear for Men in Pakistan | Hoodies & Jackets | Wear Out',
     description:
-      'Shop cargo pants and trousers online in Pakistan from Wear Out. Find utility-inspired fits for everyday streetwear, with cash on delivery across Pakistan.',
-    h1: 'Cargo Pants & Trousers in Pakistan',
+      'Shop winter wear for men in Pakistan at Wear Out, including hoodies, sweatshirts, jackets, coats and tracksuits. Check prices, sizes and cash on delivery.',
+    h1: 'Winter Wear for Men in Pakistan',
     intro:
-      'Discover cargo pants and trousers made for clean, comfortable streetwear looks.',
+      'Shop winter wear for men in Pakistan at Wear Out, including hoodies, half-zip sweatshirts, puffer and bomber jackets, coats and tracksuits.',
     sections: [
       {
-        heading: 'Cargo pants and trousers for daily wear',
-        text: `Wear Out trousers are chosen for streetwear wardrobes that need to work every day. Cargo styles bring utility details and a relaxed attitude, while cleaner trousers keep the silhouette simple and easy to style. The collection is built around wearable colours and shapes that sit well with hoodies, sneakers and caps. Whether you are going out, meeting friends or simply want a sharper everyday outfit, start with a trouser style that matches your routine and build from there.`,
+        heading: 'Winter wear for men in Pakistan',
+        text: `Wear Out brings together winter wear for men in Pakistan with hoodies, sweatshirts, jackets, coats, sweaters and tracksuits in clean, wearable shapes. These layers are chosen for Pakistani weather and everyday streetwear outfits: easy to throw on, comfortable through a long day and simple to style with the rest of your wardrobe. Browse each product to compare the current price, available sizes, colours and stock before ordering.`,
+      },
+      {
+        heading: 'Hoodies, sweatshirts and jackets for every routine',
+        text: `Choose the layer that matches your day. A half-zip or zip-up hoodie gives you an easy streetwear look, a puffer or bomber jacket adds warmth without bulk, and a tracksuit keeps the whole outfit coordinated. Check the product page for fit notes and size information before choosing; if you are between sizes, our WhatsApp support team can help you compare options.`,
+      },
+      {
+        heading: 'Winter outfit ideas for Pakistani weather',
+        text: `Pair a hoodie with cargo trousers or relaxed jeans and sneakers for a casual day look, or wear a sweatshirt with chinos and loafers for a sharper finish. For cooler evenings, layer a puffer or denim jacket over a plain tee and add a beanie or cap. Keep colours balanced by matching your outer layer with a simple shoe or accessory.`,
+      },
+      {
+        heading: 'Winter wear price in Pakistan and cash on delivery',
+        text: `Every product page shows the current winter wear price in Pakistan, available sizes and stock so you can choose with confidence. Place your order with cash on delivery across Pakistan, or contact our support team on WhatsApp for sizing and order help. Review our return and exchange page for the latest process details before ordering.`,
+      },
+    ],
+    related: ['shirts', 'trousers', 'shoes'],
+  },
+  trousers: {
+    title: 'Pants & Trousers for Men Online Pakistan | Wear Out',
+    description:
+      'Shop pants and trousers online in Pakistan from Wear Out, including jeans, chinos, cargo pants, joggers and formal trousers with cash on delivery across Pakistan.',
+    h1: 'Pants & Trousers in Pakistan',
+    intro:
+      'Discover jeans, chinos, cargo pants, joggers and formal trousers made for clean, comfortable everyday looks.',
+    sections: [
+      {
+        heading: 'Pants and trousers for daily wear',
+        text: `Wear Out trousers are chosen for wardrobes that need to work every day. Jeans come in slim, straight and baggy fits, cargo styles bring utility details, and chinos and formal trousers keep the silhouette clean and easy to style. The collection is built around wearable colours and shapes that sit well with shirts, hoodies, sneakers and caps. Whether you are going out, meeting friends or want a sharper everyday outfit, start with a style that matches your routine and build from there.`,
       },
       {
         heading: 'Choose the right trouser size',
-        text: `Online trouser shopping is easier when you check the product details first. Compare the size you normally wear with the measurements listed on each product page, and read the fit notes before choosing. A relaxed cargo fit should give you room to move, while a straighter trouser may sit closer to the leg. If you are unsure between two sizes, our WhatsApp support team can help you compare the options and choose with more confidence.`,
+        text: `Our pants and trousers use numeric waist sizes from 20 to 42. Check the size chart on each product page and compare it with a trouser you already own before ordering. A relaxed cargo or baggy fit should give you room to move, while slim and straight styles sit closer to the leg. If you are unsure between two sizes, our WhatsApp support team can help you compare the options and choose with more confidence.`,
       },
       {
-        heading: 'Style trousers with hoodies and sneakers',
-        text: `Trousers are the base of a strong streetwear outfit. Pair cargo pants with a plain or statement hoodie and low-top sneakers for a relaxed weekend look, or keep the outfit tonal by matching darker trousers with a darker top. A cap and a simple watch can complete the styling without adding clutter. Explore our hoodies, shoes and accessories collections if you want to put a full look together in one order.`,
+        heading: 'Style trousers with shirts, hoodies and sneakers',
+        text: `Trousers are the base of a strong outfit. Pair cargo pants or baggy jeans with a plain tee or hoodie and low-top sneakers for a relaxed weekend look, or keep things tonal by matching darker trousers with a darker top. A shirt and loafers sharpens the same pair for an evening out. A cap and a simple watch can complete the styling without adding clutter. Explore our shirts, winter wear and shoes collections if you want to put a full look together in one order.`,
       },
       {
         heading: 'Cash on delivery across Pakistan',
         text: `Browse the trousers collection, open any product to check the current price, available sizes and stock, then place your order with cash on delivery across Pakistan. If you need help with sizing or an order, message our support team on WhatsApp. Return and exchange details are available on our returns page, and our team can guide you through the process if something is not right.`,
       },
     ],
-    related: ['hoodies', 'shoes', 'accessories'],
+    related: ['shirts', 'winter-wear', 'shoes', 'accessories'],
   },
   caps: {
     title: 'Snapback Caps & Streetwear Caps Online Pakistan | Wear Out',
@@ -202,7 +231,7 @@ export const CATEGORY_SEO = {
         text: `Shop the caps collection from Wear Out and place your order with cash on delivery across Pakistan. Each product page shows the current price and availability so you can choose with confidence. If you have a question about a style, fit or delivery, contact our support team on WhatsApp. You can also review our return and exchange page for the latest process information before ordering.`,
       },
     ],
-    related: ['hoodies', 'accessories', 'watches'],
+    related: ['shirts', 'winter-wear', 'accessories', 'watches'],
   },
   shoes: {
     title: "Men's Shoes, Loafers & Slip-Ons in Pakistan | Wear Out",
@@ -229,7 +258,7 @@ export const CATEGORY_SEO = {
         text: `Every product page shows the current shoes price in Pakistan, available sizes and stock. Shoes are offered in US sizes 8 to 12, with a size guide to help you compare US, UK and Pakistan sizing. Place your order with cash on delivery across Pakistan, and contact our team on WhatsApp for sizing or order support. Our return and exchange page explains the latest process if you need help after delivery.`,
       },
     ],
-    related: ['hoodies'],
+    related: ['trousers', 'shirts', 'winter-wear'],
   },
   watches: {
     title: 'Streetwear Watches Online in Pakistan | Wear Out',
@@ -256,7 +285,7 @@ export const CATEGORY_SEO = {
         text: `Shop the Wear Out watches collection and place your order with cash on delivery across Pakistan. Product pages show the current price and availability so you can choose with confidence. If you have a question about a style or your order, contact our support team on WhatsApp. Return and exchange details are available on our returns page for any issue after delivery.`,
       },
     ],
-    related: ['accessories', 'caps', 'hoodies'],
+    related: ['accessories', 'caps', 'shirts'],
   },
   accessories: {
     title: 'Streetwear Accessories Online Pakistan | Wear Out',
@@ -337,7 +366,7 @@ export const CATEGORY_SEO = {
         text: `Browse Wear Out Herbals, review each product page and place your order with cash on delivery across Pakistan. Product pages show the current price and availability so you can choose with confidence. If you need help with an order, contact our support team on WhatsApp. For any issue after delivery, review our return and exchange page for the latest process details.`,
       },
     ],
-    related: ['accessories', 'watches', 'hoodies'],
+    related: ['accessories', 'watches', 'shirts'],
   },
 };
 

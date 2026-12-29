@@ -16,7 +16,8 @@ function baseBody(overrides = {}) {
     description: 'Fleece hoodie',
     price: '3500',
     category: 'Shirts',
-    subcategory: 'fleece',
+    subcategory: 'casual-shirts',
+    subSubcategory: '',
     sizes: 'S,M,L,XL,XXL',
     gender: 'Unisex',
     stock: '0',
@@ -111,7 +112,8 @@ test('creates a colored product with color photos, gallery photos and flattened 
   assert.equal(uploadFiles.calls.length, 1);
   assert.deepEqual(fields.sizes, ['S', 'M', 'L', 'XL', 'XXL']);
   assert.equal(fields.category, 'Shirts');
-  assert.equal(fields.subcategory, 'fleece');
+  assert.equal(fields.subcategory, 'casual-shirts');
+  assert.equal(fields.subSubcategory, '');
   assert.equal(fields.price, 3500);
   assert.equal(fields.stock, 0);
   assert.equal(fields.inStock, true);
@@ -611,5 +613,79 @@ test('admin mode accepts sale fields and active sale dates', async () => {
   await rejectsWith(
     () => prepareProductChanges({ body: baseBody({ saleStart: 'not-a-date' }), uploadFiles: fakeUploader() }),
     /valid date/
+  );
+});
+
+test('supports three-level products and validates sub-subcategories', async () => {
+  const shirt = await prepareProductChanges({
+    body: baseBody({
+      category: 'Shirts',
+      subcategory: 't-shirts',
+      subSubcategory: 'crew-neck',
+      sizes: 'S,M,L,XXL',
+    }),
+    uploadFiles: fakeUploader(),
+  });
+  assert.equal(shirt.category, 'Shirts');
+  assert.equal(shirt.subcategory, 't-shirts');
+  assert.equal(shirt.subSubcategory, 'crew-neck');
+  assert.deepEqual(shirt.sizes, ['S', 'M', 'L', 'XXL']);
+
+  const shirtWithoutStyle = await prepareProductChanges({
+    body: baseBody({ category: 'Shirts', subcategory: 't-shirts', subSubcategory: '', sizes: 'S,M' }),
+    uploadFiles: fakeUploader(),
+  });
+  assert.equal(shirtWithoutStyle.subcategory, 't-shirts');
+  assert.equal(shirtWithoutStyle.subSubcategory, '');
+
+  const winter = await prepareProductChanges({
+    body: baseBody({
+      category: 'Winter Wear',
+      subcategory: 'jackets',
+      subSubcategory: 'puffer-jackets',
+      sizes: 'M,L',
+    }),
+    uploadFiles: fakeUploader(),
+  });
+  assert.equal(winter.category, 'Winter Wear');
+  assert.equal(winter.subcategory, 'jackets');
+  assert.equal(winter.subSubcategory, 'puffer-jackets');
+
+  const jeans = await prepareProductChanges({
+    body: baseBody({
+      category: 'Trousers',
+      subcategory: 'jeans',
+      subSubcategory: 'slim-fit',
+      sizes: '30,32',
+    }),
+    uploadFiles: fakeUploader(),
+  });
+  assert.equal(jeans.subcategory, 'jeans');
+  assert.equal(jeans.subSubcategory, 'slim-fit');
+  assert.deepEqual(jeans.sizes, ['30', '32']);
+
+  await rejectsWith(
+    () =>
+      prepareProductChanges({
+        body: baseBody({ category: 'Shirts', subcategory: 't-shirts', subSubcategory: 'slim-fit' }),
+        uploadFiles: fakeUploader(),
+      }),
+    /valid T-Shirts sub-subcategory/
+  );
+  await rejectsWith(
+    () =>
+      prepareProductChanges({
+        body: baseBody({ category: 'Shirts', subcategory: 'not-real', subSubcategory: 'crew-neck' }),
+        uploadFiles: fakeUploader(),
+      }),
+    /valid Shirts subcategory/
+  );
+  await rejectsWith(
+    () =>
+      prepareProductChanges({
+        body: baseBody({ category: 'Shirts', subcategory: 'casual-shirts', subSubcategory: 'crew-neck' }),
+        uploadFiles: fakeUploader(),
+      }),
+    /not a valid sub-subcategory for Casual Shirts/
   );
 });

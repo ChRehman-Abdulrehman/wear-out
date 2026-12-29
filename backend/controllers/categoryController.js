@@ -149,12 +149,13 @@ async function findParent(rawParent) {
     ? await Category.findById(key)
     : await Category.findOne({ $or: [{ slug: key }, { seedKey: key }, { value: key }] });
   if (!parent) throw badRequest('Parent category was not found', 404);
-  if (parent.level !== 0) throw badRequest('Categories support two levels only; choose a top-level parent');
+  if (parent.level >= 2) throw badRequest('Sub-subcategories cannot have their own children');
   return parent;
 }
 
 function normalizePayload(body = {}, { existing = null, parent = null } = {}) {
   const isChild = Boolean(parent);
+  const level = parent ? parent.level + 1 : 0;
   const isUpdate = Boolean(existing);
   const data = {};
 
@@ -185,7 +186,7 @@ function normalizePayload(body = {}, { existing = null, parent = null } = {}) {
 
   if (!isUpdate) {
     data.parent = parent ? parent._id : null;
-    data.level = parent ? 1 : 0;
+    data.level = level;
     data.isSystem = false;
     data.previousSlugs = [];
   }
@@ -252,6 +253,26 @@ async function assertSlugUnique(slug, excludeId = null) {
   if (existing) throw badRequest(`The slug "${slug}" is already used by ${existing.name}`, 409);
 }
 
+async function findAncestors(category) {
+  if (!category || category.level === 0) return { parent: null, top: category };
+  const parent = await Category.findById(category.parent);
+  if (!parent) throw badRequest('Category hierarchy is incomplete', 409);
+  if (parent.level === 0) return { parent, top: parent };
+  const top = await Category.findById(parent.parent);
+  if (!top) throw badRequest('Category hierarchy is incomplete', 409);
+  return { parent, top };
+}
+
+function productFilterForCategory(category, { parent, top } = {}) {
+  if (category.level === 0) return { category: category.value };
+  if (category.level === 1) return { category: top?.value || '', subcategory: category.value };
+  return {
+    category: top?.value || '',
+    subcategory: parent?.value || '',
+    subSubcategory: category.value,
+  };
+}
+
 exports.getPublicCategories = async (req, res) => {
   try {
     const categories = await getCategoryTree({ includeInactive: false });
@@ -260,6 +281,11 @@ exports.getPublicCategories = async (req, res) => {
       for (const slug of top.previousSlugs || []) previousSlugs[slug] = `/${top.slug}/`;
       for (const child of top.children || []) {
         for (const slug of child.previousSlugs || []) previousSlugs[slug] = `/${top.slug}/${child.slug}/`;
+        for (const grandchild of child.children || []) {
+          for (const slug of grandchild.previousSlugs || []) {
+            previousSlugs[slug] = `/${top.slug}/${child.slug}/${grandchild.slug}/`;
+          }
+        }
       }
     }
     res.json({ categories, previousSlugs });
@@ -313,6 +339,7 @@ exports.updateCategory = async (req, res) => {
     }
 
     const parent = category.parent ? await Category.findById(category.parent) : null;
+    const ancestors = await findAncestors(category);
     const payload = normalizePayload(req.body, { existing: category, parent });
 
     if (payload.slug && payload.slug !== category.slug) {
@@ -324,9 +351,7 @@ exports.updateCategory = async (req, res) => {
     }
 
     if (payload.value && payload.value !== category.value) {
-      const productFilter = category.level === 0
-        ? { category: category.value }
-        : { category: parent?.value || '', subcategory: category.value };
+      const productFilter = productFilterForCategory(category, ancestors);
       const count = await Product.countDocuments(productFilter);
       if (count > 0) {
         throw badRequest(`Cannot change the value while ${count} product(s) still use this category`);
@@ -350,7 +375,14 @@ exports.updateCategory = async (req, res) => {
     await category.save();
 
     if (category.level === 0 && payload.navGroup) {
+      const children = await Category.find({ parent: category._id }).select('_id');
       await Category.updateMany({ parent: category._id }, { $set: { navGroup: payload.navGroup } });
+      if (children.length > 0) {
+        await Category.updateMany(
+          { parent: { $in: children.map((child) => child._id) } },
+          { $set: { navGroup: payload.navGroup } }
+        );
+      }
     }
 
     const tree = await getCategoryTree({ includeInactive: true });
@@ -367,18 +399,19 @@ exports.removeCategory = async (req, res) => {
     if (category.isSystem) {
       throw badRequest('Default categories cannot be deleted; deactivate or rename them instead');
     }
-    if (category.level === 0) {
-      const childCount = await Category.countDocuments({ parent: category._id });
-      if (childCount > 0) throw badRequest('Move or delete subcategories before deleting this category');
-      const productCount = await Product.countDocuments({ category: category.value });
-      if (productCount > 0) throw badRequest(`Cannot delete: ${productCount} product(s) use this category`);
-    } else {
-      const parent = await Category.findById(category.parent).select('value');
-      const productCount = await Product.countDocuments({
-        category: parent?.value || '',
-        subcategory: category.value,
-      });
-      if (productCount > 0) throw badRequest(`Cannot delete: ${productCount} product(s) use this subcategory`);
+    const ancestors = await findAncestors(category);
+    const childCount = await Category.countDocuments({ parent: category._id });
+    if (childCount > 0) {
+      throw badRequest(
+        category.level === 0
+          ? 'Move or delete subcategories before deleting this category'
+          : 'Move or delete sub-subcategories before deleting this subcategory'
+      );
+    }
+    const productCount = await Product.countDocuments(productFilterForCategory(category, ancestors));
+    if (productCount > 0) {
+      const label = category.level === 0 ? 'category' : category.level === 1 ? 'subcategory' : 'sub-subcategory';
+      throw badRequest(`Cannot delete: ${productCount} product(s) use this ${label}`);
     }
     await category.deleteOne();
     const tree = await getCategoryTree({ includeInactive: true });

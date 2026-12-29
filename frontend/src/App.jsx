@@ -78,8 +78,9 @@ export default function App() {
                   <Route path="/home" element={<Home />} />
                   <Route path="/home-page" element={<Suspended><HeroPage /></Suspended>} />
                   <Route path="/hero" element={<Suspended><HeroPage /></Suspended>} />
-                  <Route path="/hoodies" element={<Category />} />
-                  <Route path="/shirts" element={<Navigate to="/hoodies/" replace />} />
+                  <Route path="/shirts" element={<Category />} />
+                  <Route path="/winter-wear" element={<Category />} />
+                  <Route path="/hoodies" element={<Navigate to="/winter-wear/" replace />} />
                   <Route path="/trousers" element={<Category />} />
                   <Route path="/caps" element={<Category />} />
                   <Route path="/unstitch" element={<Category />} />
@@ -100,6 +101,7 @@ export default function App() {
                   <Route path="/faq" element={<FAQ />} />
                   <Route path="/blog" element={<Blog />} />
                   <Route path="/blog/:slug" element={<BlogDetail />} />
+                  <Route path="/:parentSlug/:subSlug/:subSubSlug" element={<Category />} />
                   <Route path="/:parentSlug/:subSlug" element={<Category />} />
                   <Route path="/:slug" element={<Category />} />
                 </Route>

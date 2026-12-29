@@ -31,7 +31,7 @@ export default function Blog() {
     <div className="max-w-7xl mx-auto px-4 py-12">
       <SEO
         title="Streetwear Blog Pakistan - Style Guides & Tips | Wear Out"
-        description="Read streetwear style guides, outfit ideas and buying tips for Pakistan from the Wear Out blog. Explore practical advice for hoodies, trousers, shoes and more."
+        description="Read streetwear style guides, outfit ideas and buying tips for Pakistan from the Wear Out blog. Explore practical advice for shirts, pants, winter wear, shoes and more."
         url="/blog/"
         image={coverBlog?.image}
         imageAlt={coverBlog?.title || 'Wear Out streetwear blog'}

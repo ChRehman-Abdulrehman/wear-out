@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react';
 import api from '../../api';
 import {
   categoryLabel,
+  findSubcategory,
+  findSubSubcategory,
   findTopCategory,
-  subcategoryLabel,
+  productCategoryPath,
 } from '../../categories';
 import { useCategories } from '../../context/CategoryContext';
 import { imgUrl } from '../../lib/img';
@@ -30,6 +32,7 @@ export default function ShopkeeperProducts() {
   useEffect(() => { load(); }, []);
 
   const selectedTop = findTopCategory(categories, form.category);
+  const selectedSubcategory = selectedTop ? findSubcategory(selectedTop, form.subcategory) : null;
 
   const openAdd = () => { setEditing(null); setForm(createEmptyProductForm(categories)); setMsg(''); };
   const openEdit = (p) => {
@@ -39,11 +42,21 @@ export default function ShopkeeperProducts() {
   };
 
   const onCategoryChange = (event) => {
-    setForm((prev) => ({ ...prev, ...categorySelectionPatch(categories, event.target.value, '') }));
+    setForm((prev) => ({ ...prev, ...categorySelectionPatch(categories, event.target.value, '', '') }));
   };
 
   const onSubcategoryChange = (event) => {
-    setForm((prev) => ({ ...prev, ...categorySelectionPatch(categories, prev.category, event.target.value) }));
+    setForm((prev) => ({
+      ...prev,
+      ...categorySelectionPatch(categories, prev.category, event.target.value, ''),
+    }));
+  };
+
+  const onSubSubcategoryChange = (event) => {
+    setForm((prev) => ({
+      ...prev,
+      ...categorySelectionPatch(categories, prev.category, prev.subcategory, event.target.value),
+    }));
   };
 
   const submit = async (e) => {
@@ -114,6 +127,14 @@ export default function ShopkeeperProducts() {
               ))}
             </select>
           )}
+          {selectedSubcategory?.children?.length > 0 && (
+            <select aria-label="Sub-subcategory" className="input-field" value={form.subSubcategory} onChange={onSubSubcategoryChange}>
+              <option value="">{selectedSubcategory.label} (all)</option>
+              {selectedSubcategory.children.map((child) => (
+                <option key={child.slug} value={child.value}>{child.label}</option>
+              ))}
+            </select>
+          )}
           <select aria-label="Gender" className="input-field" value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}>
             {['Unisex', 'Male', 'Female'].map((g) => (<option key={g}>{g}</option>))}
           </select>
@@ -169,8 +190,7 @@ export default function ShopkeeperProducts() {
                   </td>
                   <td className="p-3 text-ink font-medium">{p.name}</td>
                   <td className="p-3 text-slate-500">
-                    {categoryLabel(p.category, categories)}
-                    {p.subcategory ? ` / ${subcategoryLabel(p.category, p.subcategory, categories)}` : ''}
+                    {productCategoryPath(p, categories).label || categoryLabel(p.category, categories)}
                   </td>
                   <td className="p-3 text-ink">
                     {(() => {

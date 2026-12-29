@@ -1,4 +1,4 @@
-import { findSubcategory, findTopCategory } from '../categories.js';
+import { findSubcategory, findSubSubcategory, findTopCategory } from '../categories.js';
 import { getProductImages } from './img.js';
 
 export const SLOT_LABELS = {
@@ -23,20 +23,39 @@ export const SLOT_TRANSFORMS = {
   accessory: { position: [0.46, 0.12, 0.18], scale: 1 },
 };
 
+function effectiveSlot(node) {
+  const slot = node?.tryOnSlot;
+  return slot && slot !== 'inherit' && slot !== 'none' && SLOT_ORDER.includes(slot) ? slot : '';
+}
+
+function effectiveSecondarySlot(node) {
+  const slot = node?.tryOnSecondarySlot;
+  return slot && slot !== 'inherit' && slot !== 'none' && slot === 'bottom' ? slot : '';
+}
+
 export function resolveTryOnConfig(product, categories) {
   const top = findTopCategory(categories, product?.category);
   const child = top && product?.subcategory ? findSubcategory(top, product.subcategory) : null;
-  const childSlot = child?.tryOnSlot && child.tryOnSlot !== 'inherit' ? child.tryOnSlot : '';
-  const slot = childSlot || top?.tryOnSlot || 'none';
-  const layer = Number(childSlot ? child?.tryOnLayer : top?.tryOnLayer) || 1;
-  const secondarySlot = (child?.tryOnSecondarySlot && child.tryOnSecondarySlot !== 'none'
-    ? child.tryOnSecondarySlot
-    : top?.tryOnSecondarySlot) || 'none';
-  const assetUrl = product?.tryOnAssetUrl || child?.tryOnAssetUrl || top?.tryOnAssetUrl || '';
-  const bottomAssetUrl = product?.tryOnBottomAssetUrl || child?.tryOnBottomAssetUrl || top?.tryOnBottomAssetUrl || '';
+  const grandchild =
+    child && product?.subSubcategory ? findSubSubcategory(child, product.subSubcategory) : null;
+  const chain = [grandchild, child, top].filter(Boolean);
+  const slotNode = chain.find((node) => effectiveSlot(node));
+  const slot = slotNode ? effectiveSlot(slotNode) : 'none';
+  const layer = Number(slotNode?.tryOnLayer) || Number(top?.tryOnLayer) || 1;
+  const secondaryNode = chain.find((node) => effectiveSecondarySlot(node));
+  const secondarySlot = secondaryNode ? effectiveSecondarySlot(secondaryNode) : 'none';
+  const assetUrl =
+    product?.tryOnAssetUrl ||
+    chain.map((node) => node.tryOnAssetUrl).find(Boolean) ||
+    '';
+  const bottomAssetUrl =
+    product?.tryOnBottomAssetUrl ||
+    chain.map((node) => node.tryOnBottomAssetUrl).find(Boolean) ||
+    '';
   return {
     top,
     child,
+    grandchild,
     slot,
     layer,
     secondarySlot,
@@ -50,6 +69,7 @@ export function buildStudioEntries(product, categories, { size = '' } = {}) {
   const config = resolveTryOnConfig(product, categories);
   if (!config.supported) return { entries: [], config };
   const image = getProductImages(product)[0] || product?.image || '';
+  const labelParts = [config.top?.label, config.child?.label, config.grandchild?.label].filter(Boolean);
   const base = {
     productId: product?._id || '',
     name: product?.name || 'Wear Out piece',
@@ -57,9 +77,8 @@ export function buildStudioEntries(product, categories, { size = '' } = {}) {
     size: size || '',
     category: product?.category || '',
     subcategory: product?.subcategory || '',
-    categoryLabel: config.child?.label && config.top?.label
-      ? `${config.top.label} / ${config.child.label}`
-      : config.top?.label || product?.category || '',
+    subSubcategory: product?.subSubcategory || '',
+    categoryLabel: labelParts.length > 0 ? labelParts.join(' / ') : product?.category || '',
     productHref: product?._id ? `/product/${product._id}/` : '/',
   };
   const hasSecondary = Boolean(

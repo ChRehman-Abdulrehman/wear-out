@@ -11,7 +11,7 @@ const SIZE_MODES_TOP = [
 ];
 const SIZE_MODES_CHILD = [{ value: 'inherit', label: 'Inherit from parent' }, ...SIZE_MODES_TOP];
 const TRY_ON_SLOTS = [
-  { value: 'none', label: 'None' },
+  { value: 'none', label: 'Inherit / None' },
   { value: 'top', label: 'Top' },
   { value: 'bottom', label: 'Bottom' },
   { value: 'full', label: 'Full body' },
@@ -46,11 +46,6 @@ const EMPTY_FORM = {
   intro: '',
 };
 
-function parentIdOf(node) {
-  if (!node?.parent) return '';
-  return typeof node.parent === 'object' ? String(node.parent._id || '') : String(node.parent);
-}
-
 function formFromNode(node, parentId = '') {
   return {
     parent: parentId,
@@ -83,6 +78,37 @@ function swap(list, index, direction) {
   return next;
 }
 
+function findTreeNode(nodes, id) {
+  for (const node of nodes || []) {
+    if (String(node._id) === String(id)) return node;
+    const nested = findTreeNode(node.children || [], id);
+    if (nested) return nested;
+  }
+  return null;
+}
+
+function replaceNode(nodes, id, patch) {
+  return (nodes || []).map((node) => {
+    if (String(node._id) === String(id)) return { ...node, ...patch };
+    if (!node.children?.length) return node;
+    return { ...node, children: replaceNode(node.children, id, patch) };
+  });
+}
+
+function reorderTree(nodes, siblingIds, reordered) {
+  const ids = new Set(siblingIds.map(String));
+  if (
+    (nodes || []).length === siblingIds.length &&
+    nodes.every((node) => ids.has(String(node._id)))
+  ) {
+    return reordered;
+  }
+  return (nodes || []).map((node) => {
+    if (!node.children?.length) return node;
+    return { ...node, children: reorderTree(node.children, siblingIds, reordered) };
+  });
+}
+
 export default function Categories() {
   const { refresh } = useCategories();
   const [tree, setTree] = useState([]);
@@ -112,10 +138,25 @@ export default function Categories() {
   }, []);
 
   const isChildMode = Boolean(form.parent);
-  const selectedParent = useMemo(
-    () => tree.find((top) => String(top._id) === String(form.parent)) || null,
+  const parentNode = useMemo(
+    () => (form.parent ? findTreeNode(tree, form.parent) : null),
     [tree, form.parent]
   );
+  const parentLevel = parentNode ? Number(parentNode.level) || 0 : form.parent ? 0 : -1;
+
+  const categoryCounts = useMemo(() => {
+    let tops = 0;
+    let children = 0;
+    let grandchildren = 0;
+    for (const top of tree) {
+      tops += 1;
+      for (const child of top.children || []) {
+        children += 1;
+        grandchildren += (child.children || []).length;
+      }
+    }
+    return { tops, children, grandchildren };
+  }, [tree]);
 
   const openAddTop = () => {
     setEditingId(null);
@@ -132,6 +173,21 @@ export default function Categories() {
     setForm({
       ...EMPTY_FORM,
       parent: String(top._id),
+      navGroup: top.navGroup || 'main',
+      sizeMode: 'inherit',
+      tryOnLayer: 1,
+    });
+    setFormOpen(true);
+    setMsg('');
+    setError('');
+  };
+
+  const openAddGrandchild = (top, child) => {
+    setEditingId(null);
+    setEditingParentId(String(child._id));
+    setForm({
+      ...EMPTY_FORM,
+      parent: String(child._id),
       navGroup: top.navGroup || 'main',
       sizeMode: 'inherit',
       tryOnLayer: 1,
@@ -158,6 +214,36 @@ export default function Categories() {
   };
 
   const setField = (field, value) => setForm((prev) => ({ ...prev, [field]: value }));
+
+  const onParentChange = (value) => {
+    setForm((prev) => {
+      if (!value) {
+        return { ...prev, parent: '', sizeMode: prev.sizeMode === 'inherit' ? 'legacy' : prev.sizeMode };
+      }
+      const nextParent = findTreeNode(tree, value);
+      if (nextParent?.level === 0) {
+        return {
+          ...prev,
+          parent: value,
+          navGroup: nextParent.navGroup || prev.navGroup,
+          sizeMode: 'inherit',
+          tryOnSlot: 'none',
+          tryOnSecondarySlot: 'none',
+          tryOnLayer: 1,
+        };
+      }
+      const top = tree.find((item) => (item.children || []).some((c) => String(c._id) === String(value)));
+      return {
+        ...prev,
+        parent: value,
+        navGroup: top?.navGroup || prev.navGroup,
+        sizeMode: 'inherit',
+        tryOnSlot: 'none',
+        tryOnSecondarySlot: 'none',
+        tryOnLayer: 1,
+      };
+    });
+  };
 
   const buildPayload = () => {
     const payload = {
@@ -210,25 +296,13 @@ export default function Categories() {
     }
   };
 
-  const patchTreeNode = (id, patch) => {
-    setTree((prev) => prev.map((top) => {
-      if (String(top._id) === String(id)) return { ...top, ...patch };
-      return {
-        ...top,
-        children: (top.children || []).map((child) => (
-          String(child._id) === String(id) ? { ...child, ...patch } : child
-        )),
-      };
-    }));
-  };
-
   const toggleActive = async (node) => {
     setError('');
     setMsg('');
     const nextActive = !(node.isActive !== false);
     const previousTree = tree;
     const label = `${node.name} ${nextActive ? 'activated' : 'deactivated'}`;
-    patchTreeNode(node._id, { isActive: nextActive });
+    setTree((prev) => replaceNode(prev, node._id, { isActive: nextActive }));
     setMsg(label);
     try {
       await api.adminUpdateCategory(node._id, { isActive: nextActive });
@@ -261,15 +335,8 @@ export default function Categories() {
     setError('');
     setMsg('');
     const previousTree = tree;
-    const anchorId = String(siblings[0]._id);
-    setTree((prev) => {
-      if (prev.some((top) => String(top._id) === anchorId)) return reordered;
-      return prev.map((top) => (
-        (top.children || []).some((child) => String(child._id) === anchorId)
-          ? { ...top, children: reordered }
-          : top
-      ));
-    });
+    const siblingIds = siblings.map((item) => item._id);
+    setTree((prev) => reorderTree(prev, siblingIds, reordered));
     setMsg('Category order updated');
     try {
       await api.adminReorderCategories(reordered.map((item) => item._id));
@@ -317,14 +384,46 @@ export default function Categories() {
     </div>
   );
 
+  const statusBadge = (node) =>
+    node.isActive === false ? (
+      <span className="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded">Inactive</span>
+    ) : (
+      <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded">Active</span>
+    );
+
+  const tryOnSummary = (node) => {
+    if (!node.tryOnSlot || node.tryOnSlot === 'none') return 'Inherited';
+    return `${node.tryOnSlot} L${node.tryOnLayer || 1}${
+      node.tryOnSecondarySlot && node.tryOnSecondarySlot !== 'none' ? ` + ${node.tryOnSecondarySlot}` : ''
+    }`;
+  };
+
+  const sizeSummary = (node) =>
+    node.sizeMode === 'inherit' ? 'Inherited' : `${node.sizeMode}${node.sizes?.length ? ` (${node.sizes.length})` : ''}`;
+
+  const nodeLevel = parentLevel + 1;
+  const levelLabel = nodeLevel >= 2 ? 'sub-subcategory' : nodeLevel === 1 ? 'subcategory' : 'category';
+  const formTitle = editingId
+    ? `Edit ${levelLabel}: ${form.name || '…'}`
+    : parentLevel === 1
+      ? `Add sub-subcategory to ${parentNode?.label || parentNode?.name || '…'}`
+      : parentLevel === 0
+        ? `Add subcategory to ${parentNode?.label || parentNode?.name || '…'}`
+        : 'Add top-level category';
+
   return (
     <div>
       <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
         <div>
           <h1 className="text-2xl font-semibold text-ink">Categories</h1>
           <p className="text-sm text-slate-500 mt-1">
-            Manage storefront categories, subcategories, sizes, try-on behavior and SEO content.
+            Manage storefront categories, subcategories, sub-subcategories, sizes, try-on behavior and SEO content.
           </p>
+          {!loading && tree.length > 0 && (
+            <p className="text-xs text-slate-400 mt-1">
+              {categoryCounts.tops} top-level · {categoryCounts.children} subcategories · {categoryCounts.grandchildren} sub-subcategories
+            </p>
+          )}
         </div>
         <button type="button" className="btn-gold" onClick={openAddTop}>+ Add Category</button>
       </div>
@@ -335,26 +434,38 @@ export default function Categories() {
       {formOpen && (
         <form onSubmit={save} className="admin-surface p-5 mb-6 grid md:grid-cols-2 gap-3">
           <div className="md:col-span-2 flex items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold text-ink">
-              {editingId ? `Edit category: ${form.name || '…'}` : isChildMode ? `Add subcategory to ${selectedParent?.label || selectedParent?.name || 'parent'}` : 'Add top-level category'}
-            </h2>
+            <h2 className="text-lg font-semibold text-ink">{formTitle}</h2>
             <button type="button" className="text-sm text-slate-500 hover:text-ink" onClick={closeForm}>Close</button>
           </div>
 
           {!editingId && (
-            <label className="text-sm text-slate-600">
+            <label className="text-sm text-slate-600 md:col-span-2">
               <span className="mb-1 block">Parent</span>
               <select
                 className="input-field"
                 value={form.parent}
-                onChange={(e) => setField('parent', e.target.value)}
+                onChange={(e) => onParentChange(e.target.value)}
                 disabled={Boolean(editingParentId)}
               >
                 <option value="">Top-level category</option>
-                {tree.filter((top) => top.level !== 1).map((top) => (
-                  <option key={top._id || top.slug} value={String(top._id)}>{top.label || top.name}</option>
+                {tree.map((top) => (
+                  <optgroup key={top._id || top.slug} label={top.label || top.name}>
+                    <option value={String(top._id)}>{top.label || top.name} (top-level)</option>
+                    {(top.children || []).map((child) => (
+                      <option key={child._id || child.slug} value={String(child._id)}>
+                        ↳ {child.label || child.name} (subcategory)
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
+              <span className="mt-1 block text-[11px] text-slate-400">
+                {parentLevel === 1
+                  ? 'Creates a sub-subcategory (third level) under the selected subcategory. Sub-subcategories cannot have children.'
+                  : parentLevel === 0
+                    ? 'Creates a subcategory under the selected top-level category. Pick a subcategory above to create a third-level sub-subcategory instead.'
+                    : 'Leave as top-level, or pick a category or subcategory as the parent.'}
+              </span>
             </label>
           )}
 
@@ -364,7 +475,7 @@ export default function Categories() {
           </label>
           <label className="text-sm text-slate-600">
             <span className="mb-1 block">Slug <span className="text-slate-400">(leave blank to generate from name)</span></span>
-            <input className="input-field" value={form.slug} onChange={(e) => setField('slug', e.target.value)} placeholder="e.g. track-suit" />
+            <input className="input-field" value={form.slug} onChange={(e) => setField('slug', e.target.value)} placeholder="e.g. crew-neck" />
           </label>
           <label className="text-sm text-slate-600">
             <span className="mb-1 block">Product value <span className="text-slate-400">(leave blank for default)</span></span>
@@ -424,6 +535,14 @@ export default function Categories() {
             </span>
           </label>
 
+          <div className="md:col-span-2 border-t border-slate-100 pt-3">
+            <p className="text-xs text-slate-400">
+              {isChildMode
+                ? 'Try-on, asset and SEO fields are optional at this level. Leave try-on as Inherit / None to use the parent category.'
+                : 'Try-on settings apply to this category and are inherited by its subcategories unless overridden.'}
+            </p>
+          </div>
+
           <label className="text-sm text-slate-600">
             <span className="mb-1 block">Try-on slot</span>
             <select className="input-field" value={form.tryOnSlot} onChange={(e) => setField('tryOnSlot', e.target.value)}>
@@ -440,16 +559,16 @@ export default function Categories() {
             <span className="mb-1 block">Secondary try-on slot</span>
             <select className="input-field" value={form.tryOnSecondarySlot} onChange={(e) => setField('tryOnSecondarySlot', e.target.value)}>
               <option value="none">None</option>
-              <option value="bottom">Bottom (for track suits)</option>
+              <option value="bottom">Bottom (for tracksuits)</option>
             </select>
           </label>
           <label className="text-sm text-slate-600">
             <span className="mb-1 block">Try-on garment GLB URL <span className="text-slate-400">(optional)</span></span>
-            <input className="input-field" value={form.tryOnAssetUrl} onChange={(e) => setField('tryOnAssetUrl', e.target.value)} placeholder="/assets/tryon/hoodie.glb" />
+            <input className="input-field" value={form.tryOnAssetUrl} onChange={(e) => setField('tryOnAssetUrl', e.target.value)} placeholder="/assets/tryon/garment.glb" />
           </label>
           <label className="text-sm text-slate-600">
             <span className="mb-1 block">Try-on bottom GLB URL <span className="text-slate-400">(optional)</span></span>
-            <input className="input-field" value={form.tryOnBottomAssetUrl} onChange={(e) => setField('tryOnBottomAssetUrl', e.target.value)} placeholder="/assets/tryon/trouser.glb" />
+            <input className="input-field" value={form.tryOnBottomAssetUrl} onChange={(e) => setField('tryOnBottomAssetUrl', e.target.value)} placeholder="/assets/tryon/bottom.glb" />
           </label>
 
           <label className="md:col-span-2 text-sm text-slate-600">
@@ -484,7 +603,6 @@ export default function Categories() {
         <div className="space-y-4">
           {tree.map((top, topIndex) => {
             const children = top.children || [];
-            const topParentId = '';
             return (
               <section key={top._id || top.slug} className="admin-surface overflow-hidden">
                 <div className="p-4 border-b border-slate-100 flex flex-wrap items-start justify-between gap-3">
@@ -503,7 +621,7 @@ export default function Categories() {
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
-                    {rowActions(top, topParentId, tree, topIndex)}
+                    {rowActions(top, '', tree, topIndex)}
                     <button type="button" className="btn-outline !py-1.5" onClick={() => openAddChild(top)}>
                       + Subcategory
                     </button>
@@ -513,48 +631,75 @@ export default function Categories() {
                 {children.length === 0 ? (
                   <p className="px-4 py-3 text-xs text-slate-400">No subcategories.</p>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                      <thead className="bg-slate-50 text-slate-500">
-                        <tr>
-                          <th className="text-left p-3">Subcategory</th>
-                          <th className="text-left p-3">Value</th>
-                          <th className="text-left p-3">Sizes</th>
-                          <th className="text-left p-3">Try-on</th>
-                          <th className="text-left p-3">Status</th>
-                          <th className="text-left p-3">Order</th>
-                          <th className="text-left p-3">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {children.map((child, childIndex) => (
-                          <tr key={child._id || child.slug} className="border-t border-slate-100">
-                            <td className="p-3 text-ink font-medium">
-                              <div>{child.label || child.name}</div>
-                              <div className="text-xs text-slate-400">/{top.slug}/{child.slug}/</div>
-                            </td>
-                            <td className="p-3 text-slate-500"><code>{child.value}</code></td>
-                            <td className="p-3 text-slate-500">
-                              {child.sizeMode === 'inherit' ? 'Inherited' : `${child.sizeMode}${child.sizes?.length ? ` (${child.sizes.length})` : ''}`}
-                            </td>
-                            <td className="p-3 text-slate-500">
-                              {child.tryOnSlot === 'none' ? '—' : `${child.tryOnSlot} L${child.tryOnLayer || 1}${child.tryOnSecondarySlot && child.tryOnSecondarySlot !== 'none' ? ` + ${child.tryOnSecondarySlot}` : ''}`}
-                            </td>
-                            <td className="p-3">
-                              {child.isActive === false ? (
-                                <span className="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded">Inactive</span>
-                              ) : (
-                                <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded">Active</span>
-                              )}
-                            </td>
-                            <td className="p-3 text-slate-500">{child.order}</td>
-                            <td className="p-3">
+                  <div className="divide-y divide-slate-100">
+                    {children.map((child, childIndex) => {
+                      const grandchildren = child.children || [];
+                      return (
+                        <div key={child._id || child.slug} className="p-4">
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="text-sm font-semibold text-ink">{child.label || child.name}</h3>
+                                {statusBadge(child)}
+                                {child.isSystem && (
+                                  <span className="text-xs bg-gold/10 text-gold-dark px-2 py-0.5 rounded">System</span>
+                                )}
+                              </div>
+                              <p className="text-xs text-slate-500 mt-1">
+                                /{top.slug}/{child.slug}/ · value <code>{child.value}</code> · sizes <code>{sizeSummary(child)}</code> · try-on {tryOnSummary(child)} · order {child.order}
+                              </p>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-3">
                               {rowActions(child, String(top._id), children, childIndex)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                              <button type="button" className="btn-outline !py-1.5" onClick={() => openAddGrandchild(top, child)}>
+                                + Sub-subcategory
+                              </button>
+                            </div>
+                          </div>
+
+                          {grandchildren.length > 0 && (
+                            <div className="mt-3 ml-3 border-l-2 border-slate-200 pl-4">
+                              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                Sub-subcategories ({grandchildren.length})
+                              </p>
+                              <div className="overflow-x-auto">
+                                <table className="w-full text-sm">
+                                  <thead className="bg-slate-50 text-slate-500">
+                                    <tr>
+                                      <th className="text-left p-2">Sub-subcategory</th>
+                                      <th className="text-left p-2">Value</th>
+                                      <th className="text-left p-2">Sizes</th>
+                                      <th className="text-left p-2">Try-on</th>
+                                      <th className="text-left p-2">Status</th>
+                                      <th className="text-left p-2">Order</th>
+                                      <th className="text-left p-2">Actions</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {grandchildren.map((grandchild, grandIndex) => (
+                                      <tr key={grandchild._id || grandchild.slug} className="border-t border-slate-100">
+                                        <td className="p-2 text-ink font-medium">
+                                          <div>{grandchild.label || grandchild.name}</div>
+                                          <div className="text-xs text-slate-400">/{top.slug}/{child.slug}/{grandchild.slug}/</div>
+                                        </td>
+                                        <td className="p-2 text-slate-500"><code>{grandchild.value}</code></td>
+                                        <td className="p-2 text-slate-500">{sizeSummary(grandchild)}</td>
+                                        <td className="p-2 text-slate-500">{tryOnSummary(grandchild)}</td>
+                                        <td className="p-2">{statusBadge(grandchild)}</td>
+                                        <td className="p-2 text-slate-500">{grandchild.order}</td>
+                                        <td className="p-2">
+                                          {rowActions(grandchild, String(child._id), grandchildren, grandIndex)}
+                                        </td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </section>

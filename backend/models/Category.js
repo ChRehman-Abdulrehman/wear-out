@@ -16,7 +16,7 @@ const categorySchema = new mongoose.Schema(
     },
     value: { type: String, required: true, trim: true, maxlength: 80 },
     parent: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', default: null },
-    level: { type: Number, enum: [0, 1], default: 0 },
+    level: { type: Number, enum: [0, 1, 2], default: 0 },
     navGroup: { type: String, enum: ['main', 'accessories'], default: 'main' },
     showInNav: { type: Boolean, default: true },
     order: { type: Number, default: 0, min: 0, max: 100000 },

@@ -20,7 +20,7 @@ import WhatsAppOrderButton from '../components/WhatsAppOrderButton';
 import { getProductImages } from '../lib/img';
 import { getColorHex, getExtraGalleryImages, getProductColors, isLightHex } from '../lib/productVariants';
 import { pricing } from '../lib/pricing';
-import { categoryUrl, findSubcategory, findTopCategory } from '../categories';
+import { categoryUrl, findSubcategory, findSubSubcategory, findTopCategory } from '../categories';
 import { useCategories } from '../context/CategoryContext';
 import { trackView } from '../lib/recent';
 
@@ -77,6 +77,13 @@ export default function ProductDetail() {
   const pr = pricing(product);
   const category = findTopCategory(categories, product.category);
   const subcategory = category && product.subcategory ? findSubcategory(category, product.subcategory) : null;
+  const subSubcategory =
+    subcategory && product.subSubcategory ? findSubSubcategory(subcategory, product.subSubcategory) : null;
+  const categoryPathLabel = [
+    category?.label || product.category,
+    subcategory ? ` / ${subcategory.label}` : '',
+    subSubcategory ? ` / ${subSubcategory.label}` : '',
+  ].join('');
   const supportCopy = productSupportCopy(product.name, product.category);
 
   const SHOE_SIZES = ['8', '9', '10', '11', '12'];
@@ -165,6 +172,17 @@ export default function ProductDetail() {
             </Link>
           </>
         )}
+        {subSubcategory && (
+          <>
+            <span className="mx-2 text-slate-400">/</span>
+            <Link
+              to={categoryUrl(category, subcategory, subSubcategory)}
+              className="hover:text-[#FF1F1F] transition-colors"
+            >
+              {subSubcategory.label}
+            </Link>
+          </>
+        )}
         <span className="mx-2 text-slate-400">/</span>
         <span aria-current="page">{product.name}</span>
       </nav>
@@ -180,7 +198,7 @@ export default function ProductDetail() {
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs uppercase tracking-widest text-gold border border-gold/40 px-2 py-1 rounded">
-              {category?.label || product.category}{subcategory ? ` / ${subcategory.label}` : ''}
+              {categoryPathLabel}
             </span>
             <WishlistButton productId={product._id} />
             {product.inStock ? (
@@ -275,7 +293,7 @@ export default function ProductDetail() {
           <div className="mt-6">
             <div className="flex items-center justify-between">
               <span className="block text-sm text-slate-500 uppercase tracking-wider">Select Size</span>
-              <SizeGuide category={product.category} />
+              <SizeGuide category={category?.value || product.category} />
             </div>
             <div className="flex flex-wrap gap-2 mt-2">
               {product.sizes.map((s) => (

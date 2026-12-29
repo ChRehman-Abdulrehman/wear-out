@@ -1,7 +1,7 @@
 export const FAQS = [
   {
     q: 'What is Wear Out?',
-    a: "Wear Out is Pakistan's boldest streetwear brand. We offer premium hoodies, trousers, caps, shoes, watches, accessories, and unstitched fabric with cash on delivery across Pakistan.",
+    a: "Wear Out is Pakistan's boldest streetwear brand. We offer premium shirts, pants, winter wear, shoes, caps, watches, accessories, and unstitched fabric with cash on delivery across Pakistan.",
   },
   {
     q: 'Does Wear Out offer cash on delivery (COD)?',

@@ -10,15 +10,19 @@ import { pricing } from '../lib/pricing';
 import { getProductImages } from '../lib/img';
 import { CATEGORY_SEO, SITE_URL } from '../data/seoContent.mjs';
 
+const CHIP_BASE = 'border px-4 py-2 text-xs uppercase tracking-wider transition-colors';
+const CHIP_ACTIVE = 'border-[#FF1F1F] bg-[#FF1F1F] text-white';
+const CHIP_IDLE = 'border-[#2B2B2B]/20 text-[#2B2B2B] hover:border-[#FF1F1F] hover:text-[#FF1F1F]';
+
 export default function Category() {
   const { pathname } = useLocation();
   const { categories, previousSlugs, loading: categoriesLoading } = useCategories();
   const segments = pathname.split('/').filter(Boolean);
-  const [parentSlug, childSlug] = segments;
+  const [parentSlug, childSlug, subSubSlug] = segments;
 
-  const { top, child } = useMemo(
-    () => resolveCategoryPath(categories, parentSlug, childSlug),
-    [categories, parentSlug, childSlug]
+  const { top, child, subSubcategory } = useMemo(
+    () => resolveCategoryPath(categories, parentSlug, childSlug, subSubSlug),
+    [categories, parentSlug, childSlug, subSubSlug]
   );
 
   const [products, setProducts] = useState([]);
@@ -27,6 +31,7 @@ export default function Category() {
 
   const value = top?.value || '';
   const subValue = child?.value || '';
+  const subSubValue = subSubcategory?.value || '';
 
   useEffect(() => {
     if (!top) return undefined;
@@ -34,6 +39,7 @@ export default function Category() {
     setLoading(true);
     const params = { category: value };
     if (child) params.subcategory = subValue;
+    if (subSubcategory) params.subSubcategory = subSubValue;
     if (gender) params.gender = gender;
     api
       .getProducts(params)
@@ -49,7 +55,7 @@ export default function Category() {
     return () => {
       active = false;
     };
-  }, [value, subValue, child, gender, top]);
+  }, [value, subValue, subSubValue, child, subSubcategory, gender, top]);
 
   if (!top && !categoriesLoading) {
     const redirect = previousSlugs[parentSlug];
@@ -81,21 +87,45 @@ export default function Category() {
     );
   }
 
-  const label = child?.label || top.label;
+  if (subSubSlug && !subSubcategory) {
+    const redirect = previousSlugs[subSubSlug];
+    if (redirect) return <Navigate to={redirect} replace />;
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-16">
+        <SEO title="Collection Not Found | Wear Out" description="The collection you were looking for is unavailable." url={pathname} robots="noindex, follow" />
+        <h1 className="font-display text-4xl text-[#2B2B2B] uppercase tracking-wider mb-3">Collection not found</h1>
+        <p className="text-slate-500 mb-6">Browse all {child.label.toLowerCase()} instead.</p>
+        <Link to={categoryUrl(top, child)} className="btn-gold inline-block">View {child.label}</Link>
+      </div>
+    );
+  }
+
+  const label = subSubcategory?.label || child?.label || top.label;
   const knownSeo = !child ? CATEGORY_SEO[top.slug] : null;
-  const pagePath = categoryUrl(top, child);
+  const pagePath = categoryUrl(top, child, subSubcategory);
   const pageUrl = `${SITE_URL}${pagePath}`;
 
-  const title = child
-    ? child.seoTitle || `${child.label} ${top.label} | Wear Out`
-    : knownSeo?.title || top.seoTitle || `${top.label} Collection - Streetwear Pakistan`;
-  const description = child
-    ? child.seoDescription || `Shop ${child.label.toLowerCase()} ${top.label.toLowerCase()} from Wear Out with cash on delivery across Pakistan.`
-    : knownSeo?.description || top.seoDescription || `Shop premium ${top.label.toLowerCase()} from Wear Out. Pakistan's boldest streetwear brand with cash on delivery.`;
-  const heading = child ? child.h1 || `${child.label} ${top.label}` : knownSeo?.h1 || top.h1 || label;
-  const intro = child
-    ? child.intro || `Shop ${child.label.toLowerCase()} from our ${top.label.toLowerCase()} collection.`
-    : knownSeo?.intro || top.intro || 'Premium staples from the Wear Out collection.';
+  const title = subSubcategory
+    ? subSubcategory.seoTitle || `${subSubcategory.label} ${child.label} | Wear Out`
+    : child
+      ? child.seoTitle || `${child.label} ${top.label} | Wear Out`
+      : knownSeo?.title || top.seoTitle || `${top.label} Collection - Streetwear Pakistan`;
+  const description = subSubcategory
+    ? subSubcategory.seoDescription ||
+      `Shop ${subSubcategory.label.toLowerCase()} ${child.label.toLowerCase()} from Wear Out with cash on delivery across Pakistan.`
+    : child
+      ? child.seoDescription || `Shop ${child.label.toLowerCase()} ${top.label.toLowerCase()} from Wear Out with cash on delivery across Pakistan.`
+      : knownSeo?.description || top.seoDescription || `Shop premium ${top.label.toLowerCase()} from Wear Out. Pakistan's boldest streetwear brand with cash on delivery.`;
+  const heading = subSubcategory
+    ? subSubcategory.h1 || `${subSubcategory.label} ${child.label}`
+    : child
+      ? child.h1 || `${child.label} ${top.label}`
+      : knownSeo?.h1 || top.h1 || label;
+  const intro = subSubcategory
+    ? subSubcategory.intro || `Shop ${subSubcategory.label.toLowerCase()} from our ${child.label.toLowerCase()} collection.`
+    : child
+      ? child.intro || `Shop ${child.label.toLowerCase()} from our ${top.label.toLowerCase()} collection.`
+      : knownSeo?.intro || top.intro || 'Premium staples from the Wear Out collection.';
   const sections = !child ? knownSeo?.sections || [] : [];
   const related = (knownSeo?.related || [])
     .map((relatedSlug) => findTopCategory(categories, relatedSlug))
@@ -109,7 +139,20 @@ export default function Category() {
     { '@type': 'ListItem', position: 2, name: top.label, item: `${SITE_URL}${categoryUrl(top)}` },
   ];
   if (child) {
-    breadcrumbItems.push({ '@type': 'ListItem', position: 3, name: child.label, item: pageUrl });
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 3,
+      name: child.label,
+      item: `${SITE_URL}${categoryUrl(top, child)}`,
+    });
+  }
+  if (subSubcategory) {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 4,
+      name: subSubcategory.label,
+      item: pageUrl,
+    });
   }
 
   return (
@@ -154,14 +197,22 @@ export default function Category() {
       <nav aria-label="Breadcrumb" className="text-xs uppercase tracking-wider text-slate-500 mb-4">
         <Link to="/" className="hover:text-[#FF1F1F] transition-colors">Home</Link>
         <span className="mx-2 text-slate-400">/</span>
-        {child ? (
+        {!child ? (
+          <span aria-current="page">{top.label}</span>
+        ) : (
           <>
             <Link to={categoryUrl(top)} className="hover:text-[#FF1F1F] transition-colors">{top.label}</Link>
             <span className="mx-2 text-slate-400">/</span>
-            <span aria-current="page">{child.label}</span>
+            {!subSubcategory ? (
+              <span aria-current="page">{child.label}</span>
+            ) : (
+              <>
+                <Link to={categoryUrl(top, child)} className="hover:text-[#FF1F1F] transition-colors">{child.label}</Link>
+                <span className="mx-2 text-slate-400">/</span>
+                <span aria-current="page">{subSubcategory.label}</span>
+              </>
+            )}
           </>
-        ) : (
-          <span aria-current="page">{top.label}</span>
         )}
       </nav>
 
@@ -174,11 +225,7 @@ export default function Category() {
           <div className="flex flex-wrap gap-2">
             <Link
               to={categoryUrl(top)}
-              className={`border px-4 py-2 text-xs uppercase tracking-wider transition-colors ${
-                !child
-                  ? 'border-[#FF1F1F] bg-[#FF1F1F] text-white'
-                  : 'border-[#2B2B2B]/20 text-[#2B2B2B] hover:border-[#FF1F1F] hover:text-[#FF1F1F]'
-              }`}
+              className={`${CHIP_BASE} ${!child ? CHIP_ACTIVE : CHIP_IDLE}`}
             >
               All {top.label}
             </Link>
@@ -186,16 +233,37 @@ export default function Category() {
               <Link
                 key={item.slug}
                 to={categoryUrl(top, item)}
-                className={`border px-4 py-2 text-xs uppercase tracking-wider transition-colors ${
-                  child?.slug === item.slug
-                    ? 'border-[#FF1F1F] bg-[#FF1F1F] text-white'
-                    : 'border-[#2B2B2B]/20 text-[#2B2B2B] hover:border-[#FF1F1F] hover:text-[#FF1F1F]'
-                }`}
+                className={`${CHIP_BASE} ${child?.slug === item.slug ? CHIP_ACTIVE : CHIP_IDLE}`}
               >
                 {item.label}
               </Link>
             ))}
           </div>
+
+          {child?.children?.length > 0 && (
+            <div className="mt-4 border-l-2 border-[#FF1F1F]/30 pl-4">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-slate-500">
+                Shop {child.label} by style
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  to={categoryUrl(top, child)}
+                  className={`${CHIP_BASE} ${!subSubcategory ? CHIP_ACTIVE : CHIP_IDLE}`}
+                >
+                  All {child.label}
+                </Link>
+                {child.children.map((item) => (
+                  <Link
+                    key={item.slug}
+                    to={categoryUrl(top, child, item)}
+                    className={`${CHIP_BASE} ${subSubcategory?.slug === item.slug ? CHIP_ACTIVE : CHIP_IDLE}`}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

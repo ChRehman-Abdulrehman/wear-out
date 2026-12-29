@@ -19,13 +19,14 @@ export default function Footer() {
         <div>
           <p className="text-gold font-semibold mb-3 uppercase text-sm">Shop</p>
           <ul className="space-y-2 text-sm text-slate-600">
-            <li><Link to="/hoodies" className="hover:text-gold">Hoodies</Link></li>
-            <li><Link to="/trousers" className="hover:text-gold">Trousers</Link></li>
-            <li><Link to="/caps" className="hover:text-gold">Caps</Link></li>
-            <li><Link to="/unstitch" className="hover:text-gold">Un Stitch</Link></li>
-            <li><Link to="/watches" className="hover:text-gold">Watches</Link></li>
-            <li><Link to="/accessories" className="hover:text-gold">Accessories</Link></li>
-            <li><Link to="/shoes" className="hover:text-gold">Shoes</Link></li>
+            <li><Link to="/shirts/" className="hover:text-gold">Shirts</Link></li>
+            <li><Link to="/trousers/" className="hover:text-gold">Pants / Trousers</Link></li>
+            <li><Link to="/winter-wear/" className="hover:text-gold">Winter Wear</Link></li>
+            <li><Link to="/shoes/" className="hover:text-gold">Shoes</Link></li>
+            <li><Link to="/caps/" className="hover:text-gold">Caps</Link></li>
+            <li><Link to="/unstitch/" className="hover:text-gold">Un Stitch</Link></li>
+            <li><Link to="/watches/" className="hover:text-gold">Watches</Link></li>
+            <li><Link to="/accessories/" className="hover:text-gold">Accessories</Link></li>
           </ul>
         </div>
 
