@@ -3,7 +3,17 @@ import api from '../../api';
 import { imgUrl } from '../../lib/img';
 
 const FIELDS = [
-  { key: 'hero', label: 'Home Hero (top full-screen image)', hint: 'Big image at the very top of the home page' },
+  {
+    key: 'heroCutout',
+    label: 'Hero Product Cutout (transparent PNG)',
+    hint: 'WEAR OUT heading ke aage overlap karne wali transparent product image. Khali chhoro to built-in jacket cutout chalti hai.',
+    cutout: true,
+  },
+  {
+    key: 'hero',
+    label: 'Home Hero Backdrop (optional)',
+    hint: 'Hero ke peeche halki si dark texture ke liye. Khali chhoro to sirf studio lighting aur dark background dikhega.',
+  },
   { key: 'newArrivals', label: 'New Arrivals Banner', hint: 'Banner above the New Arrivals slide row' },
   { key: 'shoes', label: 'Shoes Banner', hint: 'Banner above the Shoes slide row' },
   { key: 'shirts', label: 'Shirts Banner', hint: 'Banner above the Shirts slide row' },
@@ -77,7 +87,7 @@ export default function HomeImages() {
         </button>
       </div>
       <p className="text-sm text-slate-500 mb-4">
-        Yahan se home page ki hero image aur har section ke banner change karo. Image na lagao to purani (automatic) image chalti rahegi.
+        Yahan se home page ka cinematic hero aur har section ke banner change karo. Image na lagao to built-in design ya automatic product image chalti rahegi.
       </p>
       {msg && <p className="text-sm text-green-600 mb-3">{msg}</p>}
       {err && <p className="text-sm text-red-500 mb-3">{err}</p>}
@@ -87,12 +97,20 @@ export default function HomeImages() {
           const val = images[f.key] || '';
           return (
             <div key={f.key} className="admin-surface p-4 flex flex-col sm:flex-row gap-4">
-              <div className="relative w-full sm:w-64 h-36 shrink-0 rounded-md overflow-hidden border border-slate-200 bg-slate-100">
+              <div
+                className={`relative w-full sm:w-64 h-36 shrink-0 rounded-md overflow-hidden border ${
+                  f.cutout ? 'border-slate-700 bg-[#0B0B0D]' : 'border-slate-200 bg-slate-100'
+                }`}
+              >
                 {val ? (
-                  <img src={resolve(val)} alt={f.label} className="absolute inset-0 w-full h-full object-cover" />
+                  <img
+                    src={resolve(val)}
+                    alt={f.label}
+                    className={`absolute inset-0 w-full h-full ${f.cutout ? 'object-contain p-2' : 'object-cover'}`}
+                  />
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center text-xs text-slate-400">
-                    Automatic (products se)
+                    {f.cutout ? 'Built-in jacket cutout' : 'Studio lighting (default)'}
                   </div>
                 )}
               </div>

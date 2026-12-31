@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import ProductCard from '../components/ProductCard';
+import HoldToConfirmButton from '../components/motion/HoldToConfirmButton';
 import { useWishlist } from '../lib/wishlist';
 import { clearWishlist } from '../lib/wishlist';
 import api from '../api';
@@ -31,9 +32,13 @@ export default function Wishlist() {
       <div className="flex items-center justify-between mb-8 flex-wrap gap-3">
         <h1 className="font-display text-5xl text-metallic tracking-wider">WISHLIST</h1>
         {ids.length > 0 && (
-          <button className="btn-outline !py-2 text-sm" onClick={() => { clearWishlist(); window.dispatchEvent(new Event('wearout-wishlist')); }}>
+          <HoldToConfirmButton
+            className="btn-outline !py-2 text-sm"
+            onConfirm={() => { clearWishlist(); window.dispatchEvent(new Event('wearout-wishlist')); }}
+            confirmLabel="Keep holding…"
+          >
             Clear All
-          </button>
+          </HoldToConfirmButton>
         )}
       </div>
 
@@ -50,7 +55,7 @@ export default function Wishlist() {
           <Link to="/" className="btn-gold inline-flex mt-6">Start Shopping →</Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="wo-handoff grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {products.map((p) => (
             <ProductCard key={p._id} product={p} />
           ))}

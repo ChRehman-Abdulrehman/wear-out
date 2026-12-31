@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import TicketStubFooter from './ui/ticket-stub-footer';
+import ProgressButton from './motion/ProgressButton';
 import { useConfig } from '../context/ConfigContext';
 import { useCategories } from '../context/CategoryContext';
 import { categoryUrl } from '../categories';
@@ -21,16 +22,22 @@ export default function TicketFooter() {
   const c = config?.contact || {};
   const [email, setEmail] = useState('');
   const [sub, setSub] = useState(false);
+  const [subscribing, setSubscribing] = useState(false);
+  const [justSubscribed, setJustSubscribed] = useState(false);
 
   const subscribe = async (e) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    if (!email.trim() || subscribing) return;
+    setSubscribing(true);
     try {
       await api.newsletterSubscribe(email.trim());
-      setSub(true);
+      setSubscribing(false);
+      setJustSubscribed(true);
       setEmail('');
       toast.success("You're subscribed! 🎉");
+      window.setTimeout(() => setSub(true), 950);
     } catch (err) {
+      setSubscribing(false);
       toast.error(err?.response?.data?.message || 'Could not subscribe');
     }
   };
@@ -62,7 +69,16 @@ export default function TicketFooter() {
                 placeholder="your@email.com"
                 className="flex-1 sm:w-64 rounded-md border border-white/20 bg-white/5 text-[#E8E8E8] placeholder:text-[#E8E8E8]/40 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#FF1F1F]/60 focus:border-[#FF1F1F]"
               />
-              <button type="submit" className="btn-gold !py-2 px-4 text-sm">Subscribe</button>
+              <ProgressButton
+                type="submit"
+                loading={subscribing}
+                success={justSubscribed}
+                loadingText="Subscribing…"
+                successText="Subscribed"
+                className="btn-gold !py-2 px-4 text-sm shrink-0"
+              >
+                Subscribe
+              </ProgressButton>
             </form>
           )}
         </div>

@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { LayoutGroup, motion } from 'framer-motion';
 import SEO from '../components/SEO';
+import ProgressButton from '../components/motion/ProgressButton';
 import api from '../api';
 
 const STATUS_FLOW = ['Order Placed', 'Processing', 'On Delivery', 'Completed'];
@@ -84,16 +86,32 @@ export default function Track() {
       <p className="text-slate-500 text-center mt-2">Enter your order reference (e.g. WO-XXXX) or the phone number you ordered with.</p>
 
       <form onSubmit={submit} className="bg-white border border-gold/20 rounded-xl p-6 mt-8 shadow-sm">
-        <div className="flex gap-2 mb-4">
-          <button type="button" onClick={() => setMode('reference')}
-            className={`px-4 py-2 rounded-md text-sm font-medium ${mode === 'reference' ? 'bg-[#FF1F1F] text-white' : 'bg-slate-100 text-slate-600'}`}>
-            Order Reference
-          </button>
-          <button type="button" onClick={() => setMode('phone')}
-            className={`px-4 py-2 rounded-md text-sm font-medium ${mode === 'phone' ? 'bg-[#FF1F1F] text-white' : 'bg-slate-100 text-slate-600'}`}>
-            Phone Number
-          </button>
-        </div>
+        <LayoutGroup id="track-mode">
+          <div className="flex gap-2 mb-4">
+            <button type="button" onClick={() => setMode('reference')}
+              className={`wo-toggle relative isolate overflow-hidden px-4 py-2 rounded-md text-sm font-medium transition-colors ${mode === 'reference' ? 'text-white' : 'bg-slate-100 text-slate-600 hover:text-[#2B2B2B]'}`}>
+              {mode === 'reference' && (
+                <motion.span
+                  layoutId="track-mode-pill"
+                  className="absolute inset-0 -z-10 rounded-md bg-[#FF1F1F]"
+                  transition={{ type: 'spring', stiffness: 480, damping: 38 }}
+                />
+              )}
+              Order Reference
+            </button>
+            <button type="button" onClick={() => setMode('phone')}
+              className={`wo-toggle relative isolate overflow-hidden px-4 py-2 rounded-md text-sm font-medium transition-colors ${mode === 'phone' ? 'text-white' : 'bg-slate-100 text-slate-600 hover:text-[#2B2B2B]'}`}>
+              {mode === 'phone' && (
+                <motion.span
+                  layoutId="track-mode-pill"
+                  className="absolute inset-0 -z-10 rounded-md bg-[#FF1F1F]"
+                  transition={{ type: 'spring', stiffness: 480, damping: 38 }}
+                />
+              )}
+              Phone Number
+            </button>
+          </div>
+        </LayoutGroup>
 
         {mode === 'reference' ? (
           <input className="input-field uppercase" placeholder="e.g. WO-ABC123" value={reference}
@@ -103,9 +121,16 @@ export default function Track() {
             onChange={(e) => setPhone(e.target.value.replace(/[^0-9+]/g, ''))} />
         )}
 
-        <button type="submit" className="btn-gold w-full mt-4" disabled={loading}>
-          {loading ? 'Searching…' : 'Track Order'}
-        </button>
+        <ProgressButton
+          type="submit"
+          loading={loading}
+          success={!loading && orders.length > 0}
+          loadingText="Searching…"
+          successText="Order found"
+          className="btn-gold w-full mt-4"
+        >
+          Track Order
+        </ProgressButton>
         {msg && <p className="text-red-500 text-sm mt-3 text-center">{msg}</p>}
       </form>
 

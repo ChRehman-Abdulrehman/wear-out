@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 import { useCart } from '../context/CartContext';
 import { Link } from 'react-router-dom';
 import { getProductImages, imgUrl } from '../lib/img';
 import { getColorHex, getProductColors, isLightHex } from '../lib/productVariants';
 import { pricing } from '../lib/pricing';
+import { flyToCartFromElement } from '../lib/flyToCart';
 
 const DEFAULT_SIZES = ['XS', 'S', 'M', 'L', 'XL'];
 const SHOE_SIZES = ['8', '9', '10', '11', '12'];
@@ -11,6 +13,7 @@ const SHOE_SIZES = ['8', '9', '10', '11', '12'];
 export default function QuickAddModal({ isOpen, product, onClose }) {
   const [selectedSize, setSelectedSize] = useState('');
   const [colorName, setColorName] = useState('');
+  const imgRef = useRef(null);
   const { addItem } = useCart();
   const colors = getProductColors(product);
   const productId = product?._id;
@@ -42,15 +45,18 @@ export default function QuickAddModal({ isOpen, product, onClose }) {
       selectedSize,
       1,
       isShoes ? selectedSize : undefined,
-      selectedColor?.name || ''
+      selectedColor?.name || '',
+      { openDrawer: false }
     );
+    toast.success('Added to cart!');
+    flyToCartFromElement(imgRef.current, { imageSrc: img });
     onClose();
   };
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center px-4" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-[#2B2B2B]/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-white border border-[#E8E8E8] shadow-2xl w-full max-w-sm p-6 max-h-[90vh] overflow-y-auto">
+      <div className="wo-fade-in absolute inset-0 bg-[#2B2B2B]/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="wo-modal-in relative bg-white border border-[#E8E8E8] shadow-2xl w-full max-w-sm p-6 max-h-[90vh] overflow-y-auto">
         <button
           onClick={onClose}
           className="absolute top-3 right-3 text-[#2B2B2B] hover:text-[#FF1F1F] transition-colors p-1"
@@ -60,12 +66,13 @@ export default function QuickAddModal({ isOpen, product, onClose }) {
         </button>
 
         <div className="flex items-start gap-4 mb-6">
-          <div className="relative w-20 h-24 flex-shrink-0 overflow-hidden border border-[#E8E8E8] bg-[#E8E8E8]">
+          <div className="relative w-20 h-24 flex-shrink-0 overflow-hidden border border-[#E8E8E8] bg-[#F4F2EE]">
             {img && (
               <img
+                ref={imgRef}
                 src={img}
                 alt={product.name}
-                className="absolute inset-0 w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-contain p-1.5"
                 decoding="async"
                 onError={(e) => {
                   if (!e.currentTarget.src.endsWith('/wo.svg')) e.currentTarget.src = '/wo.svg';

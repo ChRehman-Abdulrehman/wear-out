@@ -6,6 +6,7 @@ import api from '../api';
 import { imgUrl } from '../lib/img';
 import { pricing } from '../lib/pricing';
 import SEO from '../components/SEO';
+import ProgressButton from '../components/motion/ProgressButton';
 
 export default function Checkout() {
   const navigate = useNavigate();
@@ -285,9 +286,14 @@ export default function Checkout() {
               onChange={(e) => setForm({ ...form, address: e.target.value.replace(/[^a-zA-Z0-9\s,.\-#/]/g, '') })} />
             {errors.address && <p className="text-red-400 text-xs mt-1">{errors.address}</p>}
           </div>
-          <button type="submit" disabled={submitting} className="btn-gold w-full">
-            {submitting ? 'Placing Order…' : 'Place Order'}
-          </button>
+          <ProgressButton
+            type="submit"
+            loading={submitting}
+            loadingText="Placing Order…"
+            className="btn-gold w-full"
+          >
+            Place Order
+          </ProgressButton>
         </form>
 
         {/* summary */}
@@ -296,7 +302,7 @@ export default function Checkout() {
           <div className="space-y-3">
             {items.map((it) => (
               <div key={`${it.product}-${it.size}-${it.color || ''}-${it.shoeSize || ''}`} className="flex items-center gap-3">
-                <img src={imgUrl(it.image)} alt={it.name} className="h-12 w-10 object-cover rounded" />
+                <img src={imgUrl(it.image)} alt={it.name} className="h-12 w-10 object-contain p-0.5 bg-[#F4F2EE] rounded" loading="lazy" decoding="async" />
                 <div className="flex-1 text-sm">
                   <p className="text-slate-800">{it.name}</p>
                   <p className="text-slate-400">
@@ -381,10 +387,15 @@ export default function Checkout() {
               Advance payment discount (5%): - Rs {advanceDiscount.toLocaleString()} applied in your total.
             </p>
             <div className="flex gap-3 mt-6">
-              <button className="btn-outline flex-1" onClick={() => setShowPopup(false)}>Cancel</button>
-              <button className="btn-gold flex-1" onClick={confirmAndSubmit} disabled={submitting}>
-                {submitting ? 'Processing…' : 'Pay Delivery & Confirm'}
-              </button>
+              <button type="button" className="btn-outline flex-1" onClick={() => setShowPopup(false)}>Cancel</button>
+              <ProgressButton
+                className="btn-gold flex-1"
+                onClick={confirmAndSubmit}
+                loading={submitting}
+                loadingText="Processing…"
+              >
+                Pay Delivery & Confirm
+              </ProgressButton>
             </div>
           </div>
         </div>

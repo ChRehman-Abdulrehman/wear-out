@@ -4,6 +4,7 @@ import api from '../api';
 import { useState, useEffect } from 'react';
 import { imgUrl } from '../lib/img';
 import SEO from '../components/SEO';
+import HoldToConfirmButton from '../components/motion/HoldToConfirmButton';
 
 export default function Cart() {
   const { items, updateQty, removeItem, total, clear } = useCart();
@@ -34,7 +35,7 @@ export default function Cart() {
       <div className="space-y-4">
         {items.map((it) => (
           <div key={`${it.product}-${it.size}-${it.color || ''}-${it.shoeSize || ''}`} className="flex flex-wrap items-center gap-4 bg-white border border-gold/20 rounded-lg p-3 shadow-sm">
-            <img src={imgUrl(it.image)} alt={it.name} className="h-20 w-16 object-cover rounded" />
+            <img src={imgUrl(it.image)} alt={it.name} className="h-20 w-16 object-contain p-1 bg-[#F4F2EE] rounded" loading="lazy" decoding="async" />
             <div className="flex-1 min-w-[140px]">
               <p className="text-slate-800 font-semibold">{it.name}</p>
               <p className="text-slate-400 text-sm">
@@ -79,9 +80,19 @@ export default function Cart() {
           <span>Total</span>
           <span className="text-gold">Rs {(total + delivery).toLocaleString()}</span>
         </div>
-        <button className="btn-gold w-full mt-5" onClick={() => navigate('/checkout')}>
+        <button className="wo-press btn-gold w-full mt-5" onClick={() => navigate('/checkout')}>
           Proceed to Checkout
         </button>
+        <div className="mt-3 flex justify-center">
+          <HoldToConfirmButton
+            onConfirm={clear}
+            confirmLabel="Keep holding…"
+            className="rounded-md px-3 py-1.5 text-[11px] uppercase tracking-wider text-slate-400 transition-colors hover:text-red-500"
+            aria-label="Hold to clear cart"
+          >
+            Hold to clear cart
+          </HoldToConfirmButton>
+        </div>
       </div>
     </div>
   );

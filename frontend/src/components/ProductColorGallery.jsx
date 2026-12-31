@@ -14,7 +14,7 @@ function GalleryGrid({ images, alt, onImageClick, label }) {
           type="button"
           key={`${image}-${index}`}
           onClick={onImageClick}
-          className="group relative aspect-[3/4] overflow-hidden rounded-lg border border-gold/20 bg-slate-100 text-left focus:outline-none focus:ring-2 focus:ring-gold"
+          className="group relative aspect-[3/4] overflow-hidden rounded-lg border border-gold/20 bg-[#F4F2EE] text-left transition-shadow duration-300 hover:shadow-[0_12px_26px_rgba(43,43,43,0.14)] focus:outline-none focus:ring-2 focus:ring-gold"
           aria-label={label ? `View photo ${index + 1} for ${label}` : `View product photo ${index + 1}`}
         >
           <img
@@ -22,7 +22,7 @@ function GalleryGrid({ images, alt, onImageClick, label }) {
             alt={label ? `${alt} - ${label} photo ${index + 1}` : `${alt} photo ${index + 1}`}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-full object-contain p-1.5 transition-transform duration-500 ease-out group-hover:scale-[1.045]"
             onError={(e) => {
               if (!e.currentTarget.src.endsWith('/wo.svg')) e.currentTarget.src = '/wo.svg';
             }}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
+import HangingRail from '../components/HangingRail';
 import SEO from '../components/SEO';
 import { ProductGridSkeleton } from '../components/Skeletons';
 import api from '../api';
@@ -289,10 +290,18 @@ export default function Category() {
       ) : products.length === 0 ? (
         <p className="text-slate-400">No products in this collection yet.</p>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {products.map((p) => (
-            <ProductCard key={p._id} product={p} hideCategory />
-          ))}
+        <div className="wo-handoff">
+          <HangingRail
+            products={products}
+            label={`${label} · Latest drops`}
+            title="On the rail"
+            className="mb-10 rounded-2xl border border-[#1c1b1a]/10"
+          />
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {products.map((p) => (
+              <ProductCard key={p._id} product={p} hideCategory />
+            ))}
+          </div>
         </div>
       )}
 

@@ -4,27 +4,30 @@ import QuickAddModal from './QuickAddModal';
 import WishlistButton from './WishlistButton';
 import { getProductImages, imgUrl } from '../lib/img';
 import { pricing } from '../lib/pricing';
+import useVelocityTilt from './motion/useVelocityTilt';
 
 export default function ProductCard({ product, hideCategory = false }) {
   const [hovered, setHovered] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
+  const tiltRef = useVelocityTilt({ max: 5.2, lift: -4, scale: 1.014 });
   const images = getProductImages(product).map((src) => imgUrl(src));
   const { price, current, onSale, discountPct } = pricing(product);
   const img = hovered && images[1] ? images[1] : images[0];
 
   return (
     <div
-      className="group relative bg-white border border-[#E8E8E8] p-2.5 transition-all duration-300 hover:border-[#FF1F1F]/40 hover:shadow-[0_0_15px_rgba(255,31,31,0.15)]"
+      ref={tiltRef}
+      className="wo-tilt group relative bg-white border border-[#E8E8E8] p-2.5 transition-[border-color,box-shadow] duration-300 hover:border-[#FF1F1F]/40 hover:shadow-[0_14px_32px_rgba(43,43,43,0.12),0_0_15px_rgba(255,31,31,0.12)]"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
       <Link to={`/product/${product._id}/`} className="block">
-        <div className="relative aspect-[3/4] overflow-hidden bg-[#E8E8E8]">
+        <div className="relative aspect-[3/4] overflow-hidden bg-[#F4F2EE]">
           {img ? (
             <img
               src={img}
               alt={product.name}
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+              className="absolute inset-0 w-full h-full object-contain p-1.5 transition-transform duration-500 ease-out group-hover:scale-[1.035]"
               loading="lazy"
               decoding="async"
               onError={(e) => {
@@ -53,7 +56,7 @@ export default function ProductCard({ product, hideCategory = false }) {
             e.preventDefault();
             setQuickOpen(true);
           }}
-          className="absolute right-4 z-10 w-9 h-9 flex items-center justify-center bg-white border border-[#2B2B2B]/15 text-[#2B2B2B] text-lg hover:bg-[#FF1F1F] hover:border-[#FF1F1F] hover:text-white transition-colors duration-200 opacity-0 group-hover:opacity-100"
+          className="wo-toggle absolute right-4 z-10 w-9 h-9 flex items-center justify-center bg-white border border-[#2B2B2B]/15 text-[#2B2B2B] text-lg hover:bg-[#FF1F1F] hover:border-[#FF1F1F] hover:text-white transition-colors duration-200 opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100"
           style={{ bottom: 'calc(25% + 1rem)' }}
           aria-label="Quick add"
         >

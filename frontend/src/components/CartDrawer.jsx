@@ -68,12 +68,12 @@ export default function CartDrawer() {
                   <Link
                     to={`/product/${item.product}/`}
                     onClick={closeDrawer}
-                    className="relative w-20 h-24 flex-shrink-0 overflow-hidden border border-[#E8E8E8] bg-[#E8E8E8]"
+                    className="relative w-20 h-24 flex-shrink-0 overflow-hidden border border-[#E8E8E8] bg-[#F4F2EE]"
                   >
                     <img
                       src={item.image ? imgUrl(item.image) : '/assets/logo.webp'}
                       alt={item.name}
-                      className="absolute inset-0 w-full h-full object-cover"
+                      className="absolute inset-0 w-full h-full object-contain p-1"
                       decoding="async"
                     />
                   </Link>

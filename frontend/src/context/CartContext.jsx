@@ -20,7 +20,7 @@ export function CartProvider({ children }) {
     localStorage.setItem('wearout_cart', JSON.stringify(items));
   }, [items]);
 
-  const addItem = (product, size, quantity = 1, shoeSize, color = '') => {
+  const addItem = (product, size, quantity = 1, shoeSize, color = '', options = {}) => {
     const selectedColor = Array.isArray(product.colors)
       ? product.colors.find((item) => item.name === color)
       : null;
@@ -53,7 +53,7 @@ export function CartProvider({ children }) {
       ];
     });
     setLastAdded({ product, size, color });
-    setDrawerOpen(true);
+    if (options.openDrawer !== false) setDrawerOpen(true);
   };
 
   const updateQty = (product, size, quantity, color = '', shoeSize = '') => {

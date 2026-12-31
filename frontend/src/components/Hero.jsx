@@ -1,40 +1,71 @@
 import { Link } from 'react-router-dom';
+import Magnetic from './motion/Magnetic';
+import HeroCutout from './HeroCutout';
 import { bannerUrl } from '../lib/img';
 
-export default function Hero({ image }) {
-  return (
-    <section className="relative h-[85vh] min-h-[560px] overflow-hidden bg-[#2B2B2B]">
-      <img
-        src={bannerUrl(image) || '/assets/featured-hero.webp'}
-        alt="Wear Out seasonal campaign"
-        className="absolute inset-0 w-full h-full object-cover"
-        fetchpriority="high"
-        decoding="async"
-      />
-      <div className="absolute inset-0 bg-[#2B2B2B]/45" />
-      <div className="absolute inset-0 bg-[radial-gradient(60%_85%_at_85%_45%,rgba(255,31,31,0.30),transparent_62%)]" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#2B2B2B]/85 via-[#2B2B2B]/25 to-transparent" />
+export default function Hero({ image, cutout }) {
+  const backdrop = bannerUrl(image, 1800);
+  const cutoutSrc = bannerUrl(cutout, 1200);
 
-      <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-4">
-        <p className="text-[#E8E8E8]/70 text-[10px] uppercase tracking-[0.3em] mb-4">
-          Season 2026 · Pakistan
-        </p>
-        <p className="text-[#E8E8E8] text-4xl md:text-6xl font-bold uppercase tracking-tighter leading-none mb-8">
-          Bold Fits. Clean Lines.
-        </p>
-        <div className="flex flex-wrap justify-center gap-3">
-          <Link
-            to="/shirts/"
-            className="px-8 py-3 bg-[#FF1F1F] border border-[#FF1F1F] text-white text-[10px] uppercase tracking-widest font-medium hover:bg-[#CC0000] hover:border-[#CC0000] transition-colors duration-200"
+  return (
+    <section className="cine-hero relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-[#0B0B0D] text-[#F4F1EB]">
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        {backdrop && (
+          <img src={backdrop} alt="" className="cine-backdrop" fetchpriority="high" decoding="async" />
+        )}
+        <div className="cine-light" />
+        <div className="cine-halo" />
+        <div className="cine-floor-glow" />
+        <div className="cine-vignette" />
+        <div className="cine-grain" />
+      </div>
+
+      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-3 sm:px-8 lg:px-12">
+        <div className="cine-stage relative flex flex-1 items-center justify-center">
+          <p className="cine-title" aria-hidden="true">
+            <span className="cine-title-text">WEAR OUT</span>
+          </p>
+
+          <div
+            className="cine-product relative z-[2] flex shrink-0 items-center justify-center"
+            role="img"
+            aria-label="Wear Out signature black bomber jacket in front of the Wear Out wordmark"
           >
-            Shop Shirts
-          </Link>
-          <Link
-            to="/shoes/"
-            className="px-8 py-3 border border-[#E8E8E8]/60 text-[#E8E8E8] text-[10px] uppercase tracking-widest font-medium hover:bg-[#E8E8E8] hover:text-[#2B2B2B] transition-colors duration-200"
-          >
-            Shop Shoes
-          </Link>
+            <div className="cine-product-float">
+              {cutoutSrc ? (
+                <img
+                  src={cutoutSrc}
+                  alt=""
+                  className="cine-cutout"
+                  draggable="false"
+                  fetchpriority="high"
+                  decoding="async"
+                />
+              ) : (
+                <HeroCutout />
+              )}
+            </div>
+            <div className="cine-product-shadow" aria-hidden="true" />
+          </div>
+        </div>
+
+        <div className="cine-bottom relative z-30 flex shrink-0 flex-col items-center pb-7 text-center sm:pb-9 lg:pb-11">
+          <Magnetic strength={0.2} max={7}>
+            <Link to="/shirts/" className="cine-cta wo-press group">
+              <span>Shop Collection</span>
+              <svg
+                className="cine-cta-arrow"
+                width="20"
+                height="12"
+                viewBox="0 0 20 12"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path d="M1 6h17M13 1l5 5-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
+          </Magnetic>
+          <p className="cine-sub">New season streetwear, built in Pakistan.</p>
         </div>
       </div>
     </section>

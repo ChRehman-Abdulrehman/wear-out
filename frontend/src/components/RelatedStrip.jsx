@@ -15,14 +15,14 @@ function ProductGrid({ list }) {
           <Link
             key={p._id}
             to={`/product/${p._id}/`}
-            className="group bg-white border border-gold/20 rounded-xl overflow-hidden hover:border-gold/60 transition-colors shadow-sm"
+            className="group bg-white border border-gold/20 rounded-xl overflow-hidden hover:border-gold/60 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(43,43,43,0.12)] transition-[transform,border-color,box-shadow] duration-300 shadow-sm"
           >
-            <div className="relative aspect-[3/4] bg-white overflow-hidden">
+            <div className="relative aspect-[3/4] bg-[#F4F2EE] overflow-hidden">
               {image ? (
                 <img
                   src={imgUrl(image)}
                   alt={`Wearout ${p.name} streetwear pakistan`}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                  className="w-full h-full object-contain p-1.5 group-hover:scale-[1.04] transition-transform duration-500 ease-out"
                   loading="lazy"
                   decoding="async"
                   onError={(e) => {

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '../api';
+import ProgressButton from './motion/ProgressButton';
 
 function Stars({ value, size = 18 }) {
   return (
@@ -19,6 +20,7 @@ export default function ReviewSection({ productId }) {
   const [form, setForm] = useState({ author: '', comment: '', stars: 5 });
   const [photos, setPhotos] = useState([]);
   const [submitting, setSubmitting] = useState(false);
+  const [sent, setSent] = useState(false);
   const [msg, setMsg] = useState('');
 
   const onPickPhotos = (e) => {
@@ -58,7 +60,9 @@ export default function ReviewSection({ productId }) {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setSubmitting(true);
+    setSent(false);
     setMsg('');
     try {
       await api.submitReview({
@@ -71,6 +75,8 @@ export default function ReviewSection({ productId }) {
       setMsg('Thanks! Your review is awaiting approval.');
       setForm({ author: '', comment: '', stars: 5 });
       setPhotos([]);
+      setSent(true);
+      window.setTimeout(() => setSent(false), 2000);
       await load();
     } catch {
       setMsg('Something went wrong. Please try again.');
@@ -160,9 +166,16 @@ export default function ReviewSection({ productId }) {
               </label>
             )}
           </div>
-          <button type="submit" disabled={submitting} className="btn-gold w-full">
-            {submitting ? 'Submitting...' : 'Submit Review'}
-          </button>
+          <ProgressButton
+            type="submit"
+            loading={submitting}
+            success={sent}
+            loadingText="Submitting…"
+            successText="Review sent"
+            className="btn-gold w-full"
+          >
+            Submit Review
+          </ProgressButton>
         </form>
       </div>
     </div>

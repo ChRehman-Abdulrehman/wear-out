@@ -1,5 +1,6 @@
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../lib/wishlist';
 import { useCategories } from '../context/CategoryContext';
@@ -112,7 +113,7 @@ function NavDropdown({
         }}
       >
         <div
-          className={`bg-[#2B2B2B] border border-white/10 rounded-md shadow-lg py-1 max-h-[min(75vh,560px)] overflow-y-auto ${widthClass} ${panelClass}`}
+          className={`wo-menu-in ${align === 'right' ? 'origin-top-right' : 'origin-top-left'} bg-[#2B2B2B] border border-white/10 rounded-md shadow-lg py-1 max-h-[min(75vh,560px)] overflow-y-auto ${widthClass} ${panelClass}`}
         >
           {children || links.map((link) => (
             <DropdownLink key={`${link.to}-${link.label}`} to={link.to} label={link.label} onNavigate={onNavigate} />
@@ -131,10 +132,47 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
   const [mobileGroup, setMobileGroup] = useState(null);
+  const [atTop, setAtTop] = useState(true);
   const [query, setQuery] = useState('');
   const menuRefs = useRef({});
+  const cartRef = useRef(null);
+  const cartBadgeRef = useRef(null);
   const navigate = useNavigate();
   const { pathname } = useLocation();
+
+  useEffect(() => {
+    const syncTop = () => setAtTop(window.scrollY <= 12);
+    syncTop();
+    window.addEventListener('scroll', syncTop, { passive: true });
+    return () => window.removeEventListener('scroll', syncTop);
+  }, [pathname]);
+
+  useEffect(() => {
+    const onBump = () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const el = cartRef.current;
+      if (el) {
+        gsap.killTweensOf(el);
+        gsap
+          .timeline()
+          .to(el, { scale: 1.28, y: -5, rotate: -9, duration: 0.13, ease: 'power2.out' })
+          .to(el, { scale: 0.9, y: 1, rotate: 6, duration: 0.12, ease: 'power1.inOut' })
+          .to(el, { scale: 1.08, y: 0, rotate: -2, duration: 0.1, ease: 'power1.inOut' })
+          .to(el, { scale: 1, rotate: 0, duration: 0.24, ease: 'power3.out' });
+      }
+      window.requestAnimationFrame(() => {
+        const badge = cartBadgeRef.current;
+        if (!badge) return;
+        gsap.fromTo(
+          badge,
+          { scale: 0.4, y: -3 },
+          { scale: 1, y: 0, duration: 0.46, ease: 'back.out(2.4)', clearProps: 'transform' }
+        );
+      });
+    };
+    window.addEventListener('wearout-cart-bump', onBump);
+    return () => window.removeEventListener('wearout-cart-bump', onBump);
+  }, []);
 
   const onSearch = (e) => {
     e.preventDefault();
@@ -181,8 +219,18 @@ export default function Navbar() {
     onNavigate: () => { setOpenMenu(null); setOpen(false); },
   };
 
+  const isHomeRoute = pathname === '/' || /^\/home\/?$/.test(pathname);
+  const transparentHome = isHomeRoute && atTop && !open;
+
   return (
-    <header className="sticky top-0 z-50 bg-[#2B2B2B]/95 backdrop-blur border-b border-[#FF1F1F]/25">
+    <header
+      data-nav={transparentHome ? 'transparent' : 'solid'}
+      className={`sticky top-0 z-50 border-b transition-[background-color,border-color] duration-300 ease-out ${
+        transparentHome
+          ? 'border-transparent bg-transparent'
+          : 'border-[#FF1F1F]/25 bg-[#2B2B2B]/95 backdrop-blur'
+      }`}
+    >
       <div className="max-w-[1440px] mx-auto px-4 flex items-center justify-between h-16 nav-shell">
         <Link to="/" className="flex items-center gap-2" aria-label="Wear Out home">
           <img src="/assets/logo.webp" alt="Wearout - Premium Streetwear in Pakistan" className="h-11 w-auto" fetchpriority="high" />
@@ -276,7 +324,7 @@ export default function Navbar() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search products…"
-            className="w-40 2xl:w-56 rounded-md border border-white/20 bg-white/5 text-[#E8E8E8] placeholder:text-[#E8E8E8]/40 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#FF1F1F]/60 focus:border-[#FF1F1F]"
+            className="w-40 2xl:w-56 rounded-md border border-white/20 bg-white/5 text-[#E8E8E8] placeholder:text-[#E8E8E8]/40 px-3 py-1.5 text-sm transition-[width,border-color,box-shadow] duration-300 ease-out focus:w-56 2xl:focus:w-72 focus:outline-none focus:ring-2 focus:ring-[#FF1F1F]/60 focus:border-[#FF1F1F]"
           />
         </form>
 
@@ -291,14 +339,23 @@ export default function Navbar() {
               </span>
             )}
           </Link>
-          <Link to="/cart/" className="relative text-[#E8E8E8] hover:text-[#FF1F1F] transition-colors" aria-label="Cart">
+          <Link
+            ref={cartRef}
+            to="/cart/"
+            data-cart-target
+            className="relative inline-flex text-[#E8E8E8] hover:text-[#FF1F1F] transition-colors will-change-transform"
+            aria-label="Cart"
+          >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <circle cx="9" cy="21" r="1" />
               <circle cx="20" cy="21" r="1" />
               <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
             </svg>
             {count > 0 && (
-              <span className="absolute -top-2 -right-2 bg-[#FF1F1F] text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+              <span
+                ref={cartBadgeRef}
+                className="absolute -top-2 -right-2 bg-[#FF1F1F] text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center"
+              >
                 {count}
               </span>
             )}
@@ -310,7 +367,7 @@ export default function Navbar() {
           )}
           <button
             type="button"
-            className="lg:hidden text-[#E8E8E8]"
+            className="wo-toggle lg:hidden text-[#E8E8E8]"
             onClick={() => setOpen((o) => !o)}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
@@ -332,7 +389,7 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <div id="mobile-menu" className="lg:hidden bg-[#2B2B2B] border-t border-white/10 px-4 py-3 max-h-[calc(100vh-4rem)] overflow-y-auto">
+        <div id="mobile-menu" className="wo-menu-in origin-top lg:hidden bg-[#2B2B2B] border-t border-white/10 px-4 py-3 max-h-[calc(100vh-4rem)] overflow-y-auto">
           <form onSubmit={onSearch} className="mb-3" role="search">
             <label htmlFor="mobile-search" className="sr-only">Search products</label>
             <input
@@ -370,7 +427,7 @@ export default function Navbar() {
                     </NavLink>
                     <button
                       type="button"
-                      className={`${linkClass({ isActive: false })} !px-2`}
+                      className={`${linkClass({ isActive: false })} wo-toggle !px-2`}
                       aria-label={`Show ${cat.label} subcategories`}
                       aria-expanded={isExpanded}
                       aria-controls={`mobile-${cat.slug}`}

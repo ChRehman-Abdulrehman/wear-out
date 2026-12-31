@@ -3,6 +3,7 @@ import SEO from '../components/SEO';
 import api from '../api';
 import Hero from '../components/Hero';
 import CollectionSection from '../components/CollectionSection';
+import DockHeadline from '../components/DockHeadline';
 import { useConfig } from '../context/ConfigContext';
 import { getProductImages, imgUrl } from '../lib/img';
 import { HOME_SEO } from '../data/seoContent.mjs';
@@ -102,56 +103,55 @@ export default function Home() {
         url="/"
       />
 
-      <Hero image={homeImages.hero} />
+      <Hero image={homeImages.hero} cutout={homeImages.heroCutout} />
 
-      <section className="max-w-4xl mx-auto px-4 pt-12 pb-2 text-center">
-        <h1 className="font-display text-3xl md:text-5xl text-[#2B2B2B] tracking-wider uppercase mb-4">
-          {HOME_SEO.h1}
-        </h1>
-        <p className="text-sm md:text-base leading-relaxed text-[#2B2B2B]/70">
-          {HOME_SEO.intro}
-        </p>
-      </section>
-
-      <div className="flex items-center justify-center gap-4 px-6 pt-10 pb-0">
-        <span className="h-px w-12 sm:w-20 bg-[#2B2B2B]/20" />
-        <p className="text-[10px] uppercase tracking-[0.3em] text-[#FF1F1F] text-center">
-          Fresh Drops · Made for Pakistan
-        </p>
-        <span className="h-px w-12 sm:w-20 bg-[#2B2B2B]/20" />
-      </div>
-
-      {loading ? (
-        <div className="py-16">
-          <div className="w-full h-[280px] sm:h-[380px] lg:h-[480px] bg-[#2B2B2B]/10 animate-pulse" />
-          <div className="mt-8 px-4 md:px-6 flex gap-4 overflow-hidden">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="w-[46%] sm:w-[220px] lg:w-[240px] shrink-0 space-y-3">
-                <div className="aspect-[3/4] bg-white border border-[#E8E8E8] animate-pulse" />
-                <div className="h-3 w-3/4 bg-[#2B2B2B]/10 animate-pulse" />
-                <div className="h-3 w-1/3 bg-[#2B2B2B]/10 animate-pulse" />
-              </div>
-            ))}
-          </div>
+      <DockHeadline
+        title={HOME_SEO.h1}
+        intro={HOME_SEO.intro}
+        kicker="Wear Out"
+        ctaTo="/shirts/"
+        ctaLabel="Shop New Arrivals"
+      >
+        <div className="flex items-center justify-center gap-4 px-6 pb-0 pt-10">
+          <span className="h-px w-12 bg-[#2B2B2B]/20 sm:w-20" />
+          <p className="text-center text-[10px] uppercase tracking-[0.3em] text-[#FF1F1F]">
+            Fresh Drops · Made for Pakistan
+          </p>
+          <span className="h-px w-12 bg-[#2B2B2B]/20 sm:w-20" />
         </div>
-      ) : (
-        <>
-          {sections.map((section) => (
-            <CollectionSection key={section.title} {...section} />
-          ))}
 
-          {showAccessories && (
-            <CollectionSection
-              image={homeImages.accessories || cover(accessories)}
-              label="Finish"
-              title="Accessories"
-              buttons={[{ label: 'Shop Accessories', to: '/accessories/' }]}
-              products={accessories.slice(0, 12)}
-              viewAllHref="/accessories/"
-            />
-          )}
-        </>
-      )}
+        {loading ? (
+          <div className="py-16">
+            <div className="h-[280px] w-full animate-pulse bg-[#2B2B2B]/10 sm:h-[380px] lg:h-[480px]" />
+            <div className="mt-8 flex gap-4 overflow-hidden px-4 md:px-6">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="w-[46%] shrink-0 space-y-3 sm:w-[220px] lg:w-[240px]">
+                  <div className="aspect-[3/4] animate-pulse border border-[#E8E8E8] bg-white" />
+                  <div className="h-3 w-3/4 animate-pulse bg-[#2B2B2B]/10" />
+                  <div className="h-3 w-1/3 animate-pulse bg-[#2B2B2B]/10" />
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="wo-handoff">
+            {sections.map((section) => (
+              <CollectionSection key={section.title} {...section} />
+            ))}
+
+            {showAccessories && (
+              <CollectionSection
+                image={homeImages.accessories || cover(accessories)}
+                label="Finish"
+                title="Accessories"
+                buttons={[{ label: 'Shop Accessories', to: '/accessories/' }]}
+                products={accessories.slice(0, 12)}
+                viewAllHref="/accessories/"
+              />
+            )}
+          </div>
+        )}
+      </DockHeadline>
     </div>
   );
 }
