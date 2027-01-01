@@ -94,6 +94,17 @@ export const api = {
       headers: { 'Content-Type': 'multipart/form-data' },
     }).then((r) => r.data);
   },
+  adminUploadSiteVideo: async (file, onProgress) => {
+    const fd = new FormData();
+    fd.append('video', file);
+    return client.post('/settings/admin/upload-media', fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 120000,
+      onUploadProgress: (event) => {
+        if (onProgress && event.total) onProgress(Math.round((event.loaded / event.total) * 100));
+      },
+    }).then((r) => r.data);
+  },
 
   // reviews
   submitReview: (payload) => client.post('/reviews', payload).then((r) => r.data),

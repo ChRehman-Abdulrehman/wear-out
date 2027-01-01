@@ -26,10 +26,24 @@ const upload = multer({
   limits: { fileSize: 8 * 1024 * 1024 },
 });
 
+const videoFileFilter = (req, file, cb) => {
+  const allowedMimes = ['video/mp4', 'video/webm', 'video/quicktime'];
+  const allowedExt = /\.(mp4|webm|mov)$/i;
+  if (allowedMimes.includes(file.mimetype) && allowedExt.test(file.originalname || '')) cb(null, true);
+  else cb(new Error('Only video files (mp4, webm, mov) are allowed'), false);
+};
+
+const uploadVideo = multer({
+  storage,
+  fileFilter: videoFileFilter,
+  limits: { fileSize: 80 * 1024 * 1024 },
+});
+
 function uploadToCloudinary(file, options = {}) {
   const opts = {
     folder: options.folder || 'wearout/blogs',
     timeout: options.timeout || 15000,
+    resource_type: options.resourceType || 'image',
     transformation: options.transformation || [
       { width: 1200, height: 630, crop: 'limit' },
       { fetch_format: 'auto', quality: 'auto:good' },
@@ -49,3 +63,4 @@ function uploadToCloudinary(file, options = {}) {
 
 module.exports = upload;
 module.exports.uploadToCloudinary = uploadToCloudinary;
+module.exports.uploadVideo = uploadVideo;

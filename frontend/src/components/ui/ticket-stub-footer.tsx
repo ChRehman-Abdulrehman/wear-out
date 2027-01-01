@@ -261,6 +261,8 @@ export type TicketStubFooterProps = {
   countLabel?: string
   /** Average tickets per second while running. 0 stops the counter. */
   rate?: number
+  /** Set false to hide the odometer counter (e.g. no public order count). */
+  showCounter?: boolean
   /** Mono paragraph on the ticket. */
   blurb?: string
   /** Footer links after the copyright. No href renders as plain text. */
@@ -393,6 +395,7 @@ const CSS =
   ".tsf-main{position:relative;display:grid;grid-template-columns:var(--rail) minmax(0,1fr) var(--rail) minmax(0,1fr);background:var(--tsf-accent);min-width:0}" +
   ".tsf-stats{grid-column:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:clamp(18px,2.4cqw,32px) 0 clamp(18px,2.3cqw,30px) clamp(12px,2.3cqw,28px)}" +
   ".tsf-stat{display:flex;flex-direction:column;gap:4px;min-width:0}" +
+  ".tsf-stats--single{grid-template-columns:minmax(0,1fr)}" +
   ".tsf-stat-v{display:flex;align-items:center;gap:10px;font-size:clamp(20px,2.2cqw,31px);line-height:1.1;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}" +
   ".tsf-stat-c{font-size:clamp(11.5px,1.12cqw,14.5px);color:color-mix(in srgb,var(--tsf-aink) 62%,transparent)}" +
   ".tsf-status{display:flex;flex-direction:column;gap:4px;border-radius:2px}" +
@@ -990,6 +993,7 @@ export default function TicketStubFooter({
   count = 12745012,
   countLabel = "Tickets Solved",
   rate = 1.8,
+  showCounter = true,
   blurb,
   legal = [{ label: "All rights reserved" }, { label: "Terms of use", href: "#" }, { label: "Privacy Policy", href: "#" }],
   onDispatch,
@@ -1049,7 +1053,7 @@ export default function TicketStubFooter({
 
   // The counter runs while the agent is active and the section is on screen.
   React.useEffect(() => {
-    if (!active || !visible || !(rate > 0)) return
+    if (!showCounter || !active || !visible || !(rate > 0)) return
     let id = 0
     const step = () => {
       const t = nextTick(rate)
@@ -1060,7 +1064,7 @@ export default function TicketStubFooter({
     }
     step()
     return () => clearTimeout(id)
-  }, [active, visible, rate])
+  }, [active, visible, rate, showCounter])
 
   const pick = (i: number) => {
     setSection(i)
@@ -1208,7 +1212,7 @@ export default function TicketStubFooter({
             className="tsf-stub"
             style={{ clipPath: stubClip }}
             onClick={dispatch}
-            aria-label={"Punch the stub: dispatch one ticket (" + formatCount(total) + " solved)"}
+            aria-label={showCounter ? "Punch the stub: dispatch one ticket (" + formatCount(total) + " solved)" : "Punch the decorative stub"}
           >
             <Mark style={{ transform: "rotate(" + punch * 90 + "deg)" }} />
             <span className="tsf-stub-tip" aria-hidden="true">
@@ -1216,7 +1220,7 @@ export default function TicketStubFooter({
             </span>
           </button>
           <div className="tsf-main" style={{ clipPath: mainClip }}>
-            <div className="tsf-stats">
+            <div className={"tsf-stats" + (showCounter ? "" : " tsf-stats--single")}>
               <button type="button" className="tsf-status" aria-pressed={active} onClick={toggle}>
                 <span className="tsf-stat-v">
                   {active ? statusLabels[0] : statusLabels[1]}
@@ -1226,15 +1230,17 @@ export default function TicketStubFooter({
                   {statusCaption} <span className="tsf-status-hint">{active ? "\u00b7 pause" : "\u00b7 resume"}</span>
                 </span>
               </button>
-              <div className="tsf-stat">
-                <span className="tsf-stat-v">
-                  <span key={punch} className={punch ? "tsf-bump" : undefined}>
-                    <Odometer value={total} />
+              {showCounter && (
+                <div className="tsf-stat">
+                  <span className="tsf-stat-v">
+                    <span key={punch} className={punch ? "tsf-bump" : undefined}>
+                      <Odometer value={total} />
+                    </span>
+                    <span className="sr-only">{formatCount(total)}</span>
                   </span>
-                  <span className="sr-only">{formatCount(total)}</span>
-                </span>
-                <span className="tsf-stat-c">{countLabel}</span>
-              </div>
+                  <span className="tsf-stat-c">{countLabel}</span>
+                </div>
+              )}
             </div>
             <span className="tsf-gutcell" aria-hidden="true" />
             <Blurb text={blurbText} reduced={reduced} visible={visible} />

@@ -3,9 +3,9 @@ import { imgUrl } from '../lib/img';
 
 const FALLBACK = '/wo.svg';
 
-function clampRatio(value) {
+function naturalRatio(value) {
   if (!Number.isFinite(value) || value <= 0) return 3 / 4;
-  return Math.max(0.55, Math.min(1.85, value));
+  return value;
 }
 
 export default function ProductCarousel({ images = [], alt = '', className = '' }) {
@@ -30,7 +30,7 @@ export default function ProductCarousel({ images = [], alt = '', className = '' 
   const go = (dir) => setCurrent((c) => (c + dir + count) % count);
 
   const activeSrc = safeImages[current] || FALLBACK;
-  const aspectRatio = clampRatio(ratios[activeSrc]);
+  const aspectRatio = naturalRatio(ratios[activeSrc]);
 
   const captureRatio = (src, el) => {
     if (!el) return;
@@ -38,14 +38,14 @@ export default function ProductCarousel({ images = [], alt = '', className = '' 
     const w = el.naturalWidth;
     const h = el.naturalHeight;
     if (!w || !h) return;
-    const ratio = clampRatio(w / h);
+    const ratio = naturalRatio(w / h);
     setRatios((prev) => (prev[src] === ratio ? prev : { ...prev, [src]: ratio }));
   };
 
   return (
     <div className="w-full" data-gallery-main>
       <div
-        className={`group relative overflow-hidden bg-[#F4F2EE] transition-[aspect-ratio] duration-300 ease-out ${className}`}
+        className={`group relative overflow-hidden bg-[#F4F2EE] ${className}`}
         style={{ aspectRatio }}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
@@ -73,11 +73,11 @@ export default function ProductCarousel({ images = [], alt = '', className = '' 
           return (
             <img
               key={`${src}-${i}`}
-              src={imgUrl(src, 1200)}
+              src={imgUrl(src, 1600)}
               alt={isActive ? alt : ''}
               aria-hidden={!isActive}
               data-gallery-active={isActive ? 'true' : 'false'}
-              className={`absolute inset-0 w-full h-full object-contain object-center p-2 sm:p-3 transition-[opacity,transform] duration-500 ease-out group-hover:scale-[1.015] ${
+              className={`absolute inset-0 w-full h-full object-contain object-center transition-[opacity,transform] duration-500 ease-out group-hover:scale-[1.015] ${
                 isActive ? 'opacity-100' : 'opacity-0'
               }`}
               loading={i === 0 ? 'eager' : 'lazy'}

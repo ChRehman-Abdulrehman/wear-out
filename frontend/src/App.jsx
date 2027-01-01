@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import WipeRouter from './components/WipeRouter';
 import ScrollToTop from './components/ScrollToTop';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -45,6 +46,7 @@ const Analytics = lazy(() => import('./pages/admin/Analytics'));
 const Requests = lazy(() => import('./pages/admin/Requests'));
 const Categories = lazy(() => import('./pages/admin/Categories'));
 const HomeImages = lazy(() => import('./pages/admin/HomeImages'));
+const SiteBackgroundAdmin = lazy(() => import('./pages/admin/SiteBackground'));
 const AnnouncementAdmin = lazy(() => import('./pages/admin/Announcement'));
 const AdminSecurity = lazy(() => import('./pages/admin/AdminSecurity'));
 const SellerLogin = lazy(() => import('./pages/seller/SellerLogin'));
@@ -65,7 +67,7 @@ function Suspended({ children }) {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <WipeRouter>
       <ScrollToTop />
       <Provider store={store}>
         <ConfigProvider>
@@ -121,6 +123,7 @@ export default function App() {
                     <Route path="products" element={<Products />} />
                     <Route path="categories" element={<Suspense fallback={<AdminFallback />}><Categories /></Suspense>} />
                     <Route path="home-images" element={<Suspense fallback={<AdminFallback />}><HomeImages /></Suspense>} />
+                    <Route path="site-background" element={<Suspense fallback={<AdminFallback />}><SiteBackgroundAdmin /></Suspense>} />
                     <Route path="announcement" element={<Suspense fallback={<AdminFallback />}><AnnouncementAdmin /></Suspense>} />
                     <Route path="orders" element={<Orders />} />
                     <Route path="coupons" element={<Coupons />} />
@@ -143,6 +146,6 @@ export default function App() {
           </CategoryProvider>
         </ConfigProvider>
       </Provider>
-    </BrowserRouter>
+    </WipeRouter>
   );
 }

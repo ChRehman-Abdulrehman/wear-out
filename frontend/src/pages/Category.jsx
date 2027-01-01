@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
-import HangingRail from '../components/HangingRail';
 import SEO from '../components/SEO';
 import { ProductGridSkeleton } from '../components/Skeletons';
 import api from '../api';
@@ -217,8 +216,8 @@ export default function Category() {
         )}
       </nav>
 
-      <h1 className="font-display text-4xl md:text-5xl text-metallic tracking-wider mb-2 uppercase">{heading}</h1>
-      <p className="text-slate-500 mb-6 max-w-3xl">{intro}</p>
+      <h1 className="font-display text-4xl md:text-5xl text-metallic tracking-wider mb-2 uppercase" data-reveal>{heading}</h1>
+      <p className="text-slate-500 mb-6 max-w-3xl" data-reveal>{intro}</p>
 
       {top.children?.length > 0 && (
         <div className="mb-8">
@@ -290,22 +289,14 @@ export default function Category() {
       ) : products.length === 0 ? (
         <p className="text-slate-400">No products in this collection yet.</p>
       ) : (
-        <div className="wo-handoff">
-          <HangingRail
-            products={products}
-            label={`${label} · Latest drops`}
-            title="On the rail"
-            className="mb-10 rounded-2xl border border-[#1c1b1a]/10"
-          />
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {products.map((p) => (
-              <ProductCard key={p._id} product={p} hideCategory />
-            ))}
-          </div>
+        <div className="wo-handoff grid grid-cols-2 gap-4 md:grid-cols-4" data-reveal>
+          {products.map((p) => (
+            <ProductCard key={p._id} product={p} hideCategory />
+          ))}
         </div>
       )}
 
-      <section className="mt-16 max-w-4xl">
+      <section className="mt-16 max-w-4xl" data-reveal>
         {sections.map((section) => (
           <div key={section.heading} className="mb-8">
             <h2 className="font-display text-2xl text-[#2B2B2B] tracking-wide mb-3">{section.heading}</h2>

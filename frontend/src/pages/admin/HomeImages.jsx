@@ -5,8 +5,8 @@ import { imgUrl } from '../../lib/img';
 const FIELDS = [
   {
     key: 'heroCutout',
-    label: 'Hero Product Cutout (transparent PNG)',
-    hint: 'WEAR OUT heading ke aage overlap karne wali transparent product image. Khali chhoro to built-in jacket cutout chalti hai.',
+    label: 'Hero Product Image (transparent PNG)',
+    hint: 'WEAR OUT heading ke aage overlap karne wali hero image. Khali chhoro to sirf typography aur lighting dikhegi.',
     cutout: true,
   },
   {

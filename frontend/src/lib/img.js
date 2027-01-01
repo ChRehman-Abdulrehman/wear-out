@@ -27,5 +27,5 @@ function optimizeCloudinary(url, width = 800) {
   if (/\/image\/upload\/(f_|q_|w_|c_|dpr_|h_)/.test(url)) return url;
   const n = Math.round(Number(width));
   const w = Number.isFinite(n) && n > 0 ? n : 800;
-  return url.replace('/image/upload/', `/image/upload/f_auto,q_auto,w_${w}/`);
+  return url.replace('/image/upload/', `/image/upload/f_auto,q_auto:good,w_${w},dpr_auto/`);
 }

@@ -151,7 +151,7 @@ export default function ProductDetail() {
   };
 
   return (
-    <div className="wo-handoff max-w-6xl mx-auto px-4 py-12">
+    <div className="max-w-6xl mx-auto px-4 pt-3 pb-12">
       <SEO
         title={productMetaTitle(product.name, pr.current)}
         description={productMetaDescription(product.name, pr.current, product.description, product.category)}
@@ -175,40 +175,6 @@ export default function ProductDetail() {
           },
         }}
       />
-      <nav aria-label="Breadcrumb" className="text-xs uppercase tracking-wider text-slate-500 mb-6">
-        <Link to="/" className="hover:text-[#FF1F1F] transition-colors">
-          Home
-        </Link>
-        {category && (
-          <>
-            <span className="mx-2 text-slate-400">/</span>
-            <Link to={categoryUrl(category)} className="hover:text-[#FF1F1F] transition-colors">
-              {category.label}
-            </Link>
-          </>
-        )}
-        {subcategory && (
-          <>
-            <span className="mx-2 text-slate-400">/</span>
-            <Link to={categoryUrl(category, subcategory)} className="hover:text-[#FF1F1F] transition-colors">
-              {subcategory.label}
-            </Link>
-          </>
-        )}
-        {subSubcategory && (
-          <>
-            <span className="mx-2 text-slate-400">/</span>
-            <Link
-              to={categoryUrl(category, subcategory, subSubcategory)}
-              className="hover:text-[#FF1F1F] transition-colors"
-            >
-              {subSubcategory.label}
-            </Link>
-          </>
-        )}
-        <span className="mx-2 text-slate-400">/</span>
-        <span aria-current="page">{product.name}</span>
-      </nav>
       <div id="product-gallery" className="grid md:grid-cols-2 gap-10 scroll-mt-24">
         <div ref={galleryRef} className="bg-[#F4F2EE] rounded-xl overflow-hidden border border-gold/20 shadow-[0_14px_34px_rgba(43,43,43,0.08)]">
           <ProductCarousel
@@ -455,6 +421,41 @@ export default function ProductDetail() {
           </ul>
         </div>
       </div>
+
+      <nav aria-label="Breadcrumb" className="text-xs uppercase tracking-wider text-slate-500 mt-8">
+        <Link to="/" className="hover:text-[#FF1F1F] transition-colors">
+          Home
+        </Link>
+        {category && (
+          <>
+            <span className="mx-2 text-slate-400">/</span>
+            <Link to={categoryUrl(category)} className="hover:text-[#FF1F1F] transition-colors">
+              {category.label}
+            </Link>
+          </>
+        )}
+        {subcategory && (
+          <>
+            <span className="mx-2 text-slate-400">/</span>
+            <Link to={categoryUrl(category, subcategory)} className="hover:text-[#FF1F1F] transition-colors">
+              {subcategory.label}
+            </Link>
+          </>
+        )}
+        {subSubcategory && (
+          <>
+            <span className="mx-2 text-slate-400">/</span>
+            <Link
+              to={categoryUrl(category, subcategory, subSubcategory)}
+              className="hover:text-[#FF1F1F] transition-colors"
+            >
+              {subSubcategory.label}
+            </Link>
+          </>
+        )}
+        <span className="mx-2 text-slate-400">/</span>
+        <span aria-current="page">{product.name}</span>
+      </nav>
 
       <ProductColorGallery
         product={product}

@@ -168,14 +168,28 @@ exports.getPublicConfig = async (req, res) => {
   let deliveryCharge = Number(process.env.DELIVERY_CHARGE || 400);
   let freeShippingThreshold = 0;
   let homeImages = {};
+  let siteBackground = { type: '', url: '', poster: '' };
   try {
     const Settings = require('../models/Settings');
     const d = await Settings.get('deliveryCharge', null);
     const t = await Settings.get('freeShippingThreshold', null);
     const hi = await Settings.get('homeImages', null);
+    const bg = await Settings.get('siteBackground', null);
     if (d !== null && d !== undefined && Number.isFinite(Number(d))) deliveryCharge = Number(d);
     if (t !== null && t !== undefined && Number.isFinite(Number(t))) freeShippingThreshold = Number(t);
     if (hi && typeof hi === 'object' && !Array.isArray(hi)) homeImages = hi;
+    if (bg && typeof bg === 'object' && !Array.isArray(bg)) {
+      const safe = (v) => {
+        const s = String(v || '').trim().slice(0, 1000);
+        return /^(https?:\/\/|\/(?!\/))/i.test(s) ? s : '';
+      };
+      const url = safe(bg.url);
+      siteBackground = {
+        type: url && String(bg.type || '').toLowerCase() === 'video' ? 'video' : url ? 'image' : '',
+        url,
+        poster: safe(bg.poster),
+      };
+    }
   } catch (e) { /* settings optional */ }
   res.json({
     brand: 'Wear Out',
@@ -190,6 +204,7 @@ exports.getPublicConfig = async (req, res) => {
     deliveryCharge,
     freeShippingThreshold,
     homeImages,
+    siteBackground,
     categories: [
       { name: 'Hoodies', comingSoon: false },
       { name: 'Trousers', comingSoon: false },

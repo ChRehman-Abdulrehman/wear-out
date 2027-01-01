@@ -11,7 +11,7 @@ const { DEFAULT_CATEGORIES } = require('../config/defaultCategories');
 // Product photos: keep full portrait aspect, resize + compress at upload
 const PRODUCT_UPLOAD = {
   folder: 'wearout/products',
-  transformation: [{ width: 1400, height: 1866, crop: 'limit', quality: 'auto:good', fetch_format: 'auto' }],
+  transformation: [{ width: 2000, height: 2400, crop: 'limit', quality: 'auto:best', fetch_format: 'auto' }],
 };
 
 const ALLOWED_CATEGORIES = DEFAULT_CATEGORIES.map((category) => category.value);

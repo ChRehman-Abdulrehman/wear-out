@@ -1,7 +1,7 @@
-const MAX_WIDTH = 1400;
-const MAX_HEIGHT = 1866;
-const QUALITY = 0.82;
-const MIN_QUALITY = 0.45;
+const MAX_WIDTH = 2000;
+const MAX_HEIGHT = 2400;
+const QUALITY = 0.88;
+const MIN_QUALITY = 0.6;
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 
 function canvasToBlob(canvas, type, quality) {

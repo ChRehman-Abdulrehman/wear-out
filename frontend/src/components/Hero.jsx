@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import Magnetic from './motion/Magnetic';
-import HeroCutout from './HeroCutout';
 import { bannerUrl } from '../lib/img';
 
 export default function Hero({ image, cutout }) {
@@ -26,13 +25,13 @@ export default function Hero({ image, cutout }) {
             <span className="cine-title-text">WEAR OUT</span>
           </p>
 
-          <div
-            className="cine-product relative z-[2] flex shrink-0 items-center justify-center"
-            role="img"
-            aria-label="Wear Out signature black bomber jacket in front of the Wear Out wordmark"
-          >
-            <div className="cine-product-float">
-              {cutoutSrc ? (
+          {cutoutSrc && (
+            <div
+              className="cine-product relative z-[2] flex shrink-0 items-center justify-center"
+              role="img"
+              aria-label={`${cutout || 'Wear Out'} hero image`}
+            >
+              <div className="cine-product-float">
                 <img
                   src={cutoutSrc}
                   alt=""
@@ -41,12 +40,10 @@ export default function Hero({ image, cutout }) {
                   fetchpriority="high"
                   decoding="async"
                 />
-              ) : (
-                <HeroCutout />
-              )}
+              </div>
+              <div className="cine-product-shadow" aria-hidden="true" />
             </div>
-            <div className="cine-product-shadow" aria-hidden="true" />
-          </div>
+          )}
         </div>
 
         <div className="cine-bottom relative z-30 flex shrink-0 flex-col items-center pb-7 text-center sm:pb-9 lg:pb-11">

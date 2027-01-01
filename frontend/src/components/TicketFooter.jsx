@@ -112,9 +112,7 @@ export default function TicketFooter() {
         ]}
         statusLabels={['Open', 'Closed']}
         statusCaption="Store Status"
-        count={12480}
-        countLabel="Orders Delivered"
-        rate={0.4}
+        showCounter={false}
         blurb="Shop premium shirts, pants, winter wear, shoes, caps, watches, accessories and unstitched fabric. Cash on delivery everywhere in Pakistan, with bulk & reseller pricing for shopkeepers."
         legal={LEGAL}
         background="#2B2B2B"

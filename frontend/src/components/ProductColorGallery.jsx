@@ -18,7 +18,7 @@ function GalleryGrid({ images, alt, onImageClick, label }) {
           aria-label={label ? `View photo ${index + 1} for ${label}` : `View product photo ${index + 1}`}
         >
           <img
-            src={imgUrl(image, 520)}
+            src={imgUrl(image, 640)}
             alt={label ? `${alt} - ${label} photo ${index + 1}` : `${alt} photo ${index + 1}`}
             loading="lazy"
             decoding="async"

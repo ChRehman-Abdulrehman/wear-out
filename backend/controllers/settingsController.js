@@ -1,8 +1,33 @@
 const Settings = require('../models/Settings');
 
-const PUBLIC_KEYS = ['deliveryCharge', 'freeShippingThreshold', 'saleBanner', 'homeImages', 'announcement', 'sideAnnouncement'];
+const PUBLIC_KEYS = ['deliveryCharge', 'freeShippingThreshold', 'saleBanner', 'homeImages', 'announcement', 'sideAnnouncement', 'siteBackground'];
 
-const HOME_IMAGE_KEYS = ['hero', 'newArrivals', 'shoes', 'shirts', 'winterWear', 'unstitch', 'trousers', 'accessories'];
+const HOME_IMAGE_KEYS = ['hero', 'heroCutout', 'newArrivals', 'shoes', 'shirts', 'winterWear', 'unstitch', 'trousers', 'accessories'];
+
+const DEFAULT_SITE_BACKGROUND = { type: '', url: '', poster: '' };
+
+function safeBackgroundUrl(value) {
+  const s = String(value || '').trim().slice(0, 1000);
+  if (!s) return '';
+  // Only allow http(s) URLs or same-site absolute paths.
+  return /^(https?:\/\/|\/(?!\/))/i.test(s) ? s : '';
+}
+
+function sanitizeSiteBackground(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  const url = safeBackgroundUrl(input.url);
+  const poster = safeBackgroundUrl(input.poster);
+  const type = url && String(input.type || '').toLowerCase() === 'video' ? 'video' : url ? 'image' : '';
+  return { type, url, poster };
+}
+
+function normalizeSiteBackground(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return { ...DEFAULT_SITE_BACKGROUND };
+  const url = safeBackgroundUrl(value.url);
+  const poster = safeBackgroundUrl(value.poster);
+  const type = url && String(value.type || '').toLowerCase() === 'video' ? 'video' : url ? 'image' : '';
+  return { type, url, poster };
+}
 
 function sanitizeSideAnnouncement(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
@@ -45,6 +70,7 @@ exports.publicSettings = async (req, res) => {
     if (out.saleBanner === null || out.saleBanner === undefined) out.saleBanner = '';
     if (out.announcement === null || out.announcement === undefined) out.announcement = { text: '', page: '' };
     if (out.sideAnnouncement === null || out.sideAnnouncement === undefined) out.sideAnnouncement = { image: '' };
+    out.siteBackground = normalizeSiteBackground(out.siteBackground);
     res.json(out);
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
@@ -64,6 +90,7 @@ exports.adminGet = async (req, res) => {
     if (out.homeImages === null || out.homeImages === undefined) out.homeImages = {};
     if (out.announcement === null || out.announcement === undefined) out.announcement = { text: '', page: '' };
     if (out.sideAnnouncement === null || out.sideAnnouncement === undefined) out.sideAnnouncement = { image: '' };
+    out.siteBackground = normalizeSiteBackground(out.siteBackground);
     res.json(out);
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
@@ -73,7 +100,7 @@ exports.adminGet = async (req, res) => {
 // Admin set
 exports.adminSet = async (req, res) => {
   try {
-    const { deliveryCharge, freeShippingThreshold, saleBanner, homeImages, announcement, sideAnnouncement } = req.body;
+    const { deliveryCharge, freeShippingThreshold, saleBanner, homeImages, announcement, sideAnnouncement, siteBackground } = req.body;
     if (deliveryCharge !== undefined) {
       const v = Number(deliveryCharge);
       if (!Number.isFinite(v) || v < 0) return res.status(400).json({ message: 'Invalid delivery charge' });
@@ -107,6 +134,11 @@ exports.adminSet = async (req, res) => {
       const clean = sanitizeSideAnnouncement(sideAnnouncement);
       if (!clean) return res.status(400).json({ message: 'Invalid side announcement' });
       await Settings.set('sideAnnouncement', clean);
+    }
+    if (siteBackground !== undefined) {
+      const clean = sanitizeSiteBackground(siteBackground);
+      if (!clean) return res.status(400).json({ message: 'Invalid site background' });
+      await Settings.set('siteBackground', clean);
     }
     res.json({ message: 'Settings saved' });
   } catch (err) {
